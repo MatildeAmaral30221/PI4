@@ -1,0 +1,137 @@
+const express = require('express');
+const pool = require('../db');
+const { verificarToken, exigirPerfil } = require('../middleware/auth');
+const { obterTrabalhoAcessivel } = require('../utils/acessoTrabalho');
+const { VISIBILIDADE } = require('../config/estados');
+
+// mergeParams: permite ler o :idTrabalho definido no server.js
+const router = express.Router({ mergeParams: true });
+
+router.use(verificarToken);
+
+// Pode alterar/eliminar a nota? (o autor ou o administrador)
+function podeAlterar(utilizador, nota) {
+  return utilizador.perfil === 'administrador' ||
+    (utilizador.id_colaborador && nota.id_colaborador === utilizador.id_colaborador);
+}
+
+// GET /trabalhos/:idTrabalho/notas — notas do trabalho
+//   Cliente: só as notas com visibilidade "cliente" (nunca as internas)
+//   Laboratório: todas
+router.get('/', async (req, res) => {
+  try {
+    const trabalho = await obterTrabalhoAcessivel(req.utilizador, req.params.idTrabalho);
+    if (!trabalho) return res.status(404).json({ erro: 'Trabalho não encontrado' });
+
+    const soCliente = req.utilizador.perfil === 'cliente';
+    const { rows } = await pool.query(
+      `SELECT n.id_nota, n.conteudo, n.visibilidade, n.data_criacao, n.data_edicao,
+              n.id_colaborador, u.nome AS autor
+         FROM nota n
+         LEFT JOIN colaborador c ON c.id_colaborador = n.id_colaborador
+         LEFT JOIN utilizador u ON u.id_utilizador = c.id_utilizador
+        WHERE n.id_trabalho = $1
+          ${soCliente ? 'AND n.visibilidade = $2' : ''}
+        ORDER BY n.data_criacao ASC`,
+      soCliente ? [trabalho.id_trabalho, VISIBILIDADE.CLIENTE] : [trabalho.id_trabalho]
+    );
+    res.json(rows);
+  } catch (erro) {
+    res.status(500).json({ erro: erro.message });
+  }
+});
+
+// POST /trabalhos/:idTrabalho/notas — criar uma nota (laboratório)
+//   Body: { "conteudo": "Texto", "visibilidade": "interna" }   ("interna" ou "cliente")
+//   Por omissão a nota é interna
+router.post('/', exigirPerfil('administrador', 'colaborador'), async (req, res) => {
+  const { conteudo } = req.body;
+  const visibilidade = req.body.visibilidade || VISIBILIDADE.INTERNA;
+
+  if (!conteudo || !conteudo.trim()) return res.status(400).json({ erro: 'A nota não pode estar vazia' });
+  if (!Object.values(VISIBILIDADE).includes(visibilidade)) {
+    return res.status(400).json({ erro: 'A visibilidade deve ser "interna" ou "cliente"' });
+  }
+
+  try {
+    const trabalho = await obterTrabalhoAcessivel(req.utilizador, req.params.idTrabalho);
+    if (!trabalho) return res.status(404).json({ erro: 'Trabalho não encontrado' });
+
+    const { rows } = await pool.query(
+      `INSERT INTO nota (id_trabalho, id_colaborador, conteudo, visibilidade)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [trabalho.id_trabalho, req.utilizador.id_colaborador || null, conteudo.trim(), visibilidade]
+    );
+
+    // TODO: quando existir a tabela "notificacao", criar aqui uma notificação
+    // para o cliente sempre que a nota tiver visibilidade "cliente".
+
+    res.status(201).json(rows[0]);
+  } catch (erro) {
+    if (erro.code === '23502') {
+      // A coluna id_colaborador não aceita valores vazios
+      return res.status(400).json({ erro: 'Este utilizador não tem registo de colaborador e não pode criar notas' });
+    }
+    res.status(500).json({ erro: erro.message });
+  }
+});
+
+// PUT /trabalhos/:idTrabalho/notas/:idNota — editar (o autor ou o administrador)
+//   Body: { "conteudo": "Texto novo", "visibilidade": "cliente" }   (ambos opcionais)
+router.put('/:idNota', exigirPerfil('administrador', 'colaborador'), async (req, res) => {
+  const { conteudo, visibilidade } = req.body;
+  if (conteudo !== undefined && !String(conteudo).trim()) {
+    return res.status(400).json({ erro: 'A nota não pode estar vazia' });
+  }
+  if (visibilidade !== undefined && !Object.values(VISIBILIDADE).includes(visibilidade)) {
+    return res.status(400).json({ erro: 'A visibilidade deve ser "interna" ou "cliente"' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      'SELECT * FROM nota WHERE id_nota = $1 AND id_trabalho = $2',
+      [req.params.idNota, req.params.idTrabalho]
+    );
+    const nota = rows[0];
+    if (!nota) return res.status(404).json({ erro: 'Nota não encontrada' });
+    if (!podeAlterar(req.utilizador, nota)) {
+      return res.status(403).json({ erro: 'Só o autor pode editar esta nota' });
+    }
+
+    const atualizada = await pool.query(
+      `UPDATE nota
+          SET conteudo = COALESCE($1, conteudo),
+              visibilidade = COALESCE($2, visibilidade),
+              data_edicao = CURRENT_TIMESTAMP
+        WHERE id_nota = $3
+        RETURNING *`,
+      [conteudo !== undefined ? String(conteudo).trim() : null, visibilidade || null, nota.id_nota]
+    );
+    res.json(atualizada.rows[0]);
+  } catch (erro) {
+    res.status(500).json({ erro: erro.message });
+  }
+});
+
+// DELETE /trabalhos/:idTrabalho/notas/:idNota — eliminar (o autor ou o administrador)
+router.delete('/:idNota', exigirPerfil('administrador', 'colaborador'), async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      'SELECT * FROM nota WHERE id_nota = $1 AND id_trabalho = $2',
+      [req.params.idNota, req.params.idTrabalho]
+    );
+    const nota = rows[0];
+    if (!nota) return res.status(404).json({ erro: 'Nota não encontrada' });
+    if (!podeAlterar(req.utilizador, nota)) {
+      return res.status(403).json({ erro: 'Só o autor pode eliminar esta nota' });
+    }
+
+    await pool.query('DELETE FROM nota WHERE id_nota = $1', [nota.id_nota]);
+    res.json({ mensagem: 'Nota eliminada' });
+  } catch (erro) {
+    res.status(500).json({ erro: erro.message });
+  }
+});
+
+module.exports = router;

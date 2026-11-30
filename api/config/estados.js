@@ -11,6 +11,7 @@ const ESTADO_ENCOMENDA = {
 const ESTADO_TRABALHO = {
   PENDENTE: 'pendente',         // criado, ainda não aceite
   DISPONIVEL: 'disponivel',     // aceite, à espera que um colaborador o assuma
+  ENCAMINHADO: 'encaminhado',   // à espera do colaborador a quem foi encaminhado
   EM_EXECUCAO: 'em_execucao',   // há uma etapa em curso
   STANDBY: 'standby',           // parado, com justificação
   FINALIZADO: 'finalizado'
@@ -28,7 +29,13 @@ const ACAO_FECHO = {
   STANDBY: 'standby'
 };
 
+// Quem pode ver uma nota, fotografia ou ficheiro
+const VISIBILIDADE = {
+  INTERNA: 'interna',   // só o laboratório
+  CLIENTE: 'cliente'    // também o cliente
+};
+
 // Nº de dias antes da data limite a partir do qual o prazo é "próximo"
 const DIAS_PRAZO_PROXIMO = 3;
 
-module.exports = { ESTADO_ENCOMENDA, ESTADO_TRABALHO, ESTADO_ETAPA, ACAO_FECHO, DIAS_PRAZO_PROXIMO };
+module.exports = { ESTADO_ENCOMENDA, ESTADO_TRABALHO, ESTADO_ETAPA, ACAO_FECHO, VISIBILIDADE, DIAS_PRAZO_PROXIMO };

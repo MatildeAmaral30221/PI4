@@ -303,4 +303,95 @@ router.post('/', exigirPerfil('administrador', 'cliente'), async (req, res) => {
   }
 });
 
+// Só o administrador ou um colaborador com permissão de rececionista
+function exigirRececao(req, res, next) {
+  const u = req.utilizador;
+  if (u.perfil === 'administrador' || u.rececionista === true) return next();
+  return res.status(403).json({ erro: 'Só o administrador ou um rececionista pode aceitar trabalhos' });
+}
+
+// Valida uma data no formato AAAA-MM-DD e confirma que não é anterior a hoje
+function dataLimiteValida(texto) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto || '')) return false;
+  const data = new Date(`${texto}T00:00:00`);
+  if (isNaN(data)) return false;
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  return data >= hoje;
+}
+
+// PATCH /trabalhos/:id/aceitar — aceitar um trabalho pendente
+//   Body: { "data_limite": "2026-12-20" }   (obrigatória)
+//   O trabalho passa a "disponivel" e fica pronto para ser assumido
+router.patch('/:id/aceitar', exigirRececao, async (req, res) => {
+  const { data_limite } = req.body;
+  if (!dataLimiteValida(data_limite)) {
+    return res.status(400).json({ erro: 'Indique uma data_limite válida (AAAA-MM-DD), igual ou posterior a hoje' });
+  }
+
+  const ligacao = await pool.connect();
+  try {
+    await ligacao.query('BEGIN');
+
+    const { rows } = await ligacao.query(
+      'SELECT id_trabalho, id_encomenda, estado_trabalho FROM trabalho WHERE id_trabalho = $1 FOR UPDATE',
+      [req.params.id]
+    );
+    const trabalho = rows[0];
+    if (!trabalho) {
+      await ligacao.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Trabalho não encontrado' });
+    }
+    if (trabalho.estado_trabalho !== ESTADO_TRABALHO.PENDENTE) {
+      await ligacao.query('ROLLBACK');
+      return res.status(409).json({ erro: `Só é possível aceitar trabalhos pendentes (estado atual: ${trabalho.estado_trabalho})` });
+    }
+
+    const atualizado = await ligacao.query(
+      `UPDATE trabalho
+          SET estado_trabalho = $1, data_aceitacao = CURRENT_TIMESTAMP, data_limite = $2
+        WHERE id_trabalho = $3
+        RETURNING *`,
+      [ESTADO_TRABALHO.DISPONIVEL, data_limite, trabalho.id_trabalho]
+    );
+
+    // A encomenda fica aceite (a data de aceitação da encomenda é a do primeiro trabalho aceite)
+    await ligacao.query(
+      `UPDATE encomenda
+          SET estado_encomenda = $1, data_aceitacao = COALESCE(data_aceitacao, CURRENT_TIMESTAMP)
+        WHERE id_encomenda = $2`,
+      [ESTADO_ENCOMENDA.ACEITE, trabalho.id_encomenda]
+    );
+
+    await ligacao.query('COMMIT');
+    res.json({ mensagem: 'Trabalho aceite', trabalho: atualizado.rows[0] });
+  } catch (erro) {
+    await ligacao.query('ROLLBACK');
+    res.status(500).json({ erro: erro.message });
+  } finally {
+    ligacao.release();
+  }
+});
+
+// PATCH /trabalhos/:id/data-limite — alterar a data limite (só administrador)
+//   Body: { "data_limite": "2026-12-27" }
+router.patch('/:id/data-limite', exigirPerfil('administrador'), async (req, res) => {
+  const { data_limite } = req.body;
+  if (!dataLimiteValida(data_limite)) {
+    return res.status(400).json({ erro: 'Indique uma data_limite válida (AAAA-MM-DD), igual ou posterior a hoje' });
+  }
+  try {
+    const { rows } = await pool.query(
+      `UPDATE trabalho SET data_limite = $1
+        WHERE id_trabalho = $2 AND estado_trabalho <> $3
+        RETURNING *`,
+      [data_limite, req.params.id, ESTADO_TRABALHO.PENDENTE]
+    );
+    if (!rows[0]) return res.status(404).json({ erro: 'Trabalho não encontrado ou ainda não aceite' });
+    res.json({ mensagem: 'Data limite atualizada', trabalho: rows[0] });
+  } catch (erro) {
+    res.status(500).json({ erro: erro.message });
+  }
+});
+
 module.exports = router;
