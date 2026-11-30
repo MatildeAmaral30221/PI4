@@ -50,6 +50,9 @@ router.post('/', exigirPerfil('administrador'), async (req, res) => {
     );
     res.status(201).json(rows[0]);
   } catch (erro) {
+    if (erro.code === '23505') {
+      return res.status(409).json({ erro: 'Já existe um material com esse nome' });
+    }
     res.status(500).json({ erro: erro.message });
   }
 });
@@ -71,6 +74,9 @@ router.put('/:id', exigirPerfil('administrador'), async (req, res) => {
     if (!rows[0]) return res.status(404).json({ erro: 'Material não encontrado' });
     res.json(rows[0]);
   } catch (erro) {
+    if (erro.code === '23505') {
+      return res.status(409).json({ erro: 'Já existe um material com esse nome' });
+    }
     res.status(500).json({ erro: erro.message });
   }
 });
