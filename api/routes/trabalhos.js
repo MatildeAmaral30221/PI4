@@ -1,7 +1,7 @@
 const express = require('express');
 const pool = require('../db');
-const { verificarToken } = require('../middleware/auth');
-const { ESTADO_TRABALHO, DIAS_PRAZO_PROXIMO } = require('../config/estados');
+const { verificarToken, exigirPerfil } = require('../middleware/auth');
+const { ESTADO_TRABALHO, ESTADO_ENCOMENDA, DIAS_PRAZO_PROXIMO } = require('../config/estados');
 
 const router = express.Router();
 
@@ -150,6 +150,156 @@ router.get('/:id', async (req, res) => {
     res.json(trabalho);
   } catch (erro) {
     res.status(500).json({ erro: erro.message });
+  }
+});
+
+const NATUREZAS = ['fisico', 'digital'];
+const SEXOS = ['Masculino', 'Feminino', 'Outro'];
+
+// Erro de validação: é devolvido ao utilizador com o código 400
+class ErroValidacao extends Error {}
+
+// POST /trabalhos — criar um trabalho
+//   Cliente: cria em seu nome (o cliente vem do login)
+//   Administrador: cria em nome de qualquer cliente (indica id_cliente no body)
+//
+//   Body (exemplo):
+//   {
+//     "id_cliente": 1,                    (só para o administrador)
+//     "id_medico": 1,
+//     "id_paciente": 3,                   (paciente que já existe) OU
+//     "paciente": { "nome": "Ana", "sexo": "F", "idade": 45 },   (paciente novo)
+//     "id_tipo_trabalho": 1,
+//     "natureza": "fisico",               ("fisico" ou "digital")
+//     "material_a_enviar": "Moldagem em silicone",   (só trabalhos físicos)
+//     "cor": "A2",
+//     "data_proxima_consulta": "2026-12-15",
+//     "notas_iniciais": "Texto livre",
+//     "dentes": ["11", "12", "21"],       (obrigatório: pelo menos um)
+//     "materiais": [8]                    (ids dos materiais)
+//   }
+router.post('/', exigirPerfil('administrador', 'cliente'), async (req, res) => {
+  const b = req.body;
+  const { perfil } = req.utilizador;
+  const idCliente = perfil === 'cliente' ? req.utilizador.id_cliente : b.id_cliente;
+
+  // Validações que não precisam da base de dados
+  const erros = [];
+  if (!idCliente) erros.push(perfil === 'cliente'
+    ? 'O utilizador não está associado a nenhum cliente'
+    : 'Indique o id_cliente');
+  if (!b.id_medico) erros.push('Indique o médico responsável (id_medico)');
+  if (!b.id_paciente && !b.paciente) erros.push('Indique o paciente (id_paciente ou paciente)');
+  if (b.paciente) {
+    if (!b.paciente.nome) erros.push('Indique o nome do paciente');
+    if (!SEXOS.includes(b.paciente.sexo)) erros.push(`O sexo do paciente deve ser: ${SEXOS.join(', ')}`);
+    if (b.paciente.idade == null || b.paciente.idade < 0) erros.push('Indique uma idade válida para o paciente');
+  }
+  if (!b.id_tipo_trabalho) erros.push('Indique o tipo de trabalho (id_tipo_trabalho)');
+  if (!NATUREZAS.includes(b.natureza)) erros.push('A natureza deve ser "fisico" ou "digital"');
+  if (!Array.isArray(b.dentes) || b.dentes.length === 0) erros.push('Selecione pelo menos um dente no odontograma');
+  if (b.materiais && !Array.isArray(b.materiais)) erros.push('"materiais" deve ser uma lista de ids');
+  if (erros.length) return res.status(400).json({ erro: 'Dados inválidos', detalhes: erros });
+
+  const ligacao = await pool.connect();
+  try {
+    await ligacao.query('BEGIN');
+
+    // 1. O médico tem de estar associado ao cliente
+    const assoc = await ligacao.query(
+      'SELECT 1 FROM cliente_medico WHERE id_cliente = $1 AND id_medico = $2',
+      [idCliente, b.id_medico]
+    );
+    if (!assoc.rows.length) throw new ErroValidacao('O médico indicado não está associado a este cliente');
+
+    // 2. Paciente: usa o existente ou cria um novo
+    let idPaciente = b.id_paciente;
+    if (!idPaciente) {
+      const pac = await ligacao.query(
+        'INSERT INTO paciente (nome, sexo, idade) VALUES ($1, $2, $3) RETURNING id_paciente',
+        [b.paciente.nome, b.paciente.sexo, b.paciente.idade]
+      );
+      idPaciente = pac.rows[0].id_paciente;
+    }
+
+    // 3. Encomenda (quem pediu, para quem e quando)
+    const enc = await ligacao.query(
+      `INSERT INTO encomenda (id_cliente, id_medico, id_paciente, id_utilizador_criacao, estado_encomenda)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id_encomenda`,
+      [idCliente, b.id_medico, idPaciente, req.utilizador.id_utilizador, ESTADO_ENCOMENDA.PENDENTE]
+    );
+    const idEncomenda = enc.rows[0].id_encomenda;
+
+    // 4. Trabalho
+    const trab = await ligacao.query(
+      `INSERT INTO trabalho (id_encomenda, id_tipo_trabalho, natureza, material_a_enviar, cor,
+                             data_proxima_consulta, notas_iniciais, estado_trabalho)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       RETURNING *`,
+      [
+        idEncomenda,
+        b.id_tipo_trabalho,
+        b.natureza,
+        b.natureza === 'fisico' ? (b.material_a_enviar || null) : null,
+        b.cor || null,
+        b.data_proxima_consulta || null,
+        b.notas_iniciais || null,
+        ESTADO_TRABALHO.PENDENTE
+      ]
+    );
+    const trabalho = trab.rows[0];
+
+    // 5. Odontograma e dentes selecionados
+    const odo = await ligacao.query(
+      'INSERT INTO odontograma (id_trabalho) VALUES ($1) RETURNING id_odontograma',
+      [trabalho.id_trabalho]
+    );
+    const idOdontograma = odo.rows[0].id_odontograma;
+
+    const dentesUnicos = [...new Set(b.dentes.map(String))];
+    const dentesBd = await ligacao.query(
+      'SELECT id_dente, numero_dente FROM dente WHERE numero_dente = ANY($1::varchar[])',
+      [dentesUnicos]
+    );
+    if (dentesBd.rows.length !== dentesUnicos.length) {
+      const encontrados = dentesBd.rows.map(d => d.numero_dente);
+      const invalidos = dentesUnicos.filter(d => !encontrados.includes(d));
+      throw new ErroValidacao(`Dentes inválidos: ${invalidos.join(', ')}`);
+    }
+    for (const d of dentesBd.rows) {
+      await ligacao.query(
+        'INSERT INTO odontograma_dente (id_odontograma, id_dente) VALUES ($1, $2)',
+        [idOdontograma, d.id_dente]
+      );
+    }
+
+    // 6. Materiais
+    for (const idMaterial of [...new Set(b.materiais || [])]) {
+      await ligacao.query(
+        'INSERT INTO trabalho_material (id_trabalho, id_material) VALUES ($1, $2)',
+        [trabalho.id_trabalho, idMaterial]
+      );
+    }
+
+    await ligacao.query('COMMIT');
+    res.status(201).json({
+      mensagem: 'Trabalho criado e a aguardar aceitação',
+      id_trabalho: trabalho.id_trabalho,
+      id_encomenda: idEncomenda
+    });
+  } catch (erro) {
+    await ligacao.query('ROLLBACK');
+    if (erro instanceof ErroValidacao) {
+      return res.status(400).json({ erro: erro.message });
+    }
+    if (erro.code === '23503') {
+      // Chave estrangeira inválida: um dos ids indicados não existe
+      return res.status(400).json({ erro: 'Um dos dados indicados não existe (paciente, tipo de trabalho ou material)' });
+    }
+    res.status(500).json({ erro: erro.message });
+  } finally {
+    ligacao.release();
   }
 });
 
