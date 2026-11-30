@@ -13,6 +13,11 @@ app.use('/trabalhos/:idTrabalho/etapas', require('./routes/etapas'));
 app.use('/trabalhos/:idTrabalho/notas', require('./routes/notas'));
 app.use('/trabalhos', require('./routes/trabalhos'));
 app.use('/tipos-etapa', require('./routes/tiposEtapa'));
+app.use('/tipos-trabalho', require('./routes/tiposTrabalho'));
+app.use('/pacientes', require('./routes/pacientes'));
+app.use('/clientes', require('./routes/clientes'));
+app.use('/colaboradores', require('./routes/colaboradores'));
+app.use('/utilizadores', require('./routes/utilizadores'));
 
 app.get('/', (req, res) => {
   res.json({ mensagem: 'API a funcionar' });
