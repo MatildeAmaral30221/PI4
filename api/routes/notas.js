@@ -3,6 +3,7 @@ const pool = require('../db');
 const { verificarToken, exigirPerfil } = require('../middleware/auth');
 const { obterTrabalhoAcessivel } = require('../utils/acessoTrabalho');
 const { VISIBILIDADE } = require('../config/estados');
+const { ACAO, TIPO_NOTIFICACAO, registarHistorico, notificar, utilizadorDoCliente } = require('../utils/registos');
 
 // mergeParams: permite ler o :idTrabalho definido no server.js
 const router = express.Router({ mergeParams: true });
@@ -53,27 +54,51 @@ router.post('/', exigirPerfil('administrador', 'colaborador'), async (req, res) 
     return res.status(400).json({ erro: 'A visibilidade deve ser "interna" ou "cliente"' });
   }
 
+  const ligacao = await pool.connect();
   try {
-    const trabalho = await obterTrabalhoAcessivel(req.utilizador, req.params.idTrabalho);
-    if (!trabalho) return res.status(404).json({ erro: 'Trabalho não encontrado' });
+    await ligacao.query('BEGIN');
 
-    const { rows } = await pool.query(
+    const trabalho = await obterTrabalhoAcessivel(req.utilizador, req.params.idTrabalho, ligacao);
+    if (!trabalho) {
+      await ligacao.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Trabalho não encontrado' });
+    }
+
+    const { rows } = await ligacao.query(
       `INSERT INTO nota (id_trabalho, id_colaborador, conteudo, visibilidade)
        VALUES ($1, $2, $3, $4)
        RETURNING *`,
       [trabalho.id_trabalho, req.utilizador.id_colaborador || null, conteudo.trim(), visibilidade]
     );
 
-    // TODO: quando existir a tabela "notificacao", criar aqui uma notificação
-    // para o cliente sempre que a nota tiver visibilidade "cliente".
+    await registarHistorico(ligacao, {
+      idTrabalho: trabalho.id_trabalho,
+      idUtilizador: req.utilizador.id_utilizador,
+      acao: ACAO.NOTA_CRIADA,
+      descricao: visibilidade === VISIBILIDADE.CLIENTE ? 'Nota visível ao cliente' : 'Nota interna'
+    });
 
+    // O cliente é notificado sempre que o laboratório coloca uma nota que lhe é destinada
+    if (visibilidade === VISIBILIDADE.CLIENTE) {
+      await notificar(ligacao, {
+        idUtilizador: await utilizadorDoCliente(ligacao, trabalho.id_trabalho),
+        idTrabalho: trabalho.id_trabalho,
+        tipo: TIPO_NOTIFICACAO.NOTA_CLIENTE,
+        mensagem: `Nova nota do laboratório no trabalho n.º ${trabalho.id_trabalho}.`
+      });
+    }
+
+    await ligacao.query('COMMIT');
     res.status(201).json(rows[0]);
   } catch (erro) {
+    await ligacao.query('ROLLBACK');
     if (erro.code === '23502') {
       // A coluna id_colaborador não aceita valores vazios
       return res.status(400).json({ erro: 'Este utilizador não tem registo de colaborador e não pode criar notas' });
     }
     res.status(500).json({ erro: erro.message });
+  } finally {
+    ligacao.release();
   }
 });
 
