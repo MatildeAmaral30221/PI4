@@ -3,6 +3,9 @@ const pool = require('../db');
 const { verificarToken } = require('../middleware/auth');
 const { obterTrabalhoAcessivel } = require('../utils/acessoTrabalho');
 const { ESTADO_TRABALHO, ESTADO_ETAPA, ACAO_FECHO } = require('../config/estados');
+const {
+  ACAO, TIPO_NOTIFICACAO, registarHistorico, notificar, utilizadorDoCliente, utilizadorDoColaborador
+} = require('../utils/registos');
 
 // mergeParams: permite ler o :idTrabalho definido no server.js
 const router = express.Router({ mergeParams: true });
@@ -68,7 +71,7 @@ router.post('/assumir', exigirColaborador, async (req, res) => {
     }
 
     const tipo = await ligacao.query(
-      'SELECT id_tipo_etapa FROM tipo_etapa WHERE id_tipo_etapa = $1 AND ativo = true',
+      'SELECT id_tipo_etapa, nome_etapa FROM tipo_etapa WHERE id_tipo_etapa = $1 AND ativo = true',
       [id_tipo_etapa]
     );
     if (!tipo.rows.length) throw new ErroRegra(400, 'Tipo de etapa inválido ou inativo');
@@ -85,6 +88,15 @@ router.post('/assumir', exigirColaborador, async (req, res) => {
       'UPDATE trabalho SET estado_trabalho = $1 WHERE id_trabalho = $2',
       [ESTADO_TRABALHO.EM_EXECUCAO, trabalho.id_trabalho]
     );
+
+    await registarHistorico(ligacao, {
+      idTrabalho: trabalho.id_trabalho,
+      idUtilizador: u.id_utilizador,
+      acao: ACAO.ETAPA_INICIADA,
+      descricao: `Etapa: ${tipo.rows[0].nome_etapa}`,
+      estadoAnterior: trabalho.estado_trabalho,
+      estadoNovo: ESTADO_TRABALHO.EM_EXECUCAO
+    });
 
     await ligacao.query('COMMIT');
     res.status(201).json({ mensagem: 'Trabalho assumido', etapa: etapa.rows[0] });
@@ -181,6 +193,48 @@ router.post('/terminar', exigirColaborador, async (req, res) => {
         WHERE id_trabalho = $3`,
       [novoEstado, ESTADO_TRABALHO.FINALIZADO, trabalho.id_trabalho]
     );
+
+    // Histórico
+    const acaoHistorico = {
+      [ACAO_FECHO.ENCAMINHAR]: ACAO.ENCAMINHADO,
+      [ACAO_FECHO.FINALIZAR]: ACAO.FINALIZADO,
+      [ACAO_FECHO.STANDBY]: ACAO.STANDBY
+    }[acao];
+    await registarHistorico(ligacao, {
+      idTrabalho: trabalho.id_trabalho,
+      idUtilizador: u.id_utilizador,
+      acao: acaoHistorico,
+      descricao: acao === ACAO_FECHO.STANDBY ? `Justificação: ${justificacao}`
+        : acao === ACAO_FECHO.ENCAMINHAR ? `Encaminhado para o colaborador ${id_colaborador_destino}`
+        : null,
+      estadoAnterior: ESTADO_TRABALHO.EM_EXECUCAO,
+      estadoNovo: novoEstado
+    });
+
+    // Notificações
+    if (acao === ACAO_FECHO.ENCAMINHAR) {
+      await notificar(ligacao, {
+        idUtilizador: await utilizadorDoColaborador(ligacao, id_colaborador_destino),
+        idTrabalho: trabalho.id_trabalho,
+        tipo: TIPO_NOTIFICACAO.TRABALHO_ENCAMINHADO,
+        mensagem: `O trabalho n.º ${trabalho.id_trabalho} foi-lhe encaminhado.`
+      });
+    } else if (acao === ACAO_FECHO.FINALIZAR) {
+      await notificar(ligacao, {
+        idUtilizador: await utilizadorDoCliente(ligacao, trabalho.id_trabalho),
+        idTrabalho: trabalho.id_trabalho,
+        tipo: TIPO_NOTIFICACAO.TRABALHO_FINALIZADO,
+        mensagem: `O trabalho n.º ${trabalho.id_trabalho} foi concluído.`
+      });
+    } else if (acao === ACAO_FECHO.STANDBY) {
+      // A justificação pode ser interna, por isso o cliente recebe só um aviso genérico
+      await notificar(ligacao, {
+        idUtilizador: await utilizadorDoCliente(ligacao, trabalho.id_trabalho),
+        idTrabalho: trabalho.id_trabalho,
+        tipo: TIPO_NOTIFICACAO.TRABALHO_STANDBY,
+        mensagem: `O trabalho n.º ${trabalho.id_trabalho} está temporariamente em espera.`
+      });
+    }
 
     await ligacao.query('COMMIT');
     res.json({

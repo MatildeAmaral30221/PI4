@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const { verificarToken, exigirPerfil } = require('../middleware/auth');
 const { ESTADO_TRABALHO, ESTADO_ENCOMENDA, DIAS_PRAZO_PROXIMO } = require('../config/estados');
+const { ACAO, TIPO_NOTIFICACAO, registarHistorico, notificar, utilizadorDoCliente } = require('../utils/registos');
 
 const router = express.Router();
 
@@ -282,6 +283,15 @@ router.post('/', exigirPerfil('administrador', 'cliente'), async (req, res) => {
       );
     }
 
+    // 7. Histórico
+    await registarHistorico(ligacao, {
+      idTrabalho: trabalho.id_trabalho,
+      idUtilizador: req.utilizador.id_utilizador,
+      acao: ACAO.CRIADO,
+      descricao: perfil === 'administrador' ? 'Criado pelo laboratório em nome do cliente' : 'Pedido criado pelo cliente',
+      estadoNovo: ESTADO_TRABALHO.PENDENTE
+    });
+
     await ligacao.query('COMMIT');
     res.status(201).json({
       mensagem: 'Trabalho criado e a aguardar aceitação',
@@ -363,6 +373,21 @@ router.patch('/:id/aceitar', exigirRececao, async (req, res) => {
       [ESTADO_ENCOMENDA.ACEITE, trabalho.id_encomenda]
     );
 
+    await registarHistorico(ligacao, {
+      idTrabalho: trabalho.id_trabalho,
+      idUtilizador: req.utilizador.id_utilizador,
+      acao: ACAO.ACEITE,
+      descricao: `Data limite: ${data_limite}`,
+      estadoAnterior: trabalho.estado_trabalho,
+      estadoNovo: ESTADO_TRABALHO.DISPONIVEL
+    });
+    await notificar(ligacao, {
+      idUtilizador: await utilizadorDoCliente(ligacao, trabalho.id_trabalho),
+      idTrabalho: trabalho.id_trabalho,
+      tipo: TIPO_NOTIFICACAO.TRABALHO_ACEITE,
+      mensagem: `O seu pedido n.º ${trabalho.id_trabalho} foi aceite. Data prevista de conclusão: ${data_limite}.`
+    });
+
     await ligacao.query('COMMIT');
     res.json({ mensagem: 'Trabalho aceite', trabalho: atualizado.rows[0] });
   } catch (erro) {
@@ -380,17 +405,37 @@ router.patch('/:id/data-limite', exigirPerfil('administrador'), async (req, res)
   if (!dataLimiteValida(data_limite)) {
     return res.status(400).json({ erro: 'Indique uma data_limite válida (AAAA-MM-DD), igual ou posterior a hoje' });
   }
+  const ligacao = await pool.connect();
   try {
-    const { rows } = await pool.query(
-      `UPDATE trabalho SET data_limite = $1
-        WHERE id_trabalho = $2 AND estado_trabalho <> $3
-        RETURNING *`,
-      [data_limite, req.params.id, ESTADO_TRABALHO.PENDENTE]
+    await ligacao.query('BEGIN');
+    const anterior = await ligacao.query(
+      'SELECT data_limite FROM trabalho WHERE id_trabalho = $1 AND estado_trabalho <> $2 FOR UPDATE',
+      [req.params.id, ESTADO_TRABALHO.PENDENTE]
     );
-    if (!rows[0]) return res.status(404).json({ erro: 'Trabalho não encontrado ou ainda não aceite' });
+    if (!anterior.rows[0]) {
+      await ligacao.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Trabalho não encontrado ou ainda não aceite' });
+    }
+    const { rows } = await ligacao.query(
+      'UPDATE trabalho SET data_limite = $1 WHERE id_trabalho = $2 RETURNING *',
+      [data_limite, req.params.id]
+    );
+    const dataAnterior = anterior.rows[0].data_limite
+      ? new Date(anterior.rows[0].data_limite).toISOString().slice(0, 10)
+      : 'sem data';
+    await registarHistorico(ligacao, {
+      idTrabalho: rows[0].id_trabalho,
+      idUtilizador: req.utilizador.id_utilizador,
+      acao: ACAO.DATA_LIMITE_ALTERADA,
+      descricao: `De ${dataAnterior} para ${data_limite}`
+    });
+    await ligacao.query('COMMIT');
     res.json({ mensagem: 'Data limite atualizada', trabalho: rows[0] });
   } catch (erro) {
+    await ligacao.query('ROLLBACK');
     res.status(500).json({ erro: erro.message });
+  } finally {
+    ligacao.release();
   }
 });
 

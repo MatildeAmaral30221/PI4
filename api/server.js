@@ -11,6 +11,7 @@ app.use('/materiais', require('./routes/materiais'));
 app.use('/medicos', require('./routes/medicos'));
 app.use('/trabalhos/:idTrabalho/etapas', require('./routes/etapas'));
 app.use('/trabalhos/:idTrabalho/notas', require('./routes/notas'));
+app.use('/trabalhos/:idTrabalho/historico', require('./routes/historico'));
 app.use('/trabalhos', require('./routes/trabalhos'));
 app.use('/tipos-etapa', require('./routes/tiposEtapa'));
 app.use('/tipos-trabalho', require('./routes/tiposTrabalho'));
@@ -18,6 +19,7 @@ app.use('/pacientes', require('./routes/pacientes'));
 app.use('/clientes', require('./routes/clientes'));
 app.use('/colaboradores', require('./routes/colaboradores'));
 app.use('/utilizadores', require('./routes/utilizadores'));
+app.use('/notificacoes', require('./routes/notificacoes'));
 
 app.get('/', (req, res) => {
   res.json({ mensagem: 'API a funcionar' });
