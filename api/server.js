@@ -13,6 +13,7 @@ app.use('/trabalhos/:idTrabalho/etapas', require('./routes/etapas'));
 app.use('/trabalhos/:idTrabalho/notas', require('./routes/notas'));
 app.use('/trabalhos/:idTrabalho/historico', require('./routes/historico'));
 app.use('/trabalhos', require('./routes/trabalhos'));
+app.use('/encomendas', require('./routes/encomendas'));
 app.use('/tipos-etapa', require('./routes/tiposEtapa'));
 app.use('/tipos-trabalho', require('./routes/tiposTrabalho'));
 app.use('/pacientes', require('./routes/pacientes'));
