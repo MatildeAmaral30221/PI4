@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colaboradores</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+  <main class="pagina" id="pagina">
+    <div class="alerta sucesso escondido" id="sucesso"></div>
+    <div class="alerta erro escondido" id="erro"></div>
+
+    <div class="ferramentas">
+      <div class="pesquisa">
+        <span>🔍</span>
+        <input type="search" id="pesquisa" placeholder="Pesquisar colaborador...">
+      </div>
+      <label class="check" style="font-size:14px;display:flex;gap:8px;align-items:center">
+        <input type="checkbox" id="mostrar-inativos"> Mostrar inativos
+      </label>
+      <button class="btn btn-primario" id="botao-novo">＋ Novo colaborador</button>
+    </div>
+
+    <div class="tabela-caixa">
+      <table class="tabela">
+        <thead>
+          <tr><th>Nome</th><th>Email</th><th>Função</th><th>Permissões</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody id="lista">
+          <tr><td colspan="6" class="vazio">A carregar...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Janela: novo colaborador -->
+  <div class="janela-fundo escondido" id="janela-novo">
+    <section class="janela">
+      <button class="fechar" data-fechar>×</button>
+      <span class="eyebrow">Área do administrador</span>
+      <h2>Novo colaborador</h2>
+      <div class="alerta erro escondido" id="erro-novo"></div>
+      <form class="formulario" id="form-novo">
+        <label class="obrigatorio">Nome<input name="nome" required placeholder="Nome completo"></label>
+        <label class="obrigatorio">Email<input name="email" type="email" required placeholder="nome@cdlab.pt"></label>
+        <label>Função<input name="funcao" placeholder="Ex.: Técnico de prótese"></label>
+        <label class="obrigatorio">Palavra-passe temporária
+          <input name="password" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres">
+        </label>
+        <label class="check"><input name="permissao_recepcionista" type="checkbox"> Permissão de rececionista (pode aceitar trabalhos)</label>
+        <div class="acoes">
+          <button class="btn btn-primario" type="submit">Criar colaborador</button>
+          <button class="btn btn-secundario" type="button" data-fechar>Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Janela: editar colaborador -->
+  <div class="janela-fundo escondido" id="janela-editar">
+    <section class="janela">
+      <button class="fechar" data-fechar>×</button>
+      <span class="eyebrow">Perfil do colaborador</span>
+      <h2 id="editar-titulo">Colaborador</h2>
+      <div class="alerta erro escondido" id="erro-editar"></div>
+      <form class="formulario" id="form-editar">
+        <label>Nome<input name="nome" required></label>
+        <label>Email<input name="email" disabled></label>
+        <label>Função<input name="funcao"></label>
+        <label class="check"><input name="permissao_recepcionista" type="checkbox"> Permissão de rececionista (pode aceitar trabalhos)</label>
+        <label class="check"><input name="ativo" type="checkbox"> Conta ativa</label>
+        <div class="acoes">
+          <button class="btn btn-primario" type="submit">Guardar alterações</button>
+          <button class="btn btn-secundario" type="button" data-fechar>Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/layout.js"></script>
+  <script>
+    montarLayout({ titulo: 'Colaboradores', paginaAtiva: 'colaboradores', perfis: ['administrador'] });
+
+    let colaboradores = [];
+    let emEdicao = null;
+
+    const lista = document.getElementById('lista');
+    const campoPesquisa = document.getElementById('pesquisa');
+    const mostrarInativos = document.getElementById('mostrar-inativos');
+
+    // ---------- Mensagens ----------
+    function mostrar(id, texto) {
+      const caixa = document.getElementById(id);
+      caixa.textContent = texto;
+      caixa.classList.remove('escondido');
+    }
+    function esconder(id) {
+      document.getElementById(id).classList.add('escondido');
+    }
+    function textoErro(erro) {
+      return erro.detalhes && erro.detalhes.length ? erro.detalhes.join(' · ') : erro.message;
+    }
+
+    // ---------- Janelas ----------
+    function abrirJanela(id) { document.getElementById(id).classList.remove('escondido'); }
+    function fecharJanelas() {
+      document.querySelectorAll('.janela-fundo').forEach((j) => j.classList.add('escondido'));
+    }
+    document.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', fecharJanelas));
+
+    // ---------- Carregar e mostrar a lista ----------
+    async function carregar() {
+      esconder('erro');
+      try {
+        colaboradores = await pedidoApi('GET', '/colaboradores?todos=true');
+        desenhar();
+      } catch (erro) {
+        lista.innerHTML = '<tr><td colspan="6" class="vazio">Não foi possível carregar os colaboradores.</td></tr>';
+        mostrar('erro', erro.message);
+      }
+    }
+
+    function desenhar() {
+      const termo = campoPesquisa.value.trim().toLowerCase();
+      const visiveis = colaboradores.filter((c) =>
+        (mostrarInativos.checked || c.ativo) &&
+        [c.nome, c.email, c.funcao].some((v) => String(v || '').toLowerCase().includes(termo))
+      );
+
+      if (!visiveis.length) {
+        lista.innerHTML = '<tr><td colspan="6" class="vazio">Nenhum colaborador encontrado.</td></tr>';
+        return;
+      }
+
+      lista.innerHTML = visiveis.map((c) => `
+        <tr class="clicavel" data-id="${c.id_colaborador}">
+          <td><span class="iniciais">${escaparHtml(iniciais(c.nome))}</span><b>${escaparHtml(c.nome)}</b></td>
+          <td>${escaparHtml(c.email)}</td>
+          <td>${escaparHtml(c.funcao || '—')}</td>
+          <td>${c.permissao_recepcionista ? '<span class="estado dourado">Rececionista</span>' : '—'}</td>
+          <td>${c.ativo ? '<span class="estado verde">Ativo</span>' : '<span class="estado cinza">Inativo</span>'}</td>
+          <td class="seta">›</td>
+        </tr>`).join('');
+
+      lista.querySelectorAll('tr[data-id]').forEach((linha) =>
+        linha.addEventListener('click', () => abrirEdicao(Number(linha.dataset.id)))
+      );
+    }
+
+    campoPesquisa.addEventListener('input', desenhar);
+    mostrarInativos.addEventListener('change', desenhar);
+
+    // ---------- Criar ----------
+    document.getElementById('botao-novo').addEventListener('click', () => {
+      document.getElementById('form-novo').reset();
+      esconder('erro-novo');
+      abrirJanela('janela-novo');
+    });
+
+    document.getElementById('form-novo').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const f = evento.target;
+      try {
+        await pedidoApi('POST', '/colaboradores', {
+          nome: f.nome.value.trim(),
+          email: f.email.value.trim(),
+          funcao: f.funcao.value.trim() || null,
+          password: f.password.value,
+          permissao_recepcionista: f.permissao_recepcionista.checked
+        });
+        fecharJanelas();
+        mostrar('sucesso', 'Colaborador criado. Envie-lhe o email e a palavra-passe temporária.');
+        carregar();
+      } catch (erro) {
+        mostrar('erro-novo', textoErro(erro));
+      }
+    });
+
+    // ---------- Editar ----------
+    function abrirEdicao(id) {
+      emEdicao = colaboradores.find((c) => c.id_colaborador === id);
+      if (!emEdicao) return;
+      const f = document.getElementById('form-editar');
+      document.getElementById('editar-titulo').textContent = emEdicao.nome;
+      f.nome.value = emEdicao.nome;
+      f.email.value = emEdicao.email;
+      f.funcao.value = emEdicao.funcao || '';
+      f.permissao_recepcionista.checked = emEdicao.permissao_recepcionista;
+      f.ativo.checked = emEdicao.ativo;
+      esconder('erro-editar');
+      abrirJanela('janela-editar');
+    }
+
+    document.getElementById('form-editar').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const f = evento.target;
+      try {
+        await pedidoApi('PUT', `/colaboradores/${emEdicao.id_colaborador}`, {
+          nome: f.nome.value.trim(),
+          funcao: f.funcao.value.trim(),
+          permissao_recepcionista: f.permissao_recepcionista.checked,
+          ativo: f.ativo.checked
+        });
+        fecharJanelas();
+        mostrar('sucesso', 'Alterações guardadas. As novas permissões aplicam-se quando o colaborador voltar a iniciar sessão.');
+        carregar();
+      } catch (erro) {
+        mostrar('erro-editar', textoErro(erro));
+      }
+    });
+
+    carregar();
+  </script>
+</body>
+</html>

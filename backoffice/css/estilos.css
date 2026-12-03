@@ -1,0 +1,346 @@
+/* =====================================================================
+   Estilos comuns do Backoffice — Laboratório Catarina Domingos
+   Inspirados no protótipo de alta fidelidade (Figma)
+   ===================================================================== */
+
+:root {
+  --preto: #0b0b0b;
+  --dourado: #c9a227;
+  --dourado-claro: #f6efd9;
+  --fundo: #f3f3ef;
+  --branco: #ffffff;
+  --texto: #1a1a1a;
+  --texto-suave: #6b6b6b;
+  --borda: #e3e3de;
+  --verde: #2f8f5b;
+  --verde-claro: #e6f4ec;
+  --azul: #2d5fa8;
+  --azul-claro: #e8eef8;
+  --ambar: #b7791f;
+  --ambar-claro: #fbf1dc;
+  --vermelho: #c0392b;
+  --vermelho-claro: #fbe9e7;
+  --cinza-claro: #eeeeea;
+  --raio: 10px;
+  --sombra: 0 1px 3px rgba(0, 0, 0, .05);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+a { color: inherit; }
+button, input, select, textarea { font: inherit; }
+
+/* ---------- Estrutura: menu lateral + conteúdo ---------- */
+
+.portal { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 285px;
+  flex-shrink: 0;
+  background: var(--preto);
+  color: #fff;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.sidebar .logo { display: block; margin-bottom: 18px; }
+.sidebar .logo img { height: 56px; }
+.sidebar .logo span { font-size: 30px; letter-spacing: 6px; color: var(--dourado); }
+.sidebar .area {
+  border-top: 1px solid #2a2a2a;
+  padding-top: 20px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dourado);
+}
+.sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+.sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  color: #e9e9e9;
+  border-left: 3px solid transparent;
+}
+.sidebar nav a:hover { background: #1b1b1b; }
+.sidebar nav a.ativo { background: #1f1f1f; border-left-color: var(--dourado); color: #fff; }
+.sidebar nav a .contador {
+  margin-left: auto;
+  background: var(--dourado);
+  color: var(--preto);
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.sidebar .sair {
+  margin-top: auto;
+  background: none;
+  border: 0;
+  color: #e9e9e9;
+  text-align: left;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.sidebar .sair:hover { color: var(--dourado); }
+
+.conteudo-principal { flex: 1; min-width: 0; }
+
+.topo {
+  background: var(--branco);
+  border-bottom: 1px solid var(--borda);
+  padding: 24px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topo small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.topo h1 { margin: 6px 0 0; font-size: 24px; font-weight: 500; }
+.topo .utilizador { display: flex; align-items: center; gap: 14px; }
+.topo .sino { position: relative; font-size: 20px; text-decoration: none; }
+.topo .sino i {
+  position: absolute; top: -2px; right: -4px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--vermelho);
+}
+.avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--dourado-claro);
+  display: grid; place-items: center;
+  font-weight: 600; font-size: 14px;
+}
+.topo .nome b { display: block; font-size: 14px; }
+.topo .nome span { font-size: 12px; color: var(--texto-suave); }
+
+main.pagina { padding: 40px 48px; }
+
+/* ---------- Painéis, títulos e ferramentas ---------- */
+
+.painel {
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.painel h2, .painel h3 { margin-top: 0; font-weight: 500; }
+.eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dourado);
+  margin-bottom: 6px;
+}
+.ferramentas {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.pesquisa {
+  flex: 1;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 0 16px;
+}
+.pesquisa input { border: 0; outline: 0; padding: 15px 0; width: 100%; background: none; }
+
+/* ---------- Botões ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 13px 22px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.btn-primario { background: var(--preto); color: #fff; }
+.btn-primario:hover { background: #262626; }
+.btn-secundario { background: var(--branco); color: var(--texto); border-color: var(--borda); }
+.btn-secundario:hover { border-color: var(--texto); }
+.btn-perigo { background: var(--vermelho); color: #fff; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-largo { width: 100%; justify-content: center; }
+.acoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+
+/* ---------- Tabelas ---------- */
+
+.tabela { width: 100%; border-collapse: collapse; background: var(--branco); }
+.tabela-caixa {
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+.tabela th {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  font-weight: 500;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--borda);
+}
+.tabela td { padding: 20px 22px; border-bottom: 1px solid var(--borda); font-size: 15px; }
+.tabela tr:last-child td { border-bottom: 0; }
+.tabela tr.clicavel { cursor: pointer; }
+.tabela tr.clicavel:hover td { background: #fafaf7; }
+.tabela .seta { text-align: right; color: var(--texto-suave); }
+.iniciais {
+  display: inline-grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--dourado-claro);
+  font-size: 13px; margin-right: 12px;
+}
+.vazio { text-align: center; padding: 40px; color: var(--texto-suave); }
+
+/* ---------- Etiquetas de estado ---------- */
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.estado.verde { background: var(--verde-claro); color: var(--verde); }
+.estado.azul { background: var(--azul-claro); color: var(--azul); }
+.estado.ambar { background: var(--ambar-claro); color: var(--ambar); }
+.estado.vermelho { background: var(--vermelho-claro); color: var(--vermelho); }
+.estado.cinza { background: var(--cinza-claro); color: var(--texto-suave); }
+.estado.dourado { background: var(--dourado-claro); color: #8a6d12; }
+
+/* ---------- Formulários ---------- */
+
+.formulario label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.formulario input, .formulario select, .formulario textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 13px 15px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #fbfbf9;
+  font-weight: 400;
+}
+.formulario input:focus, .formulario select:focus, .formulario textarea:focus {
+  outline: 2px solid var(--dourado);
+  border-color: transparent;
+}
+.formulario .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.formulario .check { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.formulario .check input { width: auto; margin: 0; }
+.obrigatorio::after { content: " *"; color: var(--vermelho); }
+
+/* ---------- Mensagens ---------- */
+
+.alerta { border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; font-size: 14px; }
+.alerta.erro { background: var(--vermelho-claro); color: var(--vermelho); }
+.alerta.sucesso { background: var(--verde-claro); color: var(--verde); }
+.alerta.info { background: var(--azul-claro); color: var(--azul); }
+.escondido { display: none !important; }
+
+/* ---------- Janela (modal) ---------- */
+
+.janela-fundo {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, .45);
+  display: grid; place-items: center;
+  z-index: 50;
+  padding: 20px;
+}
+.janela {
+  background: var(--branco);
+  border-radius: 14px;
+  padding: 32px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow: auto;
+  position: relative;
+}
+.janela h2 { margin-top: 0; font-weight: 500; }
+.janela .fechar {
+  position: absolute; top: 16px; right: 16px;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--borda); background: var(--branco);
+  cursor: pointer; font-size: 18px;
+}
+
+/* ---------- Grelha de dados (ex.: detalhe de um trabalho) ---------- */
+
+.dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px 24px;
+}
+.dados small { display: block; font-size: 11px; color: var(--texto-suave); text-transform: uppercase; letter-spacing: 1px; }
+.dados b { display: block; margin-top: 4px; font-weight: 500; }
+
+/* ---------- Página de login ---------- */
+
+.login-fundo { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--fundo); }
+.login-caixa {
+  background: var(--branco);
+  border-radius: 16px;
+  padding: 48px 54px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .08);
+}
+.login-caixa .marca { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+.login-caixa .marca img { height: 54px; }
+.login-caixa .marca span.texto-logo { font-size: 34px; letter-spacing: 8px; color: var(--dourado); }
+.login-caixa .marca small { font-size: 10px; letter-spacing: 2px; color: var(--texto-suave); text-transform: uppercase; }
+.login-caixa h1 { font-size: 34px; font-weight: 500; margin: 6px 0 8px; }
+.login-caixa p { color: var(--texto-suave); font-size: 14px; margin: 0 0 28px; }
+.login-caixa .ajuda { font-size: 13px; color: var(--texto-suave); margin-top: 18px; text-align: center; }
+
+/* ---------- Ecrãs pequenos ---------- */
+
+@media (max-width: 900px) {
+  .portal { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; }
+  .topo, main.pagina { padding: 20px; }
+  .formulario .linha { grid-template-columns: 1fr; }
+}
