@@ -482,6 +482,10 @@
     });
 
     carregarLista();
+
+    // Se a página foi aberta com ?id=... (por exemplo a partir do dashboard), abre logo esse trabalho
+    const idInicial = new URLSearchParams(window.location.search).get('id');
+    if (idInicial) abrirDetalhe(Number(idInicial));
   </script>
 </body>
 </html>
