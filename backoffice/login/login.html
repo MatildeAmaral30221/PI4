@@ -10,100 +10,127 @@
     <link rel="stylesheet" href="login.css">
 </head>
 
+
 <body>
 
-    <main class="login-container">
+    <!-- Página de demonstração -->
+    <main class="demo-page">
 
-        <!-- Logótipo -->
-        <div class="logo">
-            <img src="" alt="Logótipo LCD">
-        </div>
+        <h1>Laboratório LCD</h1>
+        <p>Bem-vindo ao nosso laboratório de prótese dentária.</p>
 
-        <!-- Título e subtítulo -->
-        <div class="login-header">
-            <h1>Área reservada</h1>
-            <p>Aceda à sua conta de forma simples e segura.</p>
-        </div>
-
-        <!-- Tipos de utilizador -->
-        <div class="user-types">
-            <button class="user-type active" data-role="cliente">
-                Cliente
-            </button>
-
-            <button class="user-type" data-role="colaborador">
-                Colaborador
-            </button>
-
-            <button class="user-type" data-role="administrador">
-                Administrador
-            </button>
-        </div>
-
-        <!-- Formulário de login -->
-        <form id="login-form">
-
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input
-                    type="email"
-                    id="email"
-                    placeholder="Introduza o seu email"
-                    required
-                >
-            </div>
-
-            
-            <div class="form-group">
-                <label for="password">Palavra-passe</label>
-
-                <div class="password-container">
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Introduza a sua palavra-passe"
-                        required
-                    >
-
-                    <button type="button" id="toggle-password">
-                        Mostrar
-                    </button>
-                </div>
-            </div>
-
-
-            <!-- Opções adicionais -->
-            <div class="login-options">
-
-                <a href="#" id="forgot-password">
-                    Esqueci-me da palavra-passe
-                </a>
-
-                <label class="remember">
-                    <input type="checkbox" id="remember">
-                    Lembrar-me
-                </label>
-
-            </div>
-
-            <!-- Botão de login -->
-            <button type="submit" class="login-button">
-                Iniciar sessão
-            </button>
-
-        </form>
-
-        <!-- Criar conta -->
-        <div class="register-link">
-            <p>
-                Ainda não tem conta?
-                <a href="#" id="create-account">Criar conta</a>
-            </p>
-        </div>
+        <button id="open-login" class="open-login-button">
+            Área reservada
+        </button>
 
     </main>
+
+
+    <!-- Fundo escuro do popup -->
+    <div class="modal-overlay" id="login-modal">
+
+        <!-- Caixa do login -->
+        <div class="login-container">
+
+            <!-- Botão fechar -->
+            <button type="button" class="close-modal" id="close-login"
+                aria-label="Fechar">
+                &times;
+            </button>
+
+            <!-- Logótipo -->
+            <div class="logo">
+                <img src="" alt="Logótipo LCD">
+            </div>
+
+            <!-- Título e subtítulo -->
+            <div class="login-header">
+                <h1>Área reservada</h1>
+                <p>Aceda à sua conta de forma simples e segura.</p>
+            </div>
+
+            <!-- Tipos de utilizador -->
+            <div class="user-types">
+
+                <button type="button" class="user-type active"
+                    data-role="cliente">
+                    Cliente
+                </button>
+
+                <button type="button" class="user-type"
+                    data-role="colaborador">
+                    Colaborador
+                </button>
+
+                <button type="button" class="user-type"
+                    data-role="administrador">
+                    Administrador
+                </button>
+
+            </div>
+
+            <!-- Formulário -->
+            <form id="login-form">
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Introduza o seu email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Palavra-passe</label>
+
+                    <div class="password-container">
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Introduza a sua palavra-passe"
+                            required
+                        >
+
+                        <button type="button" id="toggle-password">
+                            Mostrar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="login-options">
+
+                    <a href="#" id="forgot-password">
+                        Esqueci-me da palavra-passe
+                    </a>
+
+                    <label class="remember">
+                        <input type="checkbox" id="remember">
+                        Lembrar-me
+                    </label>
+
+                </div>
+
+                <button type="submit" class="login-button">
+                    Iniciar sessão
+                </button>
+
+            </form>
+
+            <div class="register-link">
+                <p>
+                    Ainda não tem conta?
+                    <a href="#" id="create-account">Criar conta</a>
+                </p>
+            </div>
+
+        </div>
+
+    </div>
 
     <script src="login.js"></script>
 
 </body>
 </html>
+

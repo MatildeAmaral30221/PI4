@@ -13,10 +13,6 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     background-color: #f4f3f0;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
     color: #252525;
 }
 
@@ -272,4 +268,101 @@ body {
 
 #toggle-password:hover {
     color: #171717;
+}
+
+/* ==============================
+   PÁGINA DE DEMONSTRAÇÃO
+============================== */
+
+.demo-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+    padding: 20px;
+}
+
+.open-login-button {
+    padding: 14px 28px;
+    background-color: #171717;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.open-login-button:hover {
+    background-color: #a78339;
+}
+
+/* ==============================
+   POPUP / MODAL
+============================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.modal-overlay.is-open {
+    display: flex;
+}
+
+/* Caixa de login */
+
+.login-container {
+    position: relative;
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 460px;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.15);
+    margin: auto;
+}
+
+/* Botão de fechar */
+
+.close-modal {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    border: none;
+    background: none;
+    font-size: 28px;
+    color: #777777;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close-modal:hover {
+    color: #a78339;
+}
+
+/* Impedir scroll da página com o popup aberto */
+
+body.modal-open {
+    overflow: hidden;
+}
+
+@media (max-width: 480px) {
+    .login-container {
+        padding: 35px 22px 25px;
+    }
+
+    .modal-overlay {
+        padding: 12px;
+    }
 }

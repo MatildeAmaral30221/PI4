@@ -107,3 +107,51 @@ togglePassword.addEventListener('click', () => {
     }
 
 });
+
+/* ==============================
+   ABRIR E FECHAR O POPUP
+============================== */
+
+const loginModal = document.getElementById('login-modal');
+
+const openLoginButton = document.getElementById('open-login');
+
+const closeLoginButton = document.getElementById('close-login');
+
+
+// Abrir popup
+openLoginButton.addEventListener('click', () => {
+
+    loginModal.classList.add('is-open');
+
+    document.body.classList.add('modal-open');
+
+    document.getElementById('email').focus();
+
+});
+
+
+// Fechar popup
+function closeLoginModal() {
+
+    loginModal.classList.remove('is-open');
+
+    document.body.classList.remove('modal-open');
+
+}
+
+
+// Clicar no X
+closeLoginButton.addEventListener('click', closeLoginModal);
+
+// Fechar com a tecla Escape
+document.addEventListener('keydown', (event) => {
+
+    if (event.key === 'Escape' &&
+        loginModal.classList.contains('is-open')) {
+
+        closeLoginModal();
+
+    }
+
+});
