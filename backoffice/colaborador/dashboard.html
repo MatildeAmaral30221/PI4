@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel | Laboratório Catarina Domingos</title>
+<link rel="stylesheet" href="../css/estilos.css">
+</head>
+
+<body>
+
+    <div class="portal">
+
+        <!-- Menu lateral -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span>LCD</span>
+            </div>
+
+            <div class="area">Área do colaborador</div>
+
+            <nav>
+                <a href="dashboard.html" class="ativo">Painel</a>
+                <a href="trabalhos.html">Trabalhos</a>
+                <a href="mensagens.html">Mensagens</a>
+                <a href="notificacoes.html">Notificações</a>
+                <a href="perfil.html">Perfil</a>
+            </nav>
+
+            <button class="sair" id="botao-sair">Terminar sessão</button>
+
+        </aside>
+
+        <!-- Conteúdo principal -->
+        <div class="conteudo-principal">
+
+            <!-- Cabeçalho -->
+            <header class="topo">
+
+                <div>
+                    <small>Laboratório Catarina Domingos</small>
+                    <h1>Painel</h1>
+                </div>
+
+                <div class="utilizador">
+                    <div class="avatar" id="avatar">C</div>
+
+                    <div class="nome">
+                        <b id="nome-utilizador">Colaborador</b>
+                        <span>Colaborador</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <main class="pagina">
+
+                <section class="painel">
+                    <span class="eyebrow">Visão geral</span>
+                    <h2 id="boas-vindas">Bem-vindo ao painel</h2>
+                    <p>Acompanhe aqui os seus trabalhos e a atividade do laboratório.</p>
+                </section>
+
+                <!-- Indicadores -->
+                <section class="dados">
+
+                    <div class="painel">
+                        <span class="eyebrow">Trabalhos</span>
+                        <h2 id="total-ativos">0</h2>
+                        <p>Trabalhos ativos</p>
+                    </div>
+
+                    <div class="painel">
+                        <span class="eyebrow">Em execução</span>
+                        <h2 id="total-execucao">0</h2>
+                        <p>Trabalhos em produção</p>
+                    </div>
+
+                    <div class="painel">
+                        <span class="eyebrow">Pendentes</span>
+                        <h2 id="total-pendentes">0</h2>
+                        <p>Por iniciar ou encaminhados</p>
+                    </div>
+
+                    <div class="painel">
+                        <span class="eyebrow">Concluídos</span>
+                        <h2 id="total-concluidos">0</h2>
+                        <p>Trabalhos finalizados</p>
+                    </div>
+
+                </section>
+
+                <!-- Trabalhos recentes -->
+                <section class="painel">
+
+                    <span class="eyebrow">Atividade</span>
+                    <h2>Trabalhos recentes</h2>
+
+                    <div class="tabela-caixa">
+                        <table class="tabela">
+                            <thead>
+                                <tr>
+                                    <th>Trabalho</th>
+                                    <th>Cliente</th>
+                                    <th>Estado</th>
+                                    <th>Prazo</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="trabalhos-recentes">
+                                <tr>
+                                    <td colspan="4" class="vazio">
+                                        Ainda não existem trabalhos registados.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // Sessão: quem está a usar a página
+        const utilizador = utilizadorAtual();
+
+        if (!obterToken() || !utilizador) {
+            window.location.href = URL_LOGIN;
+        } else {
+            document.getElementById('nome-utilizador').textContent = utilizador.nome;
+            document.getElementById('avatar').textContent = iniciais(utilizador.nome);
+            document.getElementById('boas-vindas').textContent = `Bem-vindo, ${utilizador.nome.split(' ')[0]}`;
+        }
+
+        // Terminar sessão
+        document.getElementById('botao-sair').addEventListener('click', () => {
+            limparSessao();
+            window.location.href = URL_LOGIN;
+        });
+
+        // Ir buscar os trabalhos à API e preencher o painel
+        async function carregarPainel() {
+            try {
+                const trabalhos = await pedidoApi('GET', '/trabalhos');
+
+                // Contar trabalhos por estado
+                const contar = (...estados) =>
+                    trabalhos.filter((t) => estados.includes(t.estado_trabalho)).length;
+
+                document.getElementById('total-ativos').textContent =
+                    contar('disponivel', 'encaminhado', 'em_execucao', 'standby');
+                document.getElementById('total-execucao').textContent = contar('em_execucao');
+                document.getElementById('total-pendentes').textContent = contar('disponivel', 'encaminhado');
+                document.getElementById('total-concluidos').textContent = contar('finalizado');
+
+                // Trabalhos ainda por concluir (a API já os devolve ordenados pelo prazo)
+                const recentes = trabalhos.filter((t) => t.estado_trabalho !== 'finalizado').slice(0, 5);
+                if (!recentes.length) return;
+
+                const tabela = document.getElementById('trabalhos-recentes');
+                tabela.innerHTML = recentes.map((t) => `
+                    <tr class="clicavel" onclick="window.location.href = 'trabalhos.html?id=${t.id_trabalho}'">
+                        <td><b>#${t.id_trabalho}</b></td>
+                        <td>${escaparHtml(t.cliente || '—')}</td>
+                        <td>${etiquetaEstado(t.estado_trabalho)}</td>
+                        <td>${formatarData(t.data_limite)}${t.prazo_proximo ? ' ⚠' : ''}</td>
+                    </tr>
+                `).join('');
+            } catch (erro) {
+                document.getElementById('trabalhos-recentes').innerHTML = `
+                    <tr><td colspan="4" class="vazio">${escaparHtml(erro.message)}</td></tr>`;
+            }
+        }
+
+        carregarPainel();
+    </script>
+
+</body>
+</html>

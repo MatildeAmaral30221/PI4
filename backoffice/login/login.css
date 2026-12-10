@@ -1,0 +1,275 @@
+
+/* ==============================
+   CONFIGURAÇÕES GERAIS
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f3f0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #252525;
+}
+
+/* ==============================
+   CAIXA PRINCIPAL DO LOGIN
+============================== */
+
+.login-container {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 460px;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.08);
+}
+
+/* ==============================
+   LOGÓTIPO
+============================== */
+
+.logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 25px;
+    min-height: 65px;
+}
+
+.logo img {
+    max-width: 150px;
+    max-height: 70px;
+    object-fit: contain;
+}
+
+/* ==============================
+   TÍTULO E SUBTÍTULO
+============================== */
+
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #202020;
+}
+
+.login-header p {
+    font-size: 14px;
+    color: #777777;
+    line-height: 1.5;
+}
+
+/* ==============================
+   TIPOS DE UTILIZADOR
+============================== */
+
+.user-types {
+    display: flex;
+    background-color: #f3f3f3;
+    padding: 5px;
+    border-radius: 8px;
+    margin-bottom: 28px;
+    gap: 4px;
+}
+
+.user-type {
+    flex: 1;
+    padding: 11px 5px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #666666;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.user-type:hover {
+    color: #b08a3c;
+}
+
+.user-type.active {
+    background-color: #ffffff;
+    color: #a78339;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* ==============================
+   CAMPOS DO FORMULÁRIO
+============================== */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dddddd;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.form-group input:focus {
+    border-color: #b08a3c;
+    box-shadow: 0 0 0 3px rgba(176, 138, 60, 0.1);
+}
+
+.form-group input::placeholder {
+    color: #aaaaaa;
+}
+
+/* ==============================
+   OPÇÕES DO LOGIN
+============================== */
+
+.login-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 25px;
+    font-size: 12px;
+}
+
+.login-options a {
+    color: #a78339;
+    text-decoration: none;
+}
+
+.login-options a:hover {
+    text-decoration: underline;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #666666;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.remember input {
+    accent-color: #b08a3c;
+    cursor: pointer;
+}
+
+/* ==============================
+   BOTÃO INICIAR SESSÃO
+============================== */
+
+.login-button {
+    width: 100%;
+    padding: 15px;
+    background-color: #171717;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-button:hover {
+    background-color: #a78339;
+}
+
+/* ==============================
+   CRIAR CONTA
+============================== */
+
+.register-link {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 13px;
+    color: #777777;
+}
+
+.register-link a {
+    color: #a78339;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 3px;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+/* ==============================
+   RESPONSIVIDADE
+============================== */
+
+@media (max-width: 480px) {
+
+    .login-container {
+        padding: 25px 20px;
+    }
+
+    .login-header h1 {
+        font-size: 24px;
+    }
+
+    .user-type {
+        font-size: 11px;
+        padding: 10px 3px;
+    }
+
+    .login-options {
+        font-size: 11px;
+    }
+}
+
+/* CAMPO DE PALAVRA-PASSE */
+
+.password-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-container input {
+    width: 100%;
+    padding-right: 75px;
+}
+
+#toggle-password {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    color: #a78339;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#toggle-password:hover {
+    color: #171717;
+}
