@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Área Reservada | LCD</title>
+
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <!-- Logótipo -->
+        <div class="logo">
+            <img src="" alt="Logótipo LCD">
+        </div>
+
+        <!-- Título e subtítulo -->
+        <div class="login-header">
+            <h1>Área reservada</h1>
+            <p>Aceda à sua conta de forma simples e segura.</p>
+        </div>
+
+        <!-- Tipos de utilizador -->
+        <div class="user-types">
+            <button class="user-type active" data-role="cliente">
+                Cliente
+            </button>
+
+            <button class="user-type" data-role="colaborador">
+                Colaborador
+            </button>
+
+            <button class="user-type" data-role="administrador">
+                Administrador
+            </button>
+        </div>
+
+        <!-- Formulário de login -->
+        <form id="login-form">
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Introduza o seu email"
+                    required
+                >
+            </div>
+
+            
+            <div class="form-group">
+                <label for="password">Palavra-passe</label>
+
+                <div class="password-container">
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Introduza a sua palavra-passe"
+                        required
+                    >
+
+                    <button type="button" id="toggle-password">
+                        Mostrar
+                    </button>
+                </div>
+            </div>
+
+
+            <!-- Opções adicionais -->
+            <div class="login-options">
+
+                <a href="#" id="forgot-password">
+                    Esqueci-me da palavra-passe
+                </a>
+
+                <label class="remember">
+                    <input type="checkbox" id="remember">
+                    Lembrar-me
+                </label>
+
+            </div>
+
+            <!-- Botão de login -->
+            <button type="submit" class="login-button">
+                Iniciar sessão
+            </button>
+
+        </form>
+
+        <!-- Criar conta -->
+        <div class="register-link">
+            <p>
+                Ainda não tem conta?
+                <a href="#" id="create-account">Criar conta</a>
+            </p>
+        </div>
+
+    </main>
+
+    <script src="login.js"></script>
+
+</body>
+</html>
