@@ -55,10 +55,10 @@ async function pedidoApi(metodo, caminho, corpo) {
 
   const dados = await resposta.json().catch(() => ({}));
 
-  // Sessão expirada ou inválida: volta ao login
+  // Sessão expirada ou inválida: volta ao login (página login.html do site público)
   if (resposta.status === 401 && caminho !== '/auth/login') {
     limparSessao();
-    window.location.href = urlBackoffice('index.html');
+    window.location.href = URL_LOGIN;
     throw new Error(dados.erro || 'Sessão expirada');
   }
 
@@ -81,6 +81,9 @@ const BASE_BACKOFFICE = new URL('..', document.currentScript.src).href;
 function urlBackoffice(caminho) {
   return BASE_BACKOFFICE + caminho;
 }
+
+// Página de login: fica no site público, uma pasta acima do backoffice (PI4/login.html)
+const URL_LOGIN = new URL('../login.html', BASE_BACKOFFICE).href;
 
 // ---------- Estados: valores da API -> texto e cor no ecrã ----------
 

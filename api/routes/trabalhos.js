@@ -131,7 +131,8 @@ router.get('/:id', async (req, res) => {
 
     // Etapas (histórico de execução), da mais antiga para a mais recente
     const etapas = await pool.query(
-      `SELECT et.id_etapa, te.nome_etapa, et.estado_etapa,
+      `SELECT et.id_etapa, et.id_tipo_etapa, te.nome_etapa, et.estado_etapa,
+              et.id_colaborador_responsavel, et.id_colaborador_destino,
               et.data_inicio, et.data_conclusao, et.acao_fecho,
               et.justificacao_standby, et.observacoes,
               ur.nome AS colaborador_responsavel,
