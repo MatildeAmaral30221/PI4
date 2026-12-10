@@ -4,128 +4,230 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Painel | Laboratório Catarina Domingos</title>
-<link rel="stylesheet" href="../css/estilos.css">
+
+    <link rel="stylesheet" href="../css/estilos.css">
 </head>
 
 <body>
 
-    <div class="portal">
+<div class="portal">
 
-        <!-- Menu lateral -->
-        <aside class="sidebar">
+    <!-- MENU LATERAL -->
+    
+<aside class="sidebar">
 
-            <div class="logo">
-                <span>LCD</span>
+    <!-- Logótipo -->
+    <div class="logo">
+        <img src="../imagens/logo.png" alt="Logótipo">
+    </div>
+
+    <!-- Área administrativa -->
+    <div class="area">Área administrativa</div>
+
+    <!-- Navegação -->
+    <nav>
+        <a href="dashboard.html" class="ativo">
+            <span>⌂</span> Painel
+        </a>
+
+        <a href="trabalhos.html">
+            <span>▤</span> Trabalhos
+        </a>
+
+        <a href="notas.html">
+            <span>▧</span> Notas
+        </a>
+
+        <a href="#">
+            <span>♙</span> Clientes
+        </a>
+
+        <a href="#">
+            <span>♧</span> Pacientes
+        </a>
+    </nav>
+
+    <button class="sair">Terminar sessão</button>
+
+</aside>
+
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="conteudo-principal">
+
+        <!-- CABEÇALHO -->
+        <header class="topo">
+
+            <div>
+                <small>Laboratório Catarina Domingos</small>
+                <h1>Painel</h1>
             </div>
 
-            <div class="area">Área administrativa</div>
+            <div class="utilizador">
+                <div class="avatar">A</div>
 
-            <nav>
-                <a href="dashboard.html" class="ativo">Painel</a>
-                <a href="trabalhos.html">Trabalhos</a>
-                <a href="notas.html">Notas</a>
-                <a href="#">Clientes</a>
-                <a href="#">Pacientes</a>
-            </nav>
-
-            <button class="sair">Terminar sessão</button>
-
-        </aside>
-
-        <!-- Conteúdo principal -->
-        <div class="conteudo-principal">
-
-            <!-- Cabeçalho -->
-            <header class="topo">
-
-                <div>
-                    <small>Laboratório Catarina Domingos</small>
-                    <h1>Painel</h1>
+                <div class="nome">
+                    <b>Administrador</b>
+                    <span>Área administrativa</span>
                 </div>
+            </div>
 
-                <div class="utilizador">
-                    <div class="avatar">A</div>
+        </header>
 
-                    <div class="nome">
-                        <b>Administrador</b>
-                        <span>Backoffice</span>
+
+        <main class="pagina dashboard">
+
+            <!-- BOAS-VINDAS -->
+            <section class="boas-vindas">
+                <span class="eyebrow">Visão geral</span>
+
+                <h2>Bem-vindo ao painel.</h2>
+
+                <p>
+                    Acompanhe os trabalhos e mantenha
+                    toda a atividade do laboratório num só lugar.
+                </p>
+            </section>
+
+
+            <!-- INDICADORES -->
+            <section class="indicadores">
+
+                <article class="cartao-indicador">
+                    <div class="indicador-topo">
+                        <div>
+                            <h3 id="total-trabalhos">0</h3>
+                            <p>Trabalhos</p>
+                        </div>
+                        <span class="icone-indicador">▣</span>
                     </div>
-                </div>
+                    <small>Total registado</small>
+                </article>
 
-            </header>
-
-            <main class="pagina">
-
-                <section class="painel">
-                    <span class="eyebrow">Visão geral</span>
-                    <h2>Bem-vindo ao painel</h2>
-                    <p>Acompanhe aqui a atividade e os trabalhos do laboratório.</p>
-                </section>
-
-                <!-- Indicadores -->
-                <section class="dados">
-
-                    <div class="painel">
-                        <span class="eyebrow">Trabalhos</span>
-                        <h2>0</h2>
-                        <p>Total de trabalhos</p>
+                <article class="cartao-indicador">
+                    <div class="indicador-topo">
+                        <div>
+                            <h3 id="trabalhos-curso">0</h3>
+                            <p>Em curso</p>
+                        </div>
+                        <span class="icone-indicador">◷</span>
                     </div>
+                    <small>Em produção ou controlo</small>
+                </article>
 
-                    <div class="painel">
-                        <span class="eyebrow">Em execução</span>
-                        <h2>0</h2>
-                        <p>Trabalhos em andamento</p>
+                <article class="cartao-indicador">
+                    <div class="indicador-topo">
+                        <div>
+                            <h3 id="trabalhos-concluidos">0</h3>
+                            <p>Concluídos</p>
+                        </div>
+                        <span class="icone-indicador">✓</span>
                     </div>
+                    <small>Trabalhos finalizados</small>
+                </article>
 
-                    <div class="painel">
-                        <span class="eyebrow">Concluídos</span>
-                        <h2>0</h2>
-                        <p>Trabalhos finalizados</p>
+                <article class="cartao-indicador">
+                    <div class="indicador-topo">
+                        <div>
+                            <h3 id="total-clientes">0</h3>
+                            <p>Clientes</p>
+                        </div>
+                        <span class="icone-indicador">♙</span>
                     </div>
+                    <small>Clientes registados</small>
+                </article>
 
-                    <div class="painel">
-                        <span class="eyebrow">Clientes</span>
-                        <h2>0</h2>
-                        <p>Total de clientes</p>
+                <article class="cartao-indicador">
+                    <div class="indicador-topo">
+                        <div>
+                            <h3 id="total-pendentes">0</h3>
+                            <p>Por resolver</p>
+                        </div>
+                        <span class="icone-indicador">!</span>
                     </div>
+                    <small>Trabalhos pendentes</small>
+                </article>
 
-                </section>
+            </section>
 
-                <!-- Trabalhos recentes -->
-                <section class="painel">
 
-                    <span class="eyebrow">Atividade</span>
-                    <h2>Trabalhos recentes</h2>
+            <!-- TRABALHOS E ATIVIDADE -->
+            <section class="dashboard-conteudo">
+
+                <!-- TRABALHOS RECENTES -->
+                <div class="painel painel-trabalhos">
+
+                    <div class="painel-cabecalho">
+                        <div>
+                            <h2>Trabalhos recentes</h2>
+                            <p>Atualizações dos trabalhos do laboratório.</p>
+                        </div>
+
+                        <a href="trabalhos.html" class="ver-todos">
+                            Ver todos →
+                        </a>
+                    </div>
 
                     <div class="tabela-caixa">
+
                         <table class="tabela">
+
                             <thead>
                                 <tr>
-                                    <th>Trabalho</th>
-                                    <th>Cliente</th>
+                                    <th>Referência</th>
+                                    <th>Paciente</th>
+                                    <th>Tipo</th>
+                                    <th>Entrega</th>
                                     <th>Estado</th>
-                                    <th>Prazo</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 <tr>
-                                    <td colspan="4" class="vazio">
+                                    <td colspan="5" class="vazio">
                                         Ainda não existem trabalhos registados.
                                     </td>
                                 </tr>
                             </tbody>
+
                         </table>
+
                     </div>
 
-                </section>
+                </div>
 
-            </main>
 
-        </div>
+                <!-- ATIVIDADE -->
+                <div class="painel painel-atividade">
+
+                    <div class="painel-cabecalho">
+                        <div>
+                            <h2>Atividade</h2>
+                            <p>Últimas atualizações.</p>
+                        </div>
+                    </div>
+
+                    <div class="atividade-vazia">
+                        <span class="atividade-simbolo">◷</span>
+
+                        <div>
+                            <b>Sem atividade recente</b>
+                            <p>As atualizações aparecerão aqui.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
 
     </div>
+
+</div>
 
 </body>
 </html>
