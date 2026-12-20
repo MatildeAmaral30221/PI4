@@ -366,3 +366,25 @@ body.modal-open {
         padding: 12px;
     }
 }
+
+.recovery-container {
+    position: relative;
+}
+
+#recovery-message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* POPUP DE RECUPERAÇÃO DE PALAVRA-PASSE */
+
+.recovery-container {
+    position: relative;
+}
+
+#recovery-message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+}

@@ -129,6 +129,46 @@
 
     </div>
 
+    <!-- POPUP DE RECUPERAÇÃO DE PALAVRA-PASSE -->
+<div class="modal-overlay" id="recovery-modal">
+    <div class="login-container recovery-container">
+
+        <button type="button" class="close-modal" id="close-recovery">
+            &times;
+        </button>
+
+        <div class="login-header">
+            <h1>Recuperar palavra-passe</h1>
+            <p>Introduz o teu email para receberes instruções de recuperação.</p>
+        </div>
+
+        <form id="recovery-form">
+
+            <div class="input-group">
+                <label for="recovery-email">Email</label>
+                <input
+                    type="email"
+                    id="recovery-email"
+                    placeholder="exemplo@email.com"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-button">
+                Enviar instruções
+            </button>
+
+        </form>
+
+        <p class="register-text">
+            <a href="#" id="back-to-login">Voltar ao início de sessão</a>
+        </p>
+
+        <p id="recovery-message"></p>
+
+    </div>
+</div>
+
     <script src="login.js"></script>
 
 </body>

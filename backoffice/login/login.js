@@ -11,20 +11,103 @@ userTypes.forEach(button => {
 
     button.addEventListener('click', () => {
 
-        // Retirar a seleção dos restantes botões
         userTypes.forEach(item => {
             item.classList.remove('active');
         });
 
-        // Selecionar o botão clicado
         button.classList.add('active');
 
-        // Guardar o perfil selecionado
         selectedRole = button.dataset.role;
 
         console.log('Perfil selecionado:', selectedRole);
 
     });
+
+});
+
+
+// ==============================
+// ELEMENTOS DOS POPUPS
+// ==============================
+
+const loginModal = document.getElementById('login-modal');
+const recoveryModal = document.getElementById('recovery-modal');
+
+const openLoginButton = document.getElementById('open-login');
+const closeLoginButton = document.getElementById('close-login');
+const closeRecovery = document.getElementById('close-recovery');
+const backToLogin = document.getElementById('back-to-login');
+
+
+// ==============================
+// ABRIR POPUP DE LOGIN
+// ==============================
+
+openLoginButton.addEventListener('click', () => {
+
+    loginModal.classList.add('is-open');
+    document.body.classList.add('modal-open');
+
+    document.getElementById('email').focus();
+
+});
+
+
+// ==============================
+// FECHAR POPUP DE LOGIN
+// ==============================
+
+function closeLoginModal() {
+
+    loginModal.classList.remove('is-open');
+    document.body.classList.remove('modal-open');
+
+}
+
+closeLoginButton.addEventListener('click', closeLoginModal);
+
+
+// ==============================
+// TECLA ESCAPE
+// ==============================
+
+document.addEventListener('keydown', (event) => {
+
+    if (event.key === 'Escape') {
+
+        if (loginModal.classList.contains('is-open')) {
+            closeLoginModal();
+        }
+
+        if (recoveryModal.classList.contains('is-open')) {
+            closeRecoveryModal();
+        }
+
+    }
+
+});
+
+
+// ==============================
+// MOSTRAR / ESCONDER PALAVRA-PASSE
+// ==============================
+
+const passwordInput = document.getElementById('password');
+const togglePassword = document.getElementById('toggle-password');
+
+togglePassword.addEventListener('click', () => {
+
+    if (passwordInput.type === 'password') {
+
+        passwordInput.type = 'text';
+        togglePassword.textContent = 'Esconder';
+
+    } else {
+
+        passwordInput.type = 'password';
+        togglePassword.textContent = 'Mostrar';
+
+    }
 
 });
 
@@ -37,20 +120,18 @@ const loginForm = document.getElementById('login-form');
 
 loginForm.addEventListener('submit', (event) => {
 
-    // Impedir o envio automático do formulário
     event.preventDefault();
 
-    // Obter os valores dos campos
     const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
+    const password = passwordInput.value;
 
-    // Verificar se os campos estão preenchidos
     if (!email || !password) {
+
         alert('Por favor, preencha todos os campos.');
         return;
+
     }
 
-    // Por enquanto, a autenticação ainda não está ligada à API
     alert(
         'Formulário preenchido!\n' +
         'Perfil selecionado: ' + selectedRole + '\n' +
@@ -66,11 +147,56 @@ loginForm.addEventListener('submit', (event) => {
 
 const forgotPassword = document.getElementById('forgot-password');
 
+const recoveryForm = document.getElementById('recovery-form');
+const recoveryMessage = document.getElementById('recovery-message');
+
+
+// Abrir recuperação
+
 forgotPassword.addEventListener('click', (event) => {
 
     event.preventDefault();
 
-    alert('A funcionalidade de recuperação da palavra-passe será implementada posteriormente.');
+    loginModal.classList.remove('is-open');
+    recoveryModal.classList.add('is-open');
+
+});
+
+
+// Fechar recuperação
+
+function closeRecoveryModal() {
+
+    recoveryModal.classList.remove('is-open');
+    document.body.classList.remove('modal-open');
+
+}
+
+closeRecovery.addEventListener('click', closeRecoveryModal);
+
+
+// Voltar ao login
+
+backToLogin.addEventListener('click', (event) => {
+
+    event.preventDefault();
+
+    recoveryModal.classList.remove('is-open');
+    loginModal.classList.add('is-open');
+
+});
+
+
+// Enviar pedido de recuperação
+
+recoveryForm.addEventListener('submit', (event) => {
+
+    event.preventDefault();
+
+    const email = document.getElementById('recovery-email').value.trim();
+
+    recoveryMessage.textContent =
+        'Pedido de recuperação preparado para: ' + email;
 
 });
 
@@ -86,72 +212,5 @@ createAccount.addEventListener('click', (event) => {
     event.preventDefault();
 
     alert('O formulário de criação de conta será implementado posteriormente.');
-
-});
-
-// ==============================
-// MOSTRAR / ESCONDER PALAVRA-PASSE
-// ==============================
-
-const passwordInput = document.getElementById('password');
-const togglePassword = document.getElementById('toggle-password');
-
-togglePassword.addEventListener('click', () => {
-
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        togglePassword.textContent = 'Esconder';
-    } else {
-        passwordInput.type = 'password';
-        togglePassword.textContent = 'Mostrar';
-    }
-
-});
-
-/* ==============================
-   ABRIR E FECHAR O POPUP
-============================== */
-
-const loginModal = document.getElementById('login-modal');
-
-const openLoginButton = document.getElementById('open-login');
-
-const closeLoginButton = document.getElementById('close-login');
-
-
-// Abrir popup
-openLoginButton.addEventListener('click', () => {
-
-    loginModal.classList.add('is-open');
-
-    document.body.classList.add('modal-open');
-
-    document.getElementById('email').focus();
-
-});
-
-
-// Fechar popup
-function closeLoginModal() {
-
-    loginModal.classList.remove('is-open');
-
-    document.body.classList.remove('modal-open');
-
-}
-
-
-// Clicar no X
-closeLoginButton.addEventListener('click', closeLoginModal);
-
-// Fechar com a tecla Escape
-document.addEventListener('keydown', (event) => {
-
-    if (event.key === 'Escape' &&
-        loginModal.classList.contains('is-open')) {
-
-        closeLoginModal();
-
-    }
 
 });
