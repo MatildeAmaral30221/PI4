@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão de Permissões | Laboratório Catarina Domingos</title>
+
+    <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        .cabecalho-permissoes {
+            margin-bottom: 30px;
+        }
+
+        .cabecalho-permissoes h2 {
+            font-size: 30px;
+            font-weight: 500;
+            margin: 8px 0;
+        }
+
+        .cabecalho-permissoes p {
+            color: var(--texto-suave);
+            margin: 0;
+        }
+
+        .introducao-permissoes {
+            background: var(--branco);
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            padding: 22px 25px;
+            margin-bottom: 25px;
+        }
+
+        .introducao-permissoes h3 {
+            font-size: 17px;
+            margin: 0 0 8px;
+        }
+
+        .introducao-permissoes p {
+            color: var(--texto-suave);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .painel-permissoes {
+            background: var(--branco);
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            padding: 25px;
+        }
+
+        .titulo-tabela {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .titulo-tabela h3 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .legenda {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .item-legenda {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--texto-suave);
+            font-size: 12px;
+        }
+
+        .marcador-legenda {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .marcador-sim {
+            background: var(--verde);
+        }
+
+        .marcador-nao {
+            background: var(--vermelho);
+        }
+
+        .tabela-permissoes-caixa {
+            overflow-x: auto;
+        }
+
+        .tabela-permissoes {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        .tabela-permissoes th,
+        .tabela-permissoes td {
+            padding: 16px 14px;
+            border-bottom: 1px solid var(--borda);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .tabela-permissoes th {
+            background: #fafaf8;
+            color: var(--texto-suave);
+            font-weight: 600;
+        }
+
+        .tabela-permissoes th:first-child,
+        .tabela-permissoes td:first-child {
+            text-align: left;
+            width: 40%;
+        }
+
+        .categoria-permissao td {
+            background: #f8f6f1;
+            color: var(--texto);
+            font-weight: 600;
+            text-align: left !important;
+            font-size: 13px;
+        }
+
+        .permissao-sim {
+            color: var(--verde);
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .permissao-nao {
+            color: var(--texto-suave);
+            font-size: 16px;
+        }
+
+        .nota-permissoes {
+            margin-top: 25px;
+            padding: 18px 22px;
+            background: #fafaf8;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            color: var(--texto-suave);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .nota-permissoes strong {
+            color: var(--texto);
+        }
+
+        @media (max-width: 750px) {
+            main.pagina {
+                padding: 25px 18px;
+            }
+
+            .topo {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="portal">
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="../../imagens/logo final_transparentev2.png"
+                alt="Logótipo Laboratório Catarina Domingos"
+            >
+        </div>
+
+        <div class="area">Área administrativa</div>
+
+        <nav>
+
+            <a href="../dashboard/dashboard.html">
+                <span>⌂</span>
+                Painel
+            </a>
+
+            <a href="contas.html">
+                <span>♙</span>
+                Contas
+            </a>
+
+            <a href="perfis.html">
+                <span>♧</span>
+                Perfis
+            </a>
+
+            <a href="permissoes.html" class="ativo">
+                <span>♙</span>
+                Permissões
+            </a>
+
+        </nav>
+
+        <button class="sair" type="button">
+            Terminar sessão
+        </button>
+
+    </aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <div class="conteudo-principal">
+
+        <header class="topo">
+
+            <div>
+                <small>Laboratório Catarina Domingos</small>
+                <h1>Gestão de permissões</h1>
+            </div>
+
+            <div class="utilizador">
+
+                <div class="avatar">A</div>
+
+                <div class="nome">
+                    <b>Administrador</b>
+                    <span>Área administrativa</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <main class="pagina">
+
+            <!-- CABEÇALHO -->
+
+            <div class="cabecalho-permissoes">
+
+                <span class="eyebrow">ADMINISTRAÇÃO</span>
+
+                <h2>Permissões de acesso</h2>
+
+                <p>
+                    Consulta as funcionalidades disponíveis
+                    para cada perfil de utilizador.
+                </p>
+
+            </div>
+
+
+            <!-- INTRODUÇÃO -->
+
+            <section class="introducao-permissoes">
+
+                <h3>Controlo de acessos</h3>
+
+                <p>
+                    As permissões determinam as funcionalidades
+                    a que cada tipo de utilizador pode aceder.
+                    Esta tabela apresenta uma visão geral dos
+                    acessos previstos para cada perfil.
+                </p>
+
+            </section>
+
+
+            <!-- TABELA DE PERMISSÕES -->
+
+            <section class="painel-permissoes">
+
+                <div class="titulo-tabela">
+
+                    <h3>Matriz de permissões</h3>
+
+                </div>
+
+
+                <!-- LEGENDA -->
+
+                <div class="legenda">
+
+                    <div class="item-legenda">
+                        <span class="marcador-legenda marcador-sim"></span>
+                        Acesso permitido
+                    </div>
+
+                    <div class="item-legenda">
+                        <span class="marcador-legenda marcador-nao"></span>
+                        Sem acesso
+                    </div>
+
+                </div>
+
+
+                <div class="tabela-permissoes-caixa">
+
+                    <table class="tabela-permissoes">
+
+                        <thead>
+
+                            <tr>
+                                <th>Funcionalidade</th>
+                                <th>Administrador</th>
+                                <th>Colaborador</th>
+                                <th>Cliente</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <!-- ADMINISTRAÇÃO -->
+
+                            <tr class="categoria-permissao">
+                                <td colspan="4">Administração</td>
+                            </tr>
+
+                            <tr>
+                                <td>Gestão de contas</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Gestão de perfis e permissões</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Gestão de materiais</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                            </tr>
+
+
+                            <!-- TRABALHOS -->
+
+                            <tr class="categoria-permissao">
+                                <td colspan="4">Trabalhos</td>
+                            </tr>
+
+                            <tr>
+                                <td>Criar trabalhos</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Consultar trabalhos</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Assumir trabalhos</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Gerir todas as etapas</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                            </tr>
+
+
+                            <!-- INFORMAÇÃO -->
+
+                            <tr class="categoria-permissao">
+                                <td colspan="4">Informação e acompanhamento</td>
+                            </tr>
+
+                            <tr>
+                                <td>Adicionar notas</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Adicionar fotografias e ficheiros</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Consultar notas e informação interna</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-nao">—</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Acompanhar estado dos trabalhos</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Receber notificações</td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                                <td><span class="permissao-sim">✓</span></td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- NOTA -->
+
+            <div class="nota-permissoes">
+
+                <strong>Nota:</strong>
+                Esta matriz representa uma proposta visual
+                de organização dos acessos. As permissões
+                efetivas deverão respeitar as regras definidas
+                no sistema e na implementação da API.
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

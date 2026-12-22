@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão de Perfis | Laboratório Catarina Domingos</title>
+
+    <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        .cabecalho-perfis {
+            margin-bottom: 30px;
+        }
+
+        .cabecalho-perfis h2 {
+            font-size: 30px;
+            font-weight: 500;
+            margin: 8px 0;
+        }
+
+        .cabecalho-perfis p {
+            color: var(--texto-suave);
+            margin: 0;
+        }
+
+        .introducao-perfis {
+            background: var(--branco);
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            padding: 22px 25px;
+            margin-bottom: 25px;
+        }
+
+        .introducao-perfis h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .introducao-perfis p {
+            color: var(--texto-suave);
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .grelha-perfis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .cartao-perfil {
+            background: var(--branco);
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .icone-perfil {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: var(--dourado-claro);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            margin-bottom: 20px;
+        }
+
+        .cartao-perfil h3 {
+            font-size: 19px;
+            font-weight: 600;
+            margin: 0 0 10px;
+        }
+
+        .cartao-perfil > p {
+            color: var(--texto-suave);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 0 20px;
+            min-height: 66px;
+        }
+
+        .etiqueta-perfil {
+            display: inline-block;
+            width: fit-content;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: var(--dourado-claro);
+            color: var(--texto);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .lista-acessos {
+            border-top: 1px solid var(--borda);
+            padding-top: 18px;
+            margin-top: auto;
+        }
+
+        .lista-acessos h4 {
+            font-size: 13px;
+            margin: 0 0 14px;
+            font-weight: 600;
+        }
+
+        .lista-acessos ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .lista-acessos li {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            color: var(--texto-suave);
+            font-size: 13px;
+            margin-bottom: 11px;
+            line-height: 1.5;
+        }
+
+        .lista-acessos li span {
+            color: var(--verde);
+            font-weight: 600;
+        }
+
+        .nota-perfis {
+            margin-top: 25px;
+            padding: 18px 22px;
+            background: #fafaf8;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            color: var(--texto-suave);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .nota-perfis strong {
+            color: var(--texto);
+        }
+
+        @media (max-width: 1000px) {
+            .grelha-perfis {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            main.pagina {
+                padding: 25px 18px;
+            }
+
+            .grelha-perfis {
+                grid-template-columns: 1fr;
+            }
+
+            .topo {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="portal">
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="../../imagens/logo final_transparentev2.png"
+                alt="Logótipo Laboratório Catarina Domingos"
+            >
+        </div>
+
+        <div class="area">Área administrativa</div>
+
+        <nav>
+
+            <a href="../dashboard/dashboard.html">
+                <span>⌂</span>
+                Painel
+            </a>
+
+            <a href="contas.html">
+                <span>♙</span>
+                Contas
+            </a>
+
+            <a href="perfis.html" class="ativo">
+                <span>♧</span>
+                Perfis
+            </a>
+
+            <a href="permissoes.html">
+                <span>♙</span>
+                Permissões
+            </a>
+
+        </nav>
+
+        <button class="sair" type="button">
+            Terminar sessão
+        </button>
+
+    </aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <div class="conteudo-principal">
+
+        <header class="topo">
+
+            <div>
+                <small>Laboratório Catarina Domingos</small>
+                <h1>Gestão de perfis</h1>
+            </div>
+
+            <div class="utilizador">
+
+                <div class="avatar">A</div>
+
+                <div class="nome">
+                    <b>Administrador</b>
+                    <span>Área administrativa</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <main class="pagina">
+
+            <!-- CABEÇALHO -->
+
+            <div class="cabecalho-perfis">
+
+                <span class="eyebrow">ADMINISTRAÇÃO</span>
+
+                <h2>Perfis de utilizador</h2>
+
+                <p>
+                    Consulta os diferentes perfis existentes
+                    no sistema e as respetivas funções.
+                </p>
+
+            </div>
+
+
+            <!-- INTRODUÇÃO -->
+
+            <section class="introducao-perfis">
+
+                <h3>O que são os perfis?</h3>
+
+                <p>
+                    Os perfis definem o tipo de utilizador do sistema
+                    e permitem organizar os acessos às diferentes
+                    funcionalidades do BackOffice e da aplicação móvel.
+                </p>
+
+            </section>
+
+
+            <!-- CARTÕES DOS PERFIS -->
+
+            <section class="grelha-perfis">
+
+                <!-- ADMINISTRADOR -->
+
+                <article class="cartao-perfil">
+
+                    <div class="icone-perfil">♙</div>
+
+                    <h3>Administrador</h3>
+
+                    <span class="etiqueta-perfil">
+                        Acesso administrativo
+                    </span>
+
+                    <p>
+                        Responsável pela administração do sistema
+                        e pela gestão geral do laboratório.
+                    </p>
+
+                    <div class="lista-acessos">
+
+                        <h4>Principais funções</h4>
+
+                        <ul>
+                            <li>
+                                <span>✓</span>
+                                Gestão de contas de utilizadores
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Gestão de colaboradores e clientes
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Consulta e gestão de trabalhos
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Gestão de materiais e configurações
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Gestão de perfis e permissões
+                            </li>
+                        </ul>
+
+                    </div>
+
+                </article>
+
+
+                <!-- COLABORADOR -->
+
+                <article class="cartao-perfil">
+
+                    <div class="icone-perfil">♧</div>
+
+                    <h3>Colaborador</h3>
+
+                    <span class="etiqueta-perfil">
+                        Acesso profissional
+                    </span>
+
+                    <p>
+                        Responsável pela execução e acompanhamento
+                        dos trabalhos atribuídos no laboratório.
+                    </p>
+
+                    <div class="lista-acessos">
+
+                        <h4>Principais funções</h4>
+
+                        <ul>
+                            <li>
+                                <span>✓</span>
+                                Consulta de trabalhos disponíveis
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Assumir e executar trabalhos
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Registar notas e fotografias
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Consultar etapas anteriores
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Encaminhar e finalizar etapas
+                            </li>
+                        </ul>
+
+                    </div>
+
+                </article>
+
+
+                <!-- CLIENTE -->
+
+                <article class="cartao-perfil">
+
+                    <div class="icone-perfil">♙</div>
+
+                    <h3>Cliente</h3>
+
+                    <span class="etiqueta-perfil">
+                        Acesso de cliente
+                    </span>
+
+                    <p>
+                        Utilizador externo que solicita trabalhos
+                        ao laboratório e acompanha a sua evolução.
+                    </p>
+
+                    <div class="lista-acessos">
+
+                        <h4>Principais funções</h4>
+
+                        <ul>
+                            <li>
+                                <span>✓</span>
+                                Criar encomendas e trabalhos
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Consultar o estado dos trabalhos
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Enviar fotografias e ficheiros
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Consultar notas disponíveis
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Receber notificações
+                            </li>
+                        </ul>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- NOTA -->
+
+            <div class="nota-perfis">
+
+                <strong>Nota:</strong>
+                Os perfis representam os tipos de utilizador.
+                As permissões específicas de acesso e utilização
+                das funcionalidades são geridas separadamente
+                na secção Permissões.
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>
