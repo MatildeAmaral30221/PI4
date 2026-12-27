@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Odontograma | Laboratório Catarina Domingos</title>
+
+    <link rel="stylesheet" href="odontograma.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f5f4f0;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .pagina-teste {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .cabecalho {
+            margin-bottom: 25px;
+        }
+
+        .cabecalho h1 {
+            margin: 0 0 7px;
+            font-size: 25px;
+            color: #34343b;
+        }
+
+        .cabecalho p {
+            margin: 0;
+            font-size: 13px;
+            color: #8c7657;
+        }
+
+        .instrucoes {
+            margin-bottom: 15px;
+        }
+
+        .instrucoes h2 {
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .instrucoes p {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #777;
+        }
+
+        .controlos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .botao {
+            padding: 9px 13px;
+            border: 1px solid #c9b58e;
+            border-radius: 6px;
+            background: #fff;
+            color: #574b38;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .botao:hover:not(:disabled) {
+            background: #f3ead9;
+        }
+
+        .botao.ativo {
+            background: #b99a66;
+            border-color: #b99a66;
+            color: #fff;
+        }
+
+        .botao:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .rodape {
+            margin-top: 15px;
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 15px 8px;
+            }
+
+            .cabecalho h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="pagina-teste">
+
+        <header class="cabecalho">
+            <h1>Odontograma</h1>
+            <p>Laboratório Catarina Domingos</p>
+        </header>
+
+        <section class="instrucoes">
+            <h2>Seleção de dentes</h2>
+            <p>
+                Seleciona os dentes relacionados com o trabalho.
+                Podes escolher um ou vários dentes.
+            </p>
+        </section>
+
+        <div class="controlos">
+
+            <button type="button"
+                    id="modoSelecao"
+                    class="botao ativo">
+                Modo de seleção
+            </button>
+
+            <button type="button"
+                    id="modoConsulta"
+                    class="botao">
+                Modo de consulta
+            </button>
+
+            <button type="button"
+                    id="limpar"
+                    class="botao">
+                Limpar seleção
+            </button>
+
+        </div>
+
+        <div id="odontograma"></div>
+
+        <footer class="rodape">
+            Demonstração visual do odontograma.
+            Os dados não são enviados nem guardados na base de dados.
+        </footer>
+
+    </main>
+
+    <script src="odontograma.js"></script>
+
+    <script>
+        const elemento = document.getElementById("odontograma");
+
+        let modoAtual = "selecao";
+        let dentesSelecionados = [];
+
+        const odontograma = Odontograma.renderizar(elemento, {
+            modo: modoAtual,
+            dentesSelecionados: dentesSelecionados,
+
+            aoAlterar: function (dentes) {
+                dentesSelecionados = dentes;
+                console.log("Dentes selecionados:", dentes);
+            }
+        });
+
+        function atualizarBotoes() {
+            document.getElementById("modoSelecao")
+                .classList.toggle("ativo", modoAtual === "selecao");
+
+            document.getElementById("modoConsulta")
+                .classList.toggle("ativo", modoAtual === "consulta");
+
+            document.getElementById("limpar").disabled =
+                modoAtual !== "selecao";
+        }
+
+        document.getElementById("modoSelecao")
+            .addEventListener("click", function () {
+                modoAtual = "selecao";
+                odontograma.definirModo("selecao");
+                atualizarBotoes();
+            });
+
+        document.getElementById("modoConsulta")
+            .addEventListener("click", function () {
+                modoAtual = "consulta";
+                odontograma.definirModo("consulta");
+                atualizarBotoes();
+            });
+
+        document.getElementById("limpar")
+            .addEventListener("click", function () {
+                odontograma.limpar();
+                dentesSelecionados = odontograma.obterDentes();
+            });
+
+        atualizarBotoes();
+    </script>
+
+</body>
+</html>

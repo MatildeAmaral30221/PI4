@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fotografias | Laboratório Catarina Domingos</title>
+
+    <link rel="stylesheet" href="fotografias.css">
+</head>
+
+<body>
+
+    <!--
+        Página de demonstração isolada.
+
+        O perfil é definido pela página que integra o componente.
+        Valores possíveis:
+        administrador
+        colaborador
+        cliente
+
+        Para testar outro perfil, altera apenas o valor abaixo.
+        Não existe seletor de perfil na interface.
+    -->
+
+    <main
+        class="componente-fotografias"
+        id="componenteFotografias"
+        data-perfil="administrador"
+        data-trabalho-id="demonstracao"
+    >
+
+        <section class="cabecalho">
+            <h1>Fotografias</h1>
+            <p>Laboratório Catarina Domingos</p>
+        </section>
+
+        <section class="area-adicionar" id="areaAdicionar">
+
+            <div class="titulo-seccao">
+                <div>
+                    <h2>Adicionar fotografias</h2>
+                    <p>
+                        Associa fotografias ao trabalho.
+                    </p>
+                </div>
+            </div>
+
+            <div class="cartao-adicionar">
+
+                <label class="zona-upload" for="inputFotografias">
+
+                    <span class="icone-adicionar">+</span>
+
+                    <strong>Adicionar fotografia</strong>
+
+                    <span class="texto-secundario">
+                        Selecionar ficheiros JPG, JPEG ou PNG
+                    </span>
+
+                    <span class="texto-secundario">
+                        Podes selecionar várias fotografias.
+                    </span>
+
+                </label>
+
+                <input
+                    type="file"
+                    id="inputFotografias"
+                    accept="image/jpeg,image/png"
+                    multiple
+                >
+
+                <div
+                    class="pre-visualizacao"
+                    id="preVisualizacao"
+                    aria-live="polite"
+                ></div>
+
+                <div
+                    class="opcoes-visibilidade"
+                    id="opcoesVisibilidade"
+                >
+
+                    <label for="visibilidadeFotografia">
+                        Visibilidade das fotografias
+                    </label>
+
+                    <select id="visibilidadeFotografia">
+                        <option value="cliente">
+                            Disponível ao cliente
+                        </option>
+
+                        <option value="interna">
+                            Apenas informação interna
+                        </option>
+                    </select>
+
+                    <p class="nota-visibilidade">
+                        As fotografias internas não são apresentadas
+                        ao cliente.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="botao-principal"
+                    id="botaoAdicionar"
+                    disabled
+                >
+                    Adicionar fotografias
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="area-consulta">
+
+            <div class="titulo-seccao titulo-consulta">
+
+                <div>
+                    <h2>Fotografias associadas ao trabalho</h2>
+                    <p>
+                        Consulta as fotografias disponíveis para este trabalho.
+                    </p>
+                </div>
+
+                <span
+                    class="contador"
+                    id="contadorFotografias"
+                >
+                    0 fotografias
+                </span>
+
+            </div>
+
+            <div
+                class="galeria"
+                id="galeriaFotografias"
+                aria-live="polite"
+            >
+
+                <div class="estado-vazio" id="estadoVazio">
+                    Ainda não existem fotografias associadas a este trabalho.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="fotografias.js"></script>
+
+</body>
+</html>

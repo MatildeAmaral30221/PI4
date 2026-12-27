@@ -1,0 +1,164 @@
+.cabecalho-contas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.cabecalho-contas h2 {
+    font-size: 30px;
+    font-weight: 500;
+    margin: 8px 0;
+}
+
+.cabecalho-contas p {
+    color: var(--texto-suave);
+    margin: 0;
+}
+
+.resumo-contas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.cartao-conta {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 25px;
+}
+
+.cartao-conta h3 {
+    font-size: 32px;
+    margin: 12px 0 5px;
+    font-weight: 600;
+}
+
+.cartao-conta p {
+    color: var(--texto-suave);
+    font-size: 14px;
+    margin: 0;
+}
+
+.filtros-contas {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.filtros-contas input,
+.filtros-contas select {
+    padding: 13px 15px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+}
+
+.filtros-contas input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.filtros-contas select {
+    min-width: 190px;
+}
+
+.tabela-contas {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabela-contas th,
+.tabela-contas td {
+    text-align: left;
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--borda);
+    font-size: 14px;
+}
+
+.tabela-contas th {
+    color: var(--texto-suave);
+    font-weight: 600;
+    background: #fafaf8;
+}
+
+.estado-conta {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.estado-ativa {
+    background: var(--verde-claro);
+    color: var(--verde);
+}
+
+.estado-inativa {
+    background: var(--vermelho-claro);
+    color: var(--vermelho);
+}
+
+.botao-estado {
+    padding: 8px 12px;
+    border: 1px solid var(--borda);
+    background: white;
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--texto);
+    cursor: default;
+}
+
+.vazio {
+    text-align: center !important;
+    padding: 30px !important;
+    color: var(--texto-suave);
+}
+
+.identificacao-utilizador {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.iniciais-utilizador {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--dourado-claro);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.descricao-contas {
+    color: var(--texto-suave);
+    margin-bottom: 22px;
+}
+
+@media (max-width: 750px) {
+    main.pagina {
+        padding: 25px 18px;
+    }
+
+    .resumo-contas {
+        grid-template-columns: 1fr;
+    }
+
+    .topo {
+        padding: 20px;
+    }
+
+    .tabela-caixa {
+        overflow-x: auto;
+    }
+}

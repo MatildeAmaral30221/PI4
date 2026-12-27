@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão de Perfis | Laboratório Catarina Domingos</title>
+
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="perfis.css">
+</head>
+
+<body>
+
+<div class="portal">
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="../../imagens/logo final_transparentev2.png"
+                alt="Logótipo Laboratório Catarina Domingos"
+            >
+        </div>
+
+        <div class="area">Área administrativa</div>
+
+        <nav>
+
+            <a href="../dashboard/dashboard.html">
+                <span>⌂</span>
+                Painel
+            </a>
+
+            <a href="contas.html">
+                <span>♙</span>
+                Contas
+            </a>
+
+            <a href="perfis.html" class="ativo">
+                <span>♧</span>
+                Perfis
+            </a>
+
+            <a href="permissoes.html">
+                <span>♙</span>
+                Permissões
+            </a>
+
+        </nav>
+
+        <button class="sair" type="button">
+            Terminar sessão
+        </button>
+
+    </aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <div class="conteudo-principal">
+
+        <header class="topo">
+
+            <div>
+                <small>Laboratório Catarina Domingos</small>
+                <h1>Gestão de perfis</h1>
+            </div>
+
+            <div class="utilizador">
+
+                <div class="avatar">A</div>
+
+                <div class="nome">
+                    <b>Administrador</b>
+                    <span>Área administrativa</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <main class="pagina">
+
+            <!-- CABEÇALHO -->
+
+            <div class="cabecalho-perfis">
+
+                <span class="eyebrow">ADMINISTRAÇÃO</span>
+
+                <h2>Perfis de utilizador</h2>
+
+                <p>
+                    Consulta os diferentes perfis existentes
+                    no sistema e as respetivas funções.
+                </p>
+
+            </div>
+
+
+            <!-- INTRODUÇÃO -->
+
+            <section class="introducao-perfis">
+
+                <h3>O que são os perfis?</h3>
+
+                <p>
+                    Os perfis definem o tipo de utilizador do sistema
+                    e permitem organizar os acessos às diferentes
+                    funcionalidades do BackOffice e da aplicação móvel.
+                </p>
+
+            </section>
+
+
+            <!-- CARTÕES DOS PERFIS -->
+
+            <section class="grelha-perfis">
+
+                <!-- ADMINISTRADOR -->
+
+                <article class="cartao-perfil">
+
+                    <div class="icone-perfil">♙</div>
+
+                    <h3>Administrador</h3>
+
+                    <span class="etiqueta-perfil">
+                        Acesso administrativo
+                    </span>
+
+                    <p>
+                        Responsável pela administração do sistema
+                        e pela gestão geral do laboratório.
+                    </p>
+
+                    <div class="lista-acessos">
+
+                        <h4>Principais funções</h4>
+
+                        <ul>
+                            <li>
+                                <span>✓</span>
+                                Gestão de contas de utilizadores
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Gestão de colaboradores e clientes
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Consulta e gestão de trabalhos
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Gestão de materiais e configurações
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Gestão de perfis e permissões
+                            </li>
+                        </ul>
+
+                    </div>
+
+                </article>
+
+
+                <!-- COLABORADOR -->
+
+                <article class="cartao-perfil">
+
+                    <div class="icone-perfil">♧</div>
+
+                    <h3>Colaborador</h3>
+
+                    <span class="etiqueta-perfil">
+                        Acesso profissional
+                    </span>
+
+                    <p>
+                        Responsável pela execução e acompanhamento
+                        dos trabalhos atribuídos no laboratório.
+                    </p>
+
+                    <div class="lista-acessos">
+
+                        <h4>Principais funções</h4>
+
+                        <ul>
+                            <li>
+                                <span>✓</span>
+                                Consulta de trabalhos disponíveis
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Assumir e executar trabalhos
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Registar notas e fotografias
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Consultar etapas anteriores
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Encaminhar e finalizar etapas
+                            </li>
+                        </ul>
+
+                    </div>
+
+                </article>
+
+
+                <!-- CLIENTE -->
+
+                <article class="cartao-perfil">
+
+                    <div class="icone-perfil">♙</div>
+
+                    <h3>Cliente</h3>
+
+                    <span class="etiqueta-perfil">
+                        Acesso de cliente
+                    </span>
+
+                    <p>
+                        Utilizador externo que solicita trabalhos
+                        ao laboratório e acompanha a sua evolução.
+                    </p>
+
+                    <div class="lista-acessos">
+
+                        <h4>Principais funções</h4>
+
+                        <ul>
+                            <li>
+                                <span>✓</span>
+                                Criar encomendas e trabalhos
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Consultar o estado dos trabalhos
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Enviar fotografias e ficheiros
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Consultar notas disponíveis
+                            </li>
+
+                            <li>
+                                <span>✓</span>
+                                Receber notificações
+                            </li>
+                        </ul>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- NOTA -->
+
+            <div class="nota-perfis">
+
+                <strong>Nota:</strong>
+                Os perfis representam os tipos de utilizador.
+                As permissões específicas de acesso e utilização
+                das funcionalidades são geridas separadamente
+                na secção Permissões.
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

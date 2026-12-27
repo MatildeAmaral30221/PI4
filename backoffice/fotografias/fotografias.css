@@ -1,0 +1,393 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #f7f6f2;
+    color: #30343b;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.componente-fotografias {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Cabeçalho */
+
+.cabecalho {
+    margin-bottom: 24px;
+}
+
+.cabecalho h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.cabecalho p {
+    margin: 0;
+    color: #8c7957;
+    font-size: 15px;
+}
+
+/* Títulos */
+
+.titulo-seccao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.titulo-seccao h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.titulo-seccao p {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Área de adicionar */
+
+.area-adicionar {
+    margin-bottom: 26px;
+}
+
+.cartao-adicionar {
+    padding: 17px;
+    background: #fff;
+    border: 1px solid #e5e2dc;
+    border-radius: 10px;
+}
+
+/* Zona de seleção de fotografias */
+
+.zona-upload {
+    min-height: 125px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px dashed #c9c5bb;
+    border-radius: 9px;
+    background: #fdfdfb;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.zona-upload:hover {
+    background: #faf7ed;
+    border-color: #b99a5c;
+}
+
+.icone-adicionar {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fff5d5;
+    color: #302d25;
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.zona-upload strong {
+    font-size: 14px;
+}
+
+.texto-secundario {
+    color: #858585;
+    font-size: 11px;
+}
+
+#inputFotografias {
+    display: none;
+}
+
+/* Pré-visualização antes de adicionar */
+
+.pre-visualizacao {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.pre-visualizacao:empty {
+    display: none;
+}
+
+.pre-foto {
+    position: relative;
+    min-width: 0;
+    border: 1px solid #e5e2dc;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.pre-foto img {
+    display: block;
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+}
+
+.pre-foto p {
+    margin: 0;
+    padding: 7px;
+    overflow: hidden;
+    color: #555;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.remover-pre-foto {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/* Visibilidade */
+
+.opcoes-visibilidade {
+    margin-top: 16px;
+}
+
+.opcoes-visibilidade label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.opcoes-visibilidade select {
+    width: 100%;
+    max-width: 300px;
+    padding: 9px 11px;
+    border: 1px solid #d5d1c9;
+    border-radius: 7px;
+    background: #fff;
+    color: #333;
+    font-size: 13px;
+}
+
+.nota-visibilidade {
+    margin: 7px 0 0;
+    color: #858585;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Botão */
+
+.botao-principal {
+    display: block;
+    margin: 16px 0 0 auto;
+    padding: 11px 19px;
+    border: 0;
+    border-radius: 8px;
+    background: #111;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.botao-principal:hover:not(:disabled) {
+    background: #383838;
+}
+
+.botao-principal:disabled {
+    background: #b9b9b9;
+    cursor: not-allowed;
+}
+
+/* Consulta */
+
+.area-consulta {
+    width: 100%;
+}
+
+.contador {
+    flex-shrink: 0;
+    color: #777;
+    font-size: 12px;
+}
+
+.galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 14px;
+}
+
+.estado-vazio {
+    grid-column: 1 / -1;
+    padding: 27px 16px;
+    border: 1px dashed #d1cec6;
+    border-radius: 9px;
+    background: #fff;
+    color: #858585;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Fotografias já adicionadas */
+
+.fotografia {
+    overflow: hidden;
+    border: 1px solid #e5e2dc;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.fotografia-imagem {
+    display: block;
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+    background: #f5f5f5;
+    cursor: pointer;
+}
+
+.fotografia-info {
+    padding: 10px;
+}
+
+.fotografia-nome {
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.etiqueta-visibilidade {
+    display: inline-block;
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+}
+
+.etiqueta-cliente {
+    background: #edf5ed;
+    color: #356a3b;
+}
+
+.etiqueta-interna {
+    background: #f3eee5;
+    color: #80643c;
+}
+
+.botao-remover {
+    margin-top: 10px;
+    padding: 6px 9px;
+    border: 1px solid #dedbd4;
+    border-radius: 6px;
+    background: #fff;
+    color: #555;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.botao-remover:hover {
+    background: #f7f4ed;
+}
+
+/* Janela de visualização */
+
+.visualizador {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.82);
+}
+
+.visualizador.aberto {
+    display: flex;
+}
+
+.visualizador img {
+    max-width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.fechar-visualizador {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+/* Adaptação a ecrãs pequenos */
+
+@media (max-width: 600px) {
+    body {
+        padding: 14px;
+    }
+
+    .componente-fotografias {
+        max-width: 100%;
+    }
+
+    .cabecalho h1 {
+        font-size: 23px;
+    }
+
+    .titulo-seccao {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cartao-adicionar {
+        padding: 12px;
+    }
+
+    .zona-upload {
+        min-height: 115px;
+        padding: 14px;
+    }
+
+    .botao-principal {
+        width: 100%;
+    }
+
+    .galeria {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    }
+}

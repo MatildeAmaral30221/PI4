@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão de Contas | Laboratório Catarina Domingos</title>
+
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="contas.css">
+</head>
+
+<body>
+
+<div class="portal">
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="../../imagens/logo final_transparentev2.png"
+                alt="Logótipo Laboratório Catarina Domingos"
+            >
+        </div>
+
+        <div class="area">Área administrativa</div>
+
+        <nav>
+
+            <a href="../dashboard/dashboard.html">
+                <span>⌂</span>
+                Painel
+            </a>
+
+            <a href="contas.html" class="ativo">
+                <span>♙</span>
+                Contas
+            </a>
+
+            <a href="perfis.html">
+                <span>♧</span>
+                Perfis
+            </a>
+
+            <a href="permissoes.html">
+                <span>♙</span>
+                Permissões
+            </a>
+
+        </nav>
+
+        <button class="sair" type="button">
+            Terminar sessão
+        </button>
+
+    </aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <div class="conteudo-principal">
+
+        <header class="topo">
+
+            <div>
+                <small>Laboratório Catarina Domingos</small>
+                <h1>Gestão de contas</h1>
+            </div>
+
+            <div class="utilizador">
+
+                <div class="avatar">A</div>
+
+                <div class="nome">
+                    <b>Administrador</b>
+                    <span>Área administrativa</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <main class="pagina">
+
+            <!-- TÍTULO -->
+
+            <div class="cabecalho-contas">
+
+                <div>
+                    <span class="eyebrow">ADMINISTRAÇÃO</span>
+
+                    <h2>Contas dos utilizadores</h2>
+
+                    <p>
+                        Consulta e gere as contas dos utilizadores
+                        do laboratório.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- INDICADORES -->
+
+            <section class="resumo-contas">
+
+                <article class="cartao-conta">
+
+                    <span class="eyebrow">TOTAL DE CONTAS</span>
+
+                    <h3 id="total-contas">5</h3>
+
+                    <p>Utilizadores registados</p>
+
+                </article>
+
+
+                <article class="cartao-conta">
+
+                    <span class="eyebrow">CONTAS ATIVAS</span>
+
+                    <h3 id="total-ativas">4</h3>
+
+                    <p>Utilizadores com conta ativa</p>
+
+                </article>
+
+            </section>
+
+
+            <!-- LISTAGEM DE CONTAS -->
+
+            <section class="painel">
+
+                <h3>Lista de utilizadores</h3>
+
+                <p class="descricao-contas">
+                    Pesquisa e consulta as contas registadas.
+                </p>
+
+
+                <!-- PESQUISA E FILTROS -->
+
+                <div class="filtros-contas">
+
+                    <input
+                        type="search"
+                        id="pesquisa"
+                        placeholder="Pesquisar por nome ou email..."
+                    >
+
+                    <select id="filtro-perfil">
+
+                        <option value="">Todos os perfis</option>
+
+                        <option value="administrador">
+                            Administrador
+                        </option>
+
+                        <option value="colaborador">
+                            Colaborador
+                        </option>
+
+                        <option value="cliente">
+                            Cliente
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- TABELA -->
+
+                <div class="tabela-caixa">
+
+                    <table class="tabela-contas">
+
+                        <thead>
+                            <tr>
+                                <th>Utilizador</th>
+                                <th>Email</th>
+                                <th>Perfil</th>
+                                <th>Estado</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="lista-contas"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // Dados fictícios exclusivamente para demonstração visual
+
+    const contas = [
+        {
+            id_utilizador: 1,
+            nome: "Ana Martins",
+            email: "ana@cdlab.pt",
+            perfil: "administrador",
+            ativo: true
+        },
+        {
+            id_utilizador: 2,
+            nome: "João Silva",
+            email: "joao@cdlab.pt",
+            perfil: "colaborador",
+            ativo: true
+        },
+        {
+            id_utilizador: 3,
+            nome: "Maria Costa",
+            email: "maria@cdlab.pt",
+            perfil: "cliente",
+            ativo: true
+        },
+        {
+            id_utilizador: 4,
+            nome: "Pedro Santos",
+            email: "pedro@cdlab.pt",
+            perfil: "colaborador",
+            ativo: false
+        },
+        {
+            id_utilizador: 5,
+            nome: "Carla Ferreira",
+            email: "carla@cdlab.pt",
+            perfil: "cliente",
+            ativo: true
+        }
+    ];
+
+
+    const listaContas = document.getElementById("lista-contas");
+    const pesquisa = document.getElementById("pesquisa");
+    const filtroPerfil = document.getElementById("filtro-perfil");
+
+
+    // Converter o nome em iniciais
+
+    function iniciais(nome) {
+
+        return nome
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(palavra => palavra[0])
+            .join("")
+            .toUpperCase();
+
+    }
+
+
+    // Evitar interpretar os dados como HTML
+
+    function escaparHtml(valor) {
+
+        return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caracter]);
+
+    }
+
+
+    // Traduzir os perfis
+
+    function nomePerfil(perfil) {
+
+        const nomes = {
+            administrador: "Administrador",
+            colaborador: "Colaborador",
+            cliente: "Cliente"
+        };
+
+        return nomes[perfil] || perfil;
+
+    }
+
+
+    // Atualizar os indicadores
+
+    function atualizarResumo() {
+
+        document.getElementById("total-contas").textContent =
+            contas.length;
+
+        document.getElementById("total-ativas").textContent =
+            contas.filter(conta => conta.ativo).length;
+
+    }
+
+
+    // Apresentar as contas na tabela
+
+    function apresentarContas() {
+
+        const texto = pesquisa.value.toLowerCase().trim();
+        const perfilSelecionado = filtroPerfil.value;
+
+        const filtradas = contas.filter(conta => {
+
+            const nome = conta.nome.toLowerCase();
+            const email = conta.email.toLowerCase();
+
+            const correspondePesquisa =
+                nome.includes(texto) || email.includes(texto);
+
+            const correspondePerfil =
+                !perfilSelecionado ||
+                conta.perfil === perfilSelecionado;
+
+            return correspondePesquisa && correspondePerfil;
+
+        });
+
+
+        if (filtradas.length === 0) {
+
+            listaContas.innerHTML = `
+                <tr>
+                    <td colspan="5" class="vazio">
+                        Não foram encontradas contas.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        listaContas.innerHTML = filtradas.map(conta => {
+
+            const estado = conta.ativo
+                ? '<span class="estado-conta estado-ativa">Ativa</span>'
+                : '<span class="estado-conta estado-inativa">Inativa</span>';
+
+            const acao = conta.ativo ? "Desativar" : "Ativar";
+
+            return `
+                <tr>
+
+                    <td>
+                        <div class="identificacao-utilizador">
+
+                            <span class="iniciais-utilizador">
+                                ${escaparHtml(iniciais(conta.nome))}
+                            </span>
+
+                            <span>
+                                ${escaparHtml(conta.nome)}
+                            </span>
+
+                        </div>
+                    </td>
+
+                    <td>${escaparHtml(conta.email)}</td>
+
+                    <td>${escaparHtml(nomePerfil(conta.perfil))}</td>
+
+                    <td>${estado}</td>
+
+                    <td>
+                        <button class="botao-estado" type="button" disabled>
+                            ${acao}
+                        </button>
+                    </td>
+
+                </tr>
+            `;
+
+        }).join("");
+
+    }
+
+
+    // Pesquisa e filtro visual
+
+    pesquisa.addEventListener("input", apresentarContas);
+
+    filtroPerfil.addEventListener("change", apresentarContas);
+
+
+    // Apresentar os dados iniciais
+
+    atualizarResumo();
+    apresentarContas();
+
+</script>
+
+</body>
+</html>
