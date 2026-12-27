@@ -1,5 +1,87 @@
 
 // ==============================
+// ELEMENTOS DOS POPUPS
+// ==============================
+
+const loginModal = document.getElementById('login-modal');
+const recoveryModal = document.getElementById('recovery-modal');
+
+const openLoginButtons = document.querySelectorAll(
+    '[data-open-login], #open-login'
+);
+
+const closeLoginButton = document.getElementById('close-login');
+const closeRecovery = document.getElementById('close-recovery');
+const backToLogin = document.getElementById('back-to-login');
+
+
+// ==============================
+// ABRIR POPUP DE LOGIN
+// ==============================
+
+openLoginButtons.forEach(button => {
+
+    button.addEventListener('click', (event) => {
+
+        event.preventDefault();
+
+        loginModal.classList.add('is-open');
+        document.body.classList.add('modal-open');
+
+        const emailInput =
+            document.getElementById('login-email') ||
+            document.getElementById('email');
+
+        if (emailInput) {
+            emailInput.focus();
+        }
+
+    });
+
+});
+
+
+// ==============================
+// FECHAR POPUP DE LOGIN
+// ==============================
+
+function closeLoginModal() {
+
+    loginModal.classList.remove('is-open');
+
+    if (!recoveryModal.classList.contains('is-open')) {
+        document.body.classList.remove('modal-open');
+    }
+
+}
+
+if (closeLoginButton) {
+    closeLoginButton.addEventListener('click', closeLoginModal);
+}
+
+
+// ==============================
+// TECLA ESCAPE
+// ==============================
+
+document.addEventListener('keydown', (event) => {
+
+    if (event.key === 'Escape') {
+
+        if (loginModal.classList.contains('is-open')) {
+            closeLoginModal();
+        }
+
+        if (recoveryModal.classList.contains('is-open')) {
+            closeRecoveryModal();
+        }
+
+    }
+
+});
+
+
+// ==============================
 // SELEÇÃO DO TIPO DE UTILIZADOR
 // ==============================
 
@@ -27,89 +109,31 @@ userTypes.forEach(button => {
 
 
 // ==============================
-// ELEMENTOS DOS POPUPS
-// ==============================
-
-const loginModal = document.getElementById('login-modal');
-const recoveryModal = document.getElementById('recovery-modal');
-
-const openLoginButton = document.getElementById('open-login');
-const closeLoginButton = document.getElementById('close-login');
-const closeRecovery = document.getElementById('close-recovery');
-const backToLogin = document.getElementById('back-to-login');
-
-
-// ==============================
-// ABRIR POPUP DE LOGIN
-// ==============================
-
-openLoginButton.addEventListener('click', () => {
-
-    loginModal.classList.add('is-open');
-    document.body.classList.add('modal-open');
-
-    document.getElementById('email').focus();
-
-});
-
-
-// ==============================
-// FECHAR POPUP DE LOGIN
-// ==============================
-
-function closeLoginModal() {
-
-    loginModal.classList.remove('is-open');
-    document.body.classList.remove('modal-open');
-
-}
-
-closeLoginButton.addEventListener('click', closeLoginModal);
-
-
-// ==============================
-// TECLA ESCAPE
-// ==============================
-
-document.addEventListener('keydown', (event) => {
-
-    if (event.key === 'Escape') {
-
-        if (loginModal.classList.contains('is-open')) {
-            closeLoginModal();
-        }
-
-        if (recoveryModal.classList.contains('is-open')) {
-            closeRecoveryModal();
-        }
-
-    }
-
-});
-
-
-// ==============================
 // MOSTRAR / ESCONDER PALAVRA-PASSE
 // ==============================
 
 const passwordInput = document.getElementById('password');
 const togglePassword = document.getElementById('toggle-password');
 
-togglePassword.addEventListener('click', () => {
+if (togglePassword && passwordInput) {
 
-    if (passwordInput.type === 'password') {
+    togglePassword.addEventListener('click', () => {
 
-        passwordInput.type = 'text';
-        togglePassword.textContent = 'Esconder';
+        if (passwordInput.type === 'password') {
 
-    } else {
+            passwordInput.type = 'text';
+            togglePassword.textContent = 'Esconder';
 
-        passwordInput.type = 'password';
-        togglePassword.textContent = 'Mostrar';
+        } else {
 
-    }
+            passwordInput.type = 'password';
+            togglePassword.textContent = 'Mostrar';
 
-});
+        }
+
+    });
+
+}
 
 
 // ==============================
@@ -118,27 +142,35 @@ togglePassword.addEventListener('click', () => {
 
 const loginForm = document.getElementById('login-form');
 
-loginForm.addEventListener('submit', (event) => {
+if (loginForm) {
 
-    event.preventDefault();
+    loginForm.addEventListener('submit', (event) => {
 
-    const email = document.getElementById('email').value.trim();
-    const password = passwordInput.value;
+        event.preventDefault();
 
-    if (!email || !password) {
+        const emailInput =
+            document.getElementById('login-email') ||
+            document.getElementById('email');
 
-        alert('Por favor, preencha todos os campos.');
-        return;
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
 
-    }
+        if (!email || !password) {
 
-    alert(
-        'Formulário preenchido!\n' +
-        'Perfil selecionado: ' + selectedRole + '\n' +
-        'A autenticação será implementada posteriormente.'
-    );
+            alert('Por favor, preencha todos os campos.');
+            return;
 
-});
+        }
+
+        alert(
+            'Formulário preenchido!\n' +
+            'Perfil selecionado: ' + selectedRole + '\n' +
+            'A autenticação será implementada posteriormente.'
+        );
+
+    });
+
+}
 
 
 // ==============================
@@ -153,14 +185,18 @@ const recoveryMessage = document.getElementById('recovery-message');
 
 // Abrir recuperação
 
-forgotPassword.addEventListener('click', (event) => {
+if (forgotPassword) {
 
-    event.preventDefault();
+    forgotPassword.addEventListener('click', (event) => {
 
-    loginModal.classList.remove('is-open');
-    recoveryModal.classList.add('is-open');
+        event.preventDefault();
 
-});
+        loginModal.classList.remove('is-open');
+        recoveryModal.classList.add('is-open');
+
+    });
+
+}
 
 
 // Fechar recuperação
@@ -168,37 +204,50 @@ forgotPassword.addEventListener('click', (event) => {
 function closeRecoveryModal() {
 
     recoveryModal.classList.remove('is-open');
-    document.body.classList.remove('modal-open');
+
+    if (!loginModal.classList.contains('is-open')) {
+        document.body.classList.remove('modal-open');
+    }
 
 }
 
-closeRecovery.addEventListener('click', closeRecoveryModal);
+if (closeRecovery) {
+    closeRecovery.addEventListener('click', closeRecoveryModal);
+}
 
 
 // Voltar ao login
 
-backToLogin.addEventListener('click', (event) => {
+if (backToLogin) {
 
-    event.preventDefault();
+    backToLogin.addEventListener('click', (event) => {
 
-    recoveryModal.classList.remove('is-open');
-    loginModal.classList.add('is-open');
+        event.preventDefault();
 
-});
+        recoveryModal.classList.remove('is-open');
+        loginModal.classList.add('is-open');
+
+    });
+
+}
 
 
 // Enviar pedido de recuperação
 
-recoveryForm.addEventListener('submit', (event) => {
+if (recoveryForm) {
 
-    event.preventDefault();
+    recoveryForm.addEventListener('submit', (event) => {
 
-    const email = document.getElementById('recovery-email').value.trim();
+        event.preventDefault();
 
-    recoveryMessage.textContent =
-        'Pedido de recuperação preparado para: ' + email;
+        const email = document.getElementById('recovery-email').value.trim();
 
-});
+        recoveryMessage.textContent =
+            'Pedido de recuperação preparado para: ' + email;
+
+    });
+
+}
 
 
 // ==============================
@@ -207,10 +256,14 @@ recoveryForm.addEventListener('submit', (event) => {
 
 const createAccount = document.getElementById('create-account');
 
-createAccount.addEventListener('click', (event) => {
+if (createAccount) {
 
-    event.preventDefault();
+    createAccount.addEventListener('click', (event) => {
 
-    alert('O formulário de criação de conta será implementado posteriormente.');
+        event.preventDefault();
 
-});
+        alert('O formulário de criação de conta será implementado posteriormente.');
+
+    });
+
+}
