@@ -9,8 +9,13 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const perfil = componente.dataset.perfil;
-    const trabalhoId = componente.dataset.trabalhoId;
+    // INTEGRAÇÃO: o perfil vem da sessão (login). Se não houver sessão,
+    // usa o valor escrito na página (data-perfil), como na demonstração.
+    const sessao = typeof utilizadorAtual === "function" ? utilizadorAtual() : null;
+    const perfil = sessao ? sessao.perfil : componente.dataset.perfil;
+
+    // Trabalho a que as fotografias pertencem (pode mudar: ver abrirTrabalho no fim)
+    let trabalhoId = componente.dataset.trabalhoId;
 
     const perfisValidos = ["administrador", "colaborador", "cliente"];
 
@@ -31,13 +36,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const MAX_TAMANHO = 10 * 1024 * 1024;
     const MAX_FOTOGRAFIAS = 10;
 
-    const TIPOS_PERMITIDOS = ["image/jpeg", "image/png"];
+    const TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
 
     let fotografiasSelecionadas = [];
     let fotografiasAdicionadas = [];
 
     /*
-     * Regras de demonstração:
+     * Regras (agora garantidas pela API):
      *
      * Administrador:
      * Adiciona, consulta e remove fotografias.
@@ -49,10 +54,10 @@ document.addEventListener("DOMContentLoaded", () => {
      *
      * Cliente:
      * Envia fotografias para o laboratório.
-     * As fotografias ficam pendentes de disponibilização.
-     * Só consulta fotografias disponibilizadas pelo laboratório.
+     * Consulta as fotografias disponibilizadas pelo laboratório
+     * e as que ele próprio enviou.
      *
-     * As permissões definitivas serão verificadas pela API.
+     * Remover: quem enviou a fotografia ou o administrador.
      */
 
     if (perfil === "cliente") {
@@ -63,10 +68,6 @@ document.addEventListener("DOMContentLoaded", () => {
         perfil !== "cliente") {
         areaAdicionar.hidden = true;
         return;
-    }
-
-    function criarId() {
-        return Date.now() + Math.random().toString(16).slice(2);
     }
 
     function atualizarBotao() {
@@ -129,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         selecionados.forEach(ficheiro => {
             if (!TIPOS_PERMITIDOS.includes(ficheiro.type)) {
-                alert(`O ficheiro "${ficheiro.name}" não é JPG ou PNG.`);
+                alert(`O ficheiro "${ficheiro.name}" não é JPG, PNG ou WEBP.`);
                 return;
             }
 
@@ -147,42 +148,71 @@ document.addEventListener("DOMContentLoaded", () => {
         inputFotografias.value = "";
     });
 
-    botaoAdicionar.addEventListener("click", () => {
-        if (fotografiasSelecionadas.length === 0) return;
+    // INTEGRAÇÃO: enviar cada fotografia para a API
+    //   POST /trabalhos/:id/fotografias (form-data: ficheiro + visibilidade)
+    //   A API guarda a imagem no Cloudinary e o link na base de dados.
+    botaoAdicionar.addEventListener("click", async () => {
+        if (fotografiasSelecionadas.length === 0 || !trabalhoId) return;
 
-        const visibilidade = perfil === "cliente"
-            ? "pendente"
-            : seletorVisibilidade.value;
+        botaoAdicionar.disabled = true;
+        botaoAdicionar.textContent = "A enviar...";
 
-        fotografiasSelecionadas.forEach(ficheiro => {
-            fotografiasAdicionadas.push({
-                id: criarId(),
-                ficheiro,
-                nome: ficheiro.name,
-                url: URL.createObjectURL(ficheiro),
-                visibilidade,
-                trabalhoId,
-                data: new Date()
-            });
-        });
+        for (const ficheiro of fotografiasSelecionadas) {
+            const dados = new FormData();
+            dados.append("ficheiro", ficheiro);
+            if (perfil !== "cliente") {
+                dados.append("visibilidade", seletorVisibilidade.value);
+            }
+
+            try {
+                await pedidoApi("POST", `/trabalhos/${trabalhoId}/fotografias`, dados);
+            } catch (erro) {
+                alert(`Não foi possível enviar "${ficheiro.name}": ${erro.message}`);
+            }
+        }
 
         fotografiasSelecionadas = [];
+        botaoAdicionar.textContent = "Adicionar fotografias";
 
         atualizarPreVisualizacao();
         atualizarBotao();
-        atualizarGaleria();
+        await carregarFotografias();
     });
+
+    // INTEGRAÇÃO: ir buscar as fotografias do trabalho à API
+    //   GET /trabalhos/:id/fotografias (a API já filtra o que o cliente pode ver)
+    async function carregarFotografias() {
+        if (!trabalhoId) {
+            fotografiasAdicionadas = [];
+            atualizarGaleria();
+            return;
+        }
+
+        try {
+            const lista = await pedidoApi("GET", `/trabalhos/${trabalhoId}/fotografias`);
+
+            fotografiasAdicionadas = lista.map(foto => ({
+                id: foto.id_fotografia,
+                nome: foto.descricao || `Fotografia de ${foto.autor || "utilizador"}`,
+                url: foto.caminho_ficheiro,
+                visibilidade: foto.visibilidade,
+                autor: foto.autor,
+                idUtilizador: foto.id_utilizador,
+                data: new Date(foto.data_upload)
+            }));
+        } catch (erro) {
+            fotografiasAdicionadas = [];
+            console.error(erro);
+        }
+
+        atualizarGaleria();
+    }
 
     function atualizarGaleria() {
         galeria.innerHTML = "";
 
-        const fotografiasVisiveis = fotografiasAdicionadas.filter(fotografia => {
-            if (perfil === "cliente") {
-                return fotografia.visibilidade === "cliente";
-            }
-
-            return true;
-        });
+        // A API já só devolve as fotografias que este perfil pode ver
+        const fotografiasVisiveis = fotografiasAdicionadas;
 
         contador.textContent = fotografiasVisiveis.length === 1
             ? "1 fotografia"
@@ -232,26 +262,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 etiqueta.textContent = "A aguardar validação";
             }
 
-            informacao.append(nome, etiqueta);
+            // Quem enviou e quando
+            const detalhe = document.createElement("small");
+            detalhe.className = "texto-secundario";
+            detalhe.textContent = `${fotografia.autor || ""} · ${fotografia.data.toLocaleDateString("pt-PT")}`;
 
-            if (perfil === "administrador") {
+            informacao.append(nome, etiqueta, detalhe);
+
+            // Pode remover: o administrador ou quem enviou a fotografia
+            const podeRemover = perfil === "administrador" ||
+                (sessao && fotografia.idUtilizador === sessao.id_utilizador);
+
+            if (podeRemover) {
                 const remover = document.createElement("button");
                 remover.type = "button";
                 remover.className = "botao-remover";
                 remover.textContent = "Remover fotografia";
 
-                remover.addEventListener("click", () => {
+                // INTEGRAÇÃO: DELETE /trabalhos/:id/fotografias/:idFotografia
+                remover.addEventListener("click", async () => {
                     if (!confirm("Tens a certeza de que pretendes remover esta fotografia?")) {
                         return;
                     }
 
-                    URL.revokeObjectURL(fotografia.url);
-
-                    fotografiasAdicionadas = fotografiasAdicionadas.filter(
-                        item => item.id !== fotografia.id
-                    );
-
-                    atualizarGaleria();
+                    try {
+                        await pedidoApi("DELETE", `/trabalhos/${trabalhoId}/fotografias/${fotografia.id}`);
+                        await carregarFotografias();
+                    } catch (erro) {
+                        alert(erro.message);
+                    }
                 });
 
                 informacao.appendChild(remover);
@@ -301,5 +340,23 @@ document.addEventListener("DOMContentLoaded", () => {
         if (evento.key === "Escape") fechar();
     });
 
-    atualizarGaleria();
+    // INTEGRAÇÃO: a página que usa o componente pode mudar de trabalho
+    //   Ex.: Fotografias.abrirTrabalho(4)
+    window.Fotografias = {
+        abrirTrabalho(id) {
+            trabalhoId = id;
+            fotografiasSelecionadas = [];
+            atualizarPreVisualizacao();
+            atualizarBotao();
+            carregarFotografias();
+        }
+    };
+
+    // Se a página já indicar um trabalho (número), carrega logo as fotografias
+    if (/^\d+$/.test(String(trabalhoId || ""))) {
+        carregarFotografias();
+    } else {
+        trabalhoId = null;
+        atualizarGaleria();
+    }
 });

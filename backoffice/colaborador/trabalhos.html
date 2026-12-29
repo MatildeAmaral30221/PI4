@@ -6,6 +6,7 @@
   <title>Trabalhos | Área do colaborador</title>
   <link rel="stylesheet" href="../css/estilos.css">
   <link rel="stylesheet" href="../odontograma/odontograma.css">
+  <link rel="stylesheet" href="../fotografias/fotografias.css">
   <style>
     /* Estilos só desta página */
     .separadores { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -144,6 +145,60 @@
             <h3>Etapas e responsáveis</h3>
             <ul class="linha-etapas" id="detalhe-etapas"></ul>
           </div>
+
+          <!-- Fotografias do trabalho (componente da colega, ligado à API) -->
+          <div class="painel">
+            <div class="componente-fotografias" id="componenteFotografias" style="max-width:none">
+
+              <section class="area-adicionar" id="areaAdicionar">
+                <div class="titulo-seccao">
+                  <div>
+                    <span class="eyebrow">Fotografias</span>
+                    <h3>Adicionar fotografias</h3>
+                    <p>Associa fotografias ao trabalho.</p>
+                  </div>
+                </div>
+
+                <div class="cartao-adicionar">
+                  <label class="zona-upload" for="inputFotografias">
+                    <span class="icone-adicionar">+</span>
+                    <strong>Adicionar fotografia</strong>
+                    <span class="texto-secundario">Selecionar ficheiros JPG, PNG ou WEBP (até 10 MB)</span>
+                    <span class="texto-secundario">Podes selecionar várias fotografias.</span>
+                  </label>
+
+                  <input type="file" id="inputFotografias" accept="image/jpeg,image/png,image/webp" multiple>
+
+                  <div class="pre-visualizacao" id="preVisualizacao" aria-live="polite"></div>
+
+                  <div class="opcoes-visibilidade" id="opcoesVisibilidade">
+                    <label for="visibilidadeFotografia">Visibilidade das fotografias</label>
+                    <select id="visibilidadeFotografia">
+                      <option value="interna">Apenas informação interna</option>
+                      <option value="cliente">Disponível ao cliente</option>
+                    </select>
+                    <p class="nota-visibilidade">As fotografias internas não são apresentadas ao cliente.</p>
+                  </div>
+
+                  <button type="button" class="botao-principal" id="botaoAdicionar" disabled>
+                    Adicionar fotografias
+                  </button>
+                </div>
+              </section>
+
+              <section class="area-consulta">
+                <div class="titulo-seccao titulo-consulta">
+                  <div>
+                    <h3>Fotografias associadas ao trabalho</h3>
+                    <p>Clica numa fotografia para a ampliar.</p>
+                  </div>
+                  <span class="contador" id="contadorFotografias">0 fotografias</span>
+                </div>
+                <div class="galeria" id="galeriaFotografias" aria-live="polite"></div>
+              </section>
+
+            </div>
+          </div>
         </section>
 
       </main>
@@ -204,6 +259,7 @@
 
   <script src="../js/api.js"></script>
   <script src="../odontograma/odontograma.js"></script>
+  <script src="../fotografias/fotografias.js"></script>
   <script>
     // ---------- Sessão ----------
     const utilizador = utilizadorAtual();
@@ -304,6 +360,7 @@
       try {
         trabalhoAtual = await pedidoApi('GET', `/trabalhos/${id}`);
         desenharDetalhe();
+        if (window.Fotografias) Fotografias.abrirTrabalho(trabalhoAtual.id_trabalho); // carrega as fotografias deste trabalho
         document.getElementById('vista-lista').classList.add('escondido');
         document.getElementById('vista-detalhe').classList.remove('escondido');
         window.scrollTo({ top: 0 });

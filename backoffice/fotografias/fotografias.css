@@ -3,13 +3,8 @@
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
-    padding: 20px;
-    background: #f7f6f2;
-    color: #30343b;
-    font-family: Arial, Helvetica, sans-serif;
-}
+/* A regra "body" passou para fotografias-teste.html, para o componente
+   poder ser usado dentro das páginas do backoffice sem alterar o seu aspeto. */
 
 .componente-fotografias {
     width: 100%;

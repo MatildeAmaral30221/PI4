@@ -41,7 +41,10 @@ async function pedidoApi(metodo, caminho, corpo) {
   const token = obterToken();
   if (token) opcoes.headers.Authorization = `Bearer ${token}`;
 
-  if (corpo !== undefined) {
+  if (corpo instanceof FormData) {
+    // Envio de ficheiros (ex.: fotografias): o browser trata do formato sozinho
+    opcoes.body = corpo;
+  } else if (corpo !== undefined) {
     opcoes.headers['Content-Type'] = 'application/json';
     opcoes.body = JSON.stringify(corpo);
   }
