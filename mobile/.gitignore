@@ -1,0 +1,12 @@
+# Ficheiros gerados pelo Flutter (cada pessoa gera os seus com "flutter pub get")
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+
+# Android: ficheiros próprios de cada computador
+android/.gradle/
+android/.kotlin/
+android/local.properties
