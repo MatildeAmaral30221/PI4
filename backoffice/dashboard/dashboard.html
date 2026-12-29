@@ -20,7 +20,7 @@
 
     <!-- Logótipo -->
     <div class="logo">
-        <img src="../imagens/logo.png" alt="Logótipo">
+        <img src="../../imagens/logo%20final_transparentev2.png" alt="Logótipo">
     </div>
 
     <!-- Área administrativa -->
@@ -49,7 +49,7 @@
         </a>
     </nav>
 
-    <button class="sair">Terminar sessão</button>
+    <button class="sair" id="botao-sair">Terminar sessão</button>
 
 </aside>
 
@@ -67,10 +67,10 @@
             </div>
 
             <div class="utilizador">
-                <div class="avatar">A</div>
+                <div class="avatar" id="avatar">A</div>
 
                 <div class="nome">
-                    <b>Administrador</b>
+                    <b id="nome-utilizador">Administrador</b>
                     <span>Área administrativa</span>
                 </div>
             </div>
@@ -185,7 +185,7 @@
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody id="trabalhos-recentes">
                                 <tr>
                                     <td colspan="5" class="vazio">
                                         Ainda não existem trabalhos registados.
@@ -210,6 +210,7 @@
                         </div>
                     </div>
 
+                    <div id="atividade">
                     <div class="atividade-vazia">
                         <span class="atividade-simbolo">◷</span>
 
@@ -217,6 +218,7 @@
                             <b>Sem atividade recente</b>
                             <p>As atualizações aparecerão aqui.</p>
                         </div>
+                    </div>
                     </div>
 
                 </div>
@@ -228,6 +230,92 @@
     </div>
 
 </div>
+
+<script src="../js/api.js"></script>
+<script>
+    // ============================================
+    // LIGAÇÃO À API (integração)
+    // ============================================
+
+    // 1. Sessão: só o administrador pode estar nesta página
+    const utilizador = utilizadorAtual();
+
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
+        window.location.href = URL_LOGIN;
+    } else {
+        document.getElementById('nome-utilizador').textContent = utilizador.nome;
+        document.getElementById('avatar').textContent = iniciais(utilizador.nome);
+    }
+
+    // 2. Terminar sessão
+    document.getElementById('botao-sair').addEventListener('click', () => {
+        limparSessao();
+        window.location.href = URL_LOGIN;
+    });
+
+    // 3. Indicadores e trabalhos recentes (GET /trabalhos e GET /clientes)
+    async function carregarIndicadores() {
+        try {
+            const trabalhos = await pedidoApi('GET', '/trabalhos');
+            const clientes = await pedidoApi('GET', '/clientes');
+
+            // Conta quantos trabalhos estão em cada estado
+            const contar = (...estados) =>
+                trabalhos.filter((t) => estados.includes(t.estado_trabalho)).length;
+
+            document.getElementById('total-trabalhos').textContent = trabalhos.length;
+            document.getElementById('trabalhos-curso').textContent =
+                contar('disponivel', 'encaminhado', 'em_execucao', 'standby');
+            document.getElementById('trabalhos-concluidos').textContent = contar('finalizado');
+            document.getElementById('total-clientes').textContent = clientes.length;
+            document.getElementById('total-pendentes').textContent = contar('pendente');
+
+            // Os 5 trabalhos criados mais recentemente
+            const recentes = [...trabalhos]
+                .sort((a, b) => new Date(b.data_criacao) - new Date(a.data_criacao))
+                .slice(0, 5);
+
+            if (!recentes.length) return;
+
+            document.getElementById('trabalhos-recentes').innerHTML = recentes.map((t) => `
+                <tr>
+                    <td><b>#${t.id_trabalho}</b></td>
+                    <td>${escaparHtml(t.paciente || '—')}</td>
+                    <td>${escaparHtml(t.tipo_trabalho || '—')}</td>
+                    <td>${formatarData(t.data_limite)}${t.prazo_proximo ? ' ⚠' : ''}</td>
+                    <td>${etiquetaEstado(t.estado_trabalho)}</td>
+                </tr>
+            `).join('');
+        } catch (erro) {
+            document.getElementById('trabalhos-recentes').innerHTML = `
+                <tr><td colspan="5" class="vazio">${escaparHtml(erro.message)}</td></tr>`;
+        }
+    }
+
+    // 4. Atividade: últimos registos do histórico (GET /atividade)
+    async function carregarAtividade() {
+        try {
+            const registos = await pedidoApi('GET', '/atividade?limite=6');
+            if (!registos.length) return;
+
+            document.getElementById('atividade').innerHTML = registos.map((r) => `
+                <div class="atividade-vazia">
+                    <span class="atividade-simbolo">◷</span>
+                    <div>
+                        <b>Trabalho #${r.id_trabalho} · ${escaparHtml(r.descricao || r.acao)}</b>
+                        <p>${escaparHtml(r.utilizador || 'Sistema')} · ${formatarDataHora(r.data_registo)}</p>
+                    </div>
+                </div>
+            `).join('');
+        } catch (erro) {
+            // Se falhar, fica a mensagem "Sem atividade recente"
+            console.error(erro);
+        }
+    }
+
+    carregarIndicadores();
+    carregarAtividade();
+</script>
 
 </body>
 </html>

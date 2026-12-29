@@ -21,6 +21,7 @@ app.use('/clientes', require('./routes/clientes'));
 app.use('/colaboradores', require('./routes/colaboradores'));
 app.use('/utilizadores', require('./routes/utilizadores'));
 app.use('/notificacoes', require('./routes/notificacoes'));
+app.use('/atividade', require('./routes/atividade'));
 
 app.get('/', (req, res) => {
   res.json({ mensagem: 'API a funcionar' });
