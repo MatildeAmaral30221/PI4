@@ -12,6 +12,8 @@ app.use('/medicos', require('./routes/medicos'));
 app.use('/trabalhos/:idTrabalho/etapas', require('./routes/etapas'));
 app.use('/trabalhos/:idTrabalho/notas', require('./routes/notas'));
 app.use('/trabalhos/:idTrabalho/historico', require('./routes/historico'));
+app.use('/trabalhos/:idTrabalho/fotografias', require('./routes/fotografias'));
+app.use('/trabalhos/:idTrabalho/ficheiros', require('./routes/ficheiros'));
 app.use('/trabalhos', require('./routes/trabalhos'));
 app.use('/encomendas', require('./routes/encomendas'));
 app.use('/tipos-etapa', require('./routes/tiposEtapa'));
