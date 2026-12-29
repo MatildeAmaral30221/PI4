@@ -113,7 +113,17 @@
     border-radius: 7px;
     font-size: 12px;
     color: var(--texto);
-    cursor: default;
+    cursor: pointer;
+}
+
+/* Integração: botão já funciona (mão ao passar) e fica apagado quando está bloqueado */
+.botao-estado:hover:not(:disabled) {
+    background: #f3ead9;
+}
+
+.botao-estado:disabled {
+    opacity: .4;
+    cursor: not-allowed;
 }
 
 .vazio {

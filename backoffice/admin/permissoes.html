@@ -53,7 +53,7 @@
 
         </nav>
 
-        <button class="sair" type="button">
+        <button class="sair" type="button" id="botao-sair">
             Terminar sessão
         </button>
 
@@ -73,10 +73,10 @@
 
             <div class="utilizador">
 
-                <div class="avatar">A</div>
+                <div class="avatar" id="avatar">A</div>
 
                 <div class="nome">
-                    <b>Administrador</b>
+                    <b id="nome-utilizador">Administrador</b>
                     <span>Área administrativa</span>
                 </div>
 
@@ -294,6 +294,33 @@
     </div>
 
 </div>
+
+
+<script src="../js/api.js"></script>
+<script>
+
+    // ============================================
+    // LIGAÇÃO À API (integração)
+    // Esta página é informativa: só precisa de saber quem tem a sessão iniciada
+    // ============================================
+
+    // Sessão: só o administrador pode estar nesta página
+    const utilizador = utilizadorAtual();
+
+    if (!obterToken() || !utilizador || utilizador.perfil !== "administrador") {
+        window.location.href = URL_LOGIN;
+    } else {
+        document.getElementById("nome-utilizador").textContent = utilizador.nome;
+        document.getElementById("avatar").textContent = iniciais(utilizador.nome);
+    }
+
+    // Terminar sessão
+    document.getElementById("botao-sair").addEventListener("click", () => {
+        limparSessao();
+        window.location.href = URL_LOGIN;
+    });
+
+</script>
 
 </body>
 </html>

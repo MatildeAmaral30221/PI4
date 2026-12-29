@@ -53,7 +53,7 @@
 
         </nav>
 
-        <button class="sair" type="button">
+        <button class="sair" type="button" id="botao-sair">
             Terminar sessão
         </button>
 
@@ -73,10 +73,10 @@
 
             <div class="utilizador">
 
-                <div class="avatar">A</div>
+                <div class="avatar" id="avatar">A</div>
 
                 <div class="nome">
-                    <b>Administrador</b>
+                    <b id="nome-utilizador">Administrador</b>
                     <span>Área administrativa</span>
                 </div>
 
@@ -113,7 +113,7 @@
 
                     <span class="eyebrow">TOTAL DE CONTAS</span>
 
-                    <h3 id="total-contas">5</h3>
+                    <h3 id="total-contas">0</h3>
 
                     <p>Utilizadores registados</p>
 
@@ -124,7 +124,7 @@
 
                     <span class="eyebrow">CONTAS ATIVAS</span>
 
-                    <h3 id="total-ativas">4</h3>
+                    <h3 id="total-ativas">0</h3>
 
                     <p>Utilizadores com conta ativa</p>
 
@@ -206,47 +206,63 @@
 </div>
 
 
+<script src="../js/api.js"></script>
 <script>
 
-    // Dados fictícios exclusivamente para demonstração visual
+    // ============================================
+    // LIGAÇÃO À API (integração)
+    // ============================================
 
-    const contas = [
-        {
-            id_utilizador: 1,
-            nome: "Ana Martins",
-            email: "ana@cdlab.pt",
-            perfil: "administrador",
-            ativo: true
-        },
-        {
-            id_utilizador: 2,
-            nome: "João Silva",
-            email: "joao@cdlab.pt",
-            perfil: "colaborador",
-            ativo: true
-        },
-        {
-            id_utilizador: 3,
-            nome: "Maria Costa",
-            email: "maria@cdlab.pt",
-            perfil: "cliente",
-            ativo: true
-        },
-        {
-            id_utilizador: 4,
-            nome: "Pedro Santos",
-            email: "pedro@cdlab.pt",
-            perfil: "colaborador",
-            ativo: false
-        },
-        {
-            id_utilizador: 5,
-            nome: "Carla Ferreira",
-            email: "carla@cdlab.pt",
-            perfil: "cliente",
-            ativo: true
+    // Sessão: só o administrador pode estar nesta página
+    const utilizador = utilizadorAtual();
+
+    if (!obterToken() || !utilizador || utilizador.perfil !== "administrador") {
+        window.location.href = URL_LOGIN;
+    } else {
+        document.getElementById("nome-utilizador").textContent = utilizador.nome;
+        document.getElementById("avatar").textContent = iniciais(utilizador.nome);
+    }
+
+    // Terminar sessão
+    document.getElementById("botao-sair").addEventListener("click", () => {
+        limparSessao();
+        window.location.href = URL_LOGIN;
+    });
+
+    // As contas vêm da base de dados (GET /utilizadores)
+    let contas = [];
+
+    async function carregarContas() {
+        try {
+            contas = await pedidoApi("GET", "/utilizadores");
+            atualizarResumo();
+            apresentarContas();
+        } catch (erro) {
+            listaContas.innerHTML = `
+                <tr>
+                    <td colspan="5" class="vazio">${escaparHtml(erro.message)}</td>
+                </tr>
+            `;
         }
-    ];
+    }
+
+    // Ativar / desativar uma conta (PATCH /utilizadores/:id/ativo)
+    //   200 = alterado · 400 = não pode desativar a própria conta · 404 = não existe
+    async function alterarEstado(idUtilizador, ativar) {
+        const conta = contas.find(c => c.id_utilizador === idUtilizador);
+        const pergunta = ativar
+            ? `Ativar a conta de ${conta.nome}?`
+            : `Desativar a conta de ${conta.nome}? Esta pessoa deixa de conseguir entrar.`;
+
+        if (!confirm(pergunta)) return;
+
+        try {
+            await pedidoApi("PATCH", `/utilizadores/${idUtilizador}/ativo`, { ativo: ativar });
+            await carregarContas();
+        } catch (erro) {
+            alert(erro.message);
+        }
+    }
 
 
     const listaContas = document.getElementById("lista-contas");
@@ -383,7 +399,9 @@
                     <td>${estado}</td>
 
                     <td>
-                        <button class="botao-estado" type="button" disabled>
+                        <button class="botao-estado" type="button"
+                                onclick="alterarEstado(${conta.id_utilizador}, ${!conta.ativo})"
+                                ${conta.id_utilizador === utilizador.id_utilizador ? "disabled title=\"Não pode desativar a sua própria conta\"" : ""}>
                             ${acao}
                         </button>
                     </td>
@@ -396,17 +414,16 @@
     }
 
 
-    // Pesquisa e filtro visual
+    // Pesquisa e filtro
 
     pesquisa.addEventListener("input", apresentarContas);
 
     filtroPerfil.addEventListener("change", apresentarContas);
 
 
-    // Apresentar os dados iniciais
+    // Ir buscar as contas à base de dados
 
-    atualizarResumo();
-    apresentarContas();
+    carregarContas();
 
 </script>
 
