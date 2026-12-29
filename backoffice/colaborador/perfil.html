@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O meu perfil | Laboratório Catarina Domingos</title>
+<link rel="stylesheet" href="../css/estilos.css">
+</head>
+
+<body>
+
+    <div class="portal">
+
+        <!-- Menu lateral -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span>LCD</span>
+            </div>
+
+            <div class="area">Área do colaborador</div>
+
+            <nav>
+                <a href="dashboard.html">Painel</a>
+                <a href="trabalhos.html">Trabalhos</a>
+                <a href="mensagens.html">Mensagens</a>
+                <a href="notificacoes.html">Notificações</a>
+                <a href="perfil.html" class="ativo">Perfil</a>
+            </nav>
+
+            <button class="sair" id="botao-sair">Terminar sessão</button>
+
+        </aside>
+
+        <!-- Conteúdo principal -->
+        <div class="conteudo-principal">
+
+            <!-- Cabeçalho -->
+            <header class="topo">
+
+                <div>
+                    <small>Laboratório Catarina Domingos</small>
+                    <h1>O meu perfil</h1>
+                </div>
+
+                <div class="utilizador">
+                    <div class="avatar" id="avatar">C</div>
+
+                    <div class="nome">
+                        <b id="nome-utilizador">Colaborador</b>
+                        <span>Colaborador</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <main class="pagina">
+
+                <div class="alerta sucesso escondido" id="sucesso"></div>
+
+                <!-- Cabeçalho do perfil -->
+                <section class="perfil-topo">
+                    <div class="avatar-grande" id="perfil-iniciais">C</div>
+                    <div style="flex:1">
+                        <span class="eyebrow">Perfil do colaborador</span>
+                        <h2 id="perfil-nome">—</h2>
+                        <p id="perfil-funcao">—</p>
+                    </div>
+                    <button class="btn btn-secundario" id="botao-palavra-passe">Alterar palavra-passe</button>
+                </section>
+
+                <!-- Dados -->
+                <section class="perfil-corpo">
+                    <div class="dados">
+                        <div><small>Email</small><b id="perfil-email">—</b></div>
+                        <div><small>Função</small><b id="perfil-funcao-2">—</b></div>
+                        <div><small>Permissões</small><b id="perfil-permissoes">—</b></div>
+                        <div><small>Estado da conta</small><b id="perfil-estado">—</b></div>
+                    </div>
+                    <p style="color:var(--texto-suave);font-size:13px;margin:24px 0 0">
+                        Para alterar o nome, o email ou a função, contacte o administrador.
+                    </p>
+                </section>
+
+                <!-- Alterar palavra-passe -->
+                <section class="painel escondido" id="painel-palavra-passe">
+                    <span class="eyebrow">Segurança</span>
+                    <h2>Alterar palavra-passe</h2>
+
+                    <div class="alerta erro escondido" id="erro-palavra-passe"></div>
+
+                    <form class="formulario" id="form-palavra-passe">
+                        <label>Palavra-passe atual
+                            <input type="password" name="atual" required autocomplete="current-password">
+                        </label>
+                        <div class="linha">
+                            <label>Nova palavra-passe
+                                <input type="password" name="nova" required minlength="8" autocomplete="new-password">
+                            </label>
+                            <label>Confirmar nova palavra-passe
+                                <input type="password" name="confirmar" required minlength="8" autocomplete="new-password">
+                            </label>
+                        </div>
+                        <div class="acoes">
+                            <button class="btn btn-primario" type="submit">Guardar palavra-passe</button>
+                            <button class="btn btn-secundario" type="button" id="cancelar-palavra-passe">Cancelar</button>
+                        </div>
+                    </form>
+                </section>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // Sessão: quem está a usar a página
+        const utilizador = utilizadorAtual();
+
+        if (!obterToken() || !utilizador) {
+            window.location.href = URL_LOGIN;
+        } else {
+            document.getElementById('nome-utilizador').textContent = utilizador.nome;
+            document.getElementById('avatar').textContent = iniciais(utilizador.nome);
+        }
+
+        // Terminar sessão
+        document.getElementById('botao-sair').addEventListener('click', () => {
+            limparSessao();
+            window.location.href = URL_LOGIN;
+        });
+
+        function escrever(id, texto) {
+            document.getElementById(id).textContent = texto || '—';
+        }
+
+        // Dados do perfil
+        // GET /colaboradores/:id -> 200 OK com nome, email, função, permissão de rececionista e estado
+        async function carregarPerfil() {
+            // Dados que já vêm do login (servem enquanto a API responde, ou se o utilizador não for colaborador)
+            escrever('perfil-nome', utilizador.nome);
+            escrever('perfil-email', utilizador.email);
+            document.getElementById('perfil-iniciais').textContent = iniciais(utilizador.nome);
+
+            if (!utilizador.id_colaborador) return;
+
+            try {
+                const c = await pedidoApi('GET', `/colaboradores/${utilizador.id_colaborador}`);
+                escrever('perfil-nome', c.nome);
+                escrever('perfil-email', c.email);
+                escrever('perfil-funcao', c.funcao || 'Colaborador');
+                escrever('perfil-funcao-2', c.funcao);
+                escrever('perfil-permissoes', c.permissao_recepcionista ? 'Rececionista (pode aceitar trabalhos)' : 'Execução de trabalhos');
+                escrever('perfil-estado', c.ativo ? 'Ativa' : 'Inativa');
+            } catch (erro) {
+                escrever('perfil-funcao', erro.message);
+            }
+        }
+
+        // ---------- Alterar palavra-passe ----------
+        const painel = document.getElementById('painel-palavra-passe');
+        const form = document.getElementById('form-palavra-passe');
+        const caixaErro = document.getElementById('erro-palavra-passe');
+
+        document.getElementById('botao-palavra-passe').addEventListener('click', () => {
+            form.reset();
+            caixaErro.classList.add('escondido');
+            painel.classList.remove('escondido');
+            painel.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('cancelar-palavra-passe').addEventListener('click', () => {
+            painel.classList.add('escondido');
+        });
+
+        // PATCH /utilizadores/me/password
+        //   200 OK          -> palavra-passe alterada
+        //   400 Bad Request -> palavra-passe atual errada ou nova demasiado curta
+        form.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            caixaErro.classList.add('escondido');
+
+            if (form.nova.value !== form.confirmar.value) {
+                caixaErro.textContent = 'As duas palavras-passe novas não são iguais.';
+                caixaErro.classList.remove('escondido');
+                return;
+            }
+
+            try {
+                await pedidoApi('PATCH', '/utilizadores/me/password', {
+                    password_atual: form.atual.value,
+                    password_nova: form.nova.value
+                });
+                painel.classList.add('escondido');
+                const sucesso = document.getElementById('sucesso');
+                sucesso.textContent = 'Palavra-passe alterada com sucesso.';
+                sucesso.classList.remove('escondido');
+            } catch (erro) {
+                caixaErro.textContent = erro.message;
+                caixaErro.classList.remove('escondido');
+            }
+        });
+
+        carregarPerfil();
+    </script>
+
+</body>
+</html>

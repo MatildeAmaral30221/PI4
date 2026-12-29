@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trabalhos | Área do colaborador</title>
   <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="../odontograma/odontograma.css">
   <style>
     /* Estilos só desta página */
     .separadores { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -55,7 +56,7 @@
       <div class="area">Área do colaborador</div>
 
       <nav>
-        <a href="dashboard.html">Dashboard</a>
+        <a href="dashboard.html">Painel</a>
         <a href="trabalhos.html" class="ativo">Trabalhos</a>
         <a href="mensagens.html">Mensagens</a>
         <a href="notificacoes.html">Notificações</a>
@@ -71,7 +72,7 @@
 
       <header class="topo">
         <div>
-          <small>Área do colaborador</small>
+          <small>Laboratório Catarina Domingos</small>
           <h1>Trabalhos</h1>
         </div>
         <div class="utilizador">
@@ -131,6 +132,10 @@
             </div>
             <div class="dados" id="detalhe-dados"></div>
             <div id="detalhe-standby"></div>
+
+            <!-- Odontograma: dentes do trabalho (só consulta) -->
+            <h3 style="margin-top: 32px;">Odontograma</h3>
+            <div id="detalhe-odontograma"></div>
             <div class="acoes" id="detalhe-acoes"></div>
           </div>
 
@@ -198,6 +203,7 @@
   </div>
 
   <script src="../js/api.js"></script>
+  <script src="../odontograma/odontograma.js"></script>
   <script>
     // ---------- Sessão ----------
     const utilizador = utilizadorAtual();
@@ -324,18 +330,23 @@
       document.getElementById('detalhe-titulo').textContent = `Trabalho #${t.id_trabalho}`;
       document.getElementById('detalhe-estado').innerHTML = etiquetaEstado(t.estado_trabalho);
 
-      const dentes = (t.dentes || []).map((d) => d.numero_dente).join(', ') || '—';
       const materiais = (t.materiais || []).map((m) => m.nome).join(', ') || '—';
       const campos = [
         ['Cliente', t.cliente], ['Médico', t.medico],
         ['Paciente', t.paciente], ['Sexo / idade', `${t.paciente_sexo || '—'} · ${t.paciente_idade ?? '—'}`],
         ['Tipo', t.tipo_trabalho], ['Natureza', t.natureza === 'digital' ? 'Digital' : t.natureza === 'fisico' ? 'Físico' : t.natureza],
-        ['Dentes', dentes], ['Materiais', materiais], ['Cor', t.cor],
+        ['Materiais', materiais], ['Cor', t.cor],
         ['Prazo', formatarData(t.data_limite)], ['Próxima consulta', formatarData(t.data_proxima_consulta)],
         ['Notas iniciais', t.notas_iniciais]
       ];
       document.getElementById('detalhe-dados').innerHTML = campos.map(([nome, valor]) =>
         `<div><small>${nome}</small><b>${escaparHtml(valor || '—')}</b></div>`).join('');
+
+      // Odontograma da colega em modo consulta (o colaborador só vê, não altera)
+      Odontograma.renderizar('#detalhe-odontograma', {
+        modo: 'consulta',
+        dentesSelecionados: (t.dentes || []).map((d) => d.numero_dente)
+      });
 
       // Standby: mostrar a justificação da última etapa
       const etapas = t.etapas || [];

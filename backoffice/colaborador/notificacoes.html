@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificações | Laboratório Catarina Domingos</title>
+<link rel="stylesheet" href="../css/estilos.css">
+</head>
+
+<body>
+
+    <div class="portal">
+
+        <!-- Menu lateral -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span>LCD</span>
+            </div>
+
+            <div class="area">Área do colaborador</div>
+
+            <nav>
+                <a href="dashboard.html">Painel</a>
+                <a href="trabalhos.html">Trabalhos</a>
+                <a href="mensagens.html">Mensagens</a>
+                <a href="notificacoes.html" class="ativo">Notificações</a>
+                <a href="perfil.html">Perfil</a>
+            </nav>
+
+            <button class="sair" id="botao-sair">Terminar sessão</button>
+
+        </aside>
+
+        <!-- Conteúdo principal -->
+        <div class="conteudo-principal">
+
+            <!-- Cabeçalho -->
+            <header class="topo">
+
+                <div>
+                    <small>Laboratório Catarina Domingos</small>
+                    <h1>Notificações</h1>
+                </div>
+
+                <div class="utilizador">
+                    <div class="avatar" id="avatar">C</div>
+
+                    <div class="nome">
+                        <b id="nome-utilizador">Colaborador</b>
+                        <span>Colaborador</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <main class="pagina">
+
+                <section class="painel">
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px">
+                        <div>
+                            <span class="eyebrow">Atividade</span>
+                            <h2>Atualizações recentes</h2>
+                            <p>Mantenha-se a par dos seus trabalhos.</p>
+                        </div>
+                        <button class="link-acao" id="marcar-todas">Marcar todas como lidas</button>
+                    </div>
+
+                    <ul class="lista-notificacoes" id="lista-notificacoes">
+                        <li><div class="texto">A carregar...</div></li>
+                    </ul>
+
+                </section>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // Sessão: quem está a usar a página
+        const utilizador = utilizadorAtual();
+
+        if (!obterToken() || !utilizador) {
+            window.location.href = URL_LOGIN;
+        } else {
+            document.getElementById('nome-utilizador').textContent = utilizador.nome;
+            document.getElementById('avatar').textContent = iniciais(utilizador.nome);
+        }
+
+        // Terminar sessão
+        document.getElementById('botao-sair').addEventListener('click', () => {
+            limparSessao();
+            window.location.href = URL_LOGIN;
+        });
+
+        // Ícone e título de cada tipo de notificação (os tipos vêm da tabela "notificacao")
+        const TIPOS = {
+            trabalho_encaminhado: { icone: '➜', titulo: 'Trabalho encaminhado para si' },
+            trabalho_aceite:      { icone: '✓', titulo: 'Trabalho aceite' },
+            trabalho_finalizado:  { icone: '✓', titulo: 'Trabalho concluído' },
+            trabalho_standby:     { icone: '⏸', titulo: 'Trabalho em espera' },
+            nota_cliente:         { icone: '✉', titulo: 'Nova nota' },
+            outro:                { icone: '🔔', titulo: 'Notificação' }
+        };
+
+        const lista = document.getElementById('lista-notificacoes');
+
+        // GET /notificacoes -> 200 OK com a lista das notificações do utilizador
+        async function carregarNotificacoes() {
+            try {
+                const notificacoes = await pedidoApi('GET', '/notificacoes');
+
+                if (!notificacoes.length) {
+                    lista.innerHTML = '<li><div class="texto">Ainda não tem notificações.</div></li>';
+                    return;
+                }
+
+                lista.innerHTML = notificacoes.map((n) => {
+                    const tipo = TIPOS[n.tipo] || TIPOS.outro;
+                    return `
+                        <li class="${n.lida ? '' : 'por-ler'}" data-id="${n.id_notificacao}" data-trabalho="${n.id_trabalho || ''}">
+                            <span class="icone-notificacao">${tipo.icone}</span>
+                            <div class="texto">
+                                <b>${tipo.titulo}</b>
+                                <p style="margin:0">${escaparHtml(n.mensagem)}</p>
+                                <small>${formatarDataHora(n.data_criacao)}</small>
+                            </div>
+                            ${n.lida ? '' : '<span class="ponto" title="Por ler"></span>'}
+                        </li>`;
+                }).join('');
+
+                // Clicar numa notificação: marca como lida e abre o trabalho (se houver)
+                lista.querySelectorAll('li[data-id]').forEach((item) => {
+                    item.style.cursor = 'pointer';
+                    item.addEventListener('click', async () => {
+                        try {
+                            // PATCH /notificacoes/:id/lida -> 200 OK (ou 404 se não for deste utilizador)
+                            await pedidoApi('PATCH', `/notificacoes/${item.dataset.id}/lida`);
+                        } catch { /* se falhar, abre o trabalho na mesma */ }
+                        if (item.dataset.trabalho) {
+                            window.location.href = `trabalhos.html?id=${item.dataset.trabalho}`;
+                        } else {
+                            carregarNotificacoes();
+                        }
+                    });
+                });
+            } catch (erro) {
+                lista.innerHTML = `<li><div class="texto">${escaparHtml(erro.message)}</div></li>`;
+            }
+        }
+
+        // PATCH /notificacoes/lidas -> 200 OK, marca todas como lidas
+        document.getElementById('marcar-todas').addEventListener('click', async () => {
+            try {
+                await pedidoApi('PATCH', '/notificacoes/lidas');
+                carregarNotificacoes();
+            } catch (erro) {
+                alert(erro.message);
+            }
+        });
+
+        carregarNotificacoes();
+    </script>
+
+</body>
+</html>

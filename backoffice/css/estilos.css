@@ -538,3 +538,66 @@ main.pagina { padding: 40px 48px; }
         grid-template-columns: 1fr;
     }
 }
+
+/* =====================================================================
+   Área do colaborador: notificações, mensagens e perfil
+   ===================================================================== */
+
+/* Lista de notificações */
+.lista-notificacoes { list-style: none; margin: 0; padding: 0; }
+.lista-notificacoes li {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 20px 0; border-bottom: 1px solid var(--borda);
+}
+.lista-notificacoes li:last-child { border-bottom: 0; }
+.lista-notificacoes li.por-ler { background: #fdfaf0; margin: 0 -24px; padding: 20px 24px; }
+.lista-notificacoes .icone-notificacao {
+  flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--dourado-claro); display: grid; place-items: center; font-size: 18px;
+}
+.lista-notificacoes .texto { flex: 1; }
+.lista-notificacoes .texto b { display: block; font-weight: 500; margin-bottom: 4px; }
+.lista-notificacoes .texto small { color: var(--texto-suave); font-size: 12px; }
+.lista-notificacoes .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--dourado); margin-top: 8px; }
+.link-acao { background: none; border: 0; cursor: pointer; font-weight: 600; font-size: 14px; padding: 0; }
+
+/* Mensagens: lista de conversas + conversa */
+.mensagens-grelha { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+.lista-conversas { list-style: none; margin: 0; padding: 0; max-height: 600px; overflow: auto; }
+.lista-conversas li {
+  padding: 16px; border-bottom: 1px solid var(--borda); cursor: pointer; border-left: 3px solid transparent;
+}
+.lista-conversas li:hover { background: #fafaf7; }
+.lista-conversas li.ativa { background: #fdfaf0; border-left-color: var(--dourado); }
+.lista-conversas b { display: block; }
+.lista-conversas small { color: var(--texto-suave); font-size: 12px; }
+.conversa { display: flex; flex-direction: column; min-height: 520px; }
+.conversa-mensagens { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px 0; max-height: 460px; overflow: auto; }
+.balao {
+  max-width: 75%; padding: 14px 16px; border-radius: 10px;
+  background: var(--fundo); border: 1px solid var(--borda); align-self: flex-start;
+}
+.balao.minha { background: var(--preto); color: #fff; border-color: var(--preto); align-self: flex-end; }
+.balao small { display: block; margin-top: 6px; font-size: 11px; opacity: .7; }
+.conversa-escrever { display: flex; gap: 10px; border-top: 1px solid var(--borda); padding-top: 16px; }
+.conversa-escrever textarea {
+  flex: 1; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 8px; background: #fbfbf9; resize: vertical;
+}
+.conversa-escrever select { padding: 0 10px; border: 1px solid var(--borda); border-radius: 8px; background: #fbfbf9; }
+
+/* Perfil */
+.perfil-topo {
+  background: var(--preto); color: #fff; border-radius: var(--raio) var(--raio) 0 0;
+  padding: 40px; display: flex; gap: 28px; align-items: center;
+}
+.perfil-topo .avatar-grande {
+  width: 96px; height: 96px; border-radius: 50%; background: var(--dourado);
+  display: grid; place-items: center; font-size: 26px; font-weight: 600; color: var(--preto);
+}
+.perfil-topo h2 { margin: 4px 0; font-weight: 500; font-size: 28px; }
+.perfil-topo p { margin: 0; opacity: .8; }
+.perfil-corpo { background: var(--branco); border: 1px solid var(--borda); border-top: 0; border-radius: 0 0 var(--raio) var(--raio); padding: 32px 40px; margin-bottom: 24px; }
+
+@media (max-width: 1000px) {
+  .mensagens-grelha { grid-template-columns: 1fr; }
+}

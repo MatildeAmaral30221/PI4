@@ -82,8 +82,8 @@ function urlBackoffice(caminho) {
   return BASE_BACKOFFICE + caminho;
 }
 
-// Página de login: fica no site público, uma pasta acima do backoffice (PI4/login.html)
-const URL_LOGIN = new URL('../login.html', BASE_BACKOFFICE).href;
+// Página de login: é uma janela (popup) na página inicial do site público (PI4/index.html)
+const URL_LOGIN = new URL('../index.html', BASE_BACKOFFICE).href;
 
 // ---------- Estados: valores da API -> texto e cor no ecrã ----------
 

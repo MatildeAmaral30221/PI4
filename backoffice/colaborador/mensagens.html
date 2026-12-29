@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensagens | Laboratório Catarina Domingos</title>
+<link rel="stylesheet" href="../css/estilos.css">
+</head>
+
+<body>
+
+    <div class="portal">
+
+        <!-- Menu lateral -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span>LCD</span>
+            </div>
+
+            <div class="area">Área do colaborador</div>
+
+            <nav>
+                <a href="dashboard.html">Painel</a>
+                <a href="trabalhos.html">Trabalhos</a>
+                <a href="mensagens.html" class="ativo">Mensagens</a>
+                <a href="notificacoes.html">Notificações</a>
+                <a href="perfil.html">Perfil</a>
+            </nav>
+
+            <button class="sair" id="botao-sair">Terminar sessão</button>
+
+        </aside>
+
+        <!-- Conteúdo principal -->
+        <div class="conteudo-principal">
+
+            <!-- Cabeçalho -->
+            <header class="topo">
+
+                <div>
+                    <small>Laboratório Catarina Domingos</small>
+                    <h1>Mensagens</h1>
+                </div>
+
+                <div class="utilizador">
+                    <div class="avatar" id="avatar">C</div>
+
+                    <div class="nome">
+                        <b id="nome-utilizador">Colaborador</b>
+                        <span>Colaborador</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <main class="pagina">
+
+                <!--
+                    As "mensagens" são as notas de cada trabalho (tabela "nota").
+                    Cada trabalho é uma conversa. Uma nota pode ser:
+                      - interna: só o laboratório a vê
+                      - para o cliente: o cliente vê-a e recebe uma notificação
+                -->
+                <div class="mensagens-grelha">
+
+                    <!-- Conversas (uma por trabalho) -->
+                    <section class="painel">
+                        <span class="eyebrow">Conversas</span>
+                        <h2>Trabalhos</h2>
+                        <div class="pesquisa" style="max-width:none;margin-bottom:12px">
+                            <input type="search" id="pesquisa" placeholder="Pesquisar conversa...">
+                        </div>
+                        <ul class="lista-conversas" id="lista-conversas">
+                            <li>A carregar...</li>
+                        </ul>
+                    </section>
+
+                    <!-- Conversa selecionada -->
+                    <section class="painel conversa">
+                        <span class="eyebrow" id="conversa-cliente">Selecione uma conversa</span>
+                        <h2 id="conversa-titulo">Mensagens</h2>
+
+                        <div class="alerta erro escondido" id="erro"></div>
+
+                        <div class="conversa-mensagens" id="conversa-mensagens">
+                            <p style="color:var(--texto-suave)">Escolha um trabalho à esquerda para ver as notas.</p>
+                        </div>
+
+                        <form class="conversa-escrever escondido" id="form-mensagem">
+                            <textarea name="conteudo" rows="2" placeholder="Escreva a sua mensagem..." required></textarea>
+                            <select name="visibilidade" title="Quem pode ver a mensagem">
+                                <option value="interna">Interna</option>
+                                <option value="cliente">Para o cliente</option>
+                            </select>
+                            <button class="btn btn-primario" type="submit">Enviar</button>
+                        </form>
+                    </section>
+
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // Sessão: quem está a usar a página
+        const utilizador = utilizadorAtual();
+
+        if (!obterToken() || !utilizador) {
+            window.location.href = URL_LOGIN;
+        } else {
+            document.getElementById('nome-utilizador').textContent = utilizador.nome;
+            document.getElementById('avatar').textContent = iniciais(utilizador.nome);
+        }
+
+        // Terminar sessão
+        document.getElementById('botao-sair').addEventListener('click', () => {
+            limparSessao();
+            window.location.href = URL_LOGIN;
+        });
+
+        let trabalhos = [];
+        let trabalhoAtual = null;
+
+        const listaConversas = document.getElementById('lista-conversas');
+        const caixaMensagens = document.getElementById('conversa-mensagens');
+        const form = document.getElementById('form-mensagem');
+        const caixaErro = document.getElementById('erro');
+
+        function mostrarErro(texto) {
+            caixaErro.textContent = texto;
+            caixaErro.classList.remove('escondido');
+        }
+
+        // ---------- Conversas ----------
+        // GET /trabalhos -> 200 OK com os trabalhos que o colaborador pode ver
+        async function carregarConversas() {
+            try {
+                trabalhos = await pedidoApi('GET', '/trabalhos');
+                desenharConversas();
+            } catch (erro) {
+                listaConversas.innerHTML = `<li>${escaparHtml(erro.message)}</li>`;
+            }
+        }
+
+        function desenharConversas() {
+            const termo = document.getElementById('pesquisa').value.trim().toLowerCase();
+            const visiveis = trabalhos.filter((t) =>
+                [String(t.id_trabalho), t.cliente, t.paciente]
+                    .some((v) => String(v || '').toLowerCase().includes(termo))
+            );
+
+            if (!visiveis.length) {
+                listaConversas.innerHTML = '<li>Sem conversas.</li>';
+                return;
+            }
+
+            listaConversas.innerHTML = visiveis.map((t) => `
+                <li data-id="${t.id_trabalho}" class="${trabalhoAtual && trabalhoAtual.id_trabalho === t.id_trabalho ? 'ativa' : ''}">
+                    <b>${escaparHtml(t.cliente || 'Cliente')} · #${t.id_trabalho}</b>
+                    <small>${escaparHtml(t.paciente || '—')} · ${escaparHtml(t.tipo_trabalho || '—')}</small>
+                </li>`).join('');
+
+            listaConversas.querySelectorAll('li[data-id]').forEach((item) =>
+                item.addEventListener('click', () => abrirConversa(Number(item.dataset.id)))
+            );
+        }
+
+        document.getElementById('pesquisa').addEventListener('input', desenharConversas);
+
+        // ---------- Uma conversa ----------
+        // GET /trabalhos/:id/notas -> 200 OK com as notas do trabalho (do mais antigo para o mais recente)
+        async function abrirConversa(id) {
+            trabalhoAtual = trabalhos.find((t) => t.id_trabalho === id);
+            caixaErro.classList.add('escondido');
+            desenharConversas();
+
+            document.getElementById('conversa-cliente').textContent = trabalhoAtual.cliente || 'Cliente';
+            document.getElementById('conversa-titulo').textContent = `Trabalho #${id}`;
+            form.classList.remove('escondido');
+            caixaMensagens.innerHTML = '<p style="color:var(--texto-suave)">A carregar...</p>';
+
+            try {
+                const notas = await pedidoApi('GET', `/trabalhos/${id}/notas`);
+
+                if (!notas.length) {
+                    caixaMensagens.innerHTML = '<p style="color:var(--texto-suave)">Ainda não há mensagens neste trabalho.</p>';
+                    return;
+                }
+
+                caixaMensagens.innerHTML = notas.map((n) => {
+                    const minha = utilizador.id_colaborador && n.id_colaborador === utilizador.id_colaborador;
+                    const quem = minha ? 'Eu' : (n.autor || 'Laboratório');
+                    const para = n.visibilidade === 'cliente' ? 'Para o cliente' : 'Interna';
+                    return `
+                        <div class="balao ${minha ? 'minha' : ''}">
+                            ${escaparHtml(n.conteudo)}
+                            <small>${escaparHtml(quem)} · ${para} · ${formatarDataHora(n.data_criacao)}</small>
+                        </div>`;
+                }).join('');
+                caixaMensagens.scrollTop = caixaMensagens.scrollHeight;
+            } catch (erro) {
+                mostrarErro(erro.message);
+            }
+        }
+
+        // ---------- Enviar mensagem ----------
+        // POST /trabalhos/:id/notas
+        //   201 Created     -> nota criada (se for "para o cliente", o cliente recebe uma notificação)
+        //   400 Bad Request -> nota vazia ou utilizador sem registo de colaborador
+        form.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            caixaErro.classList.add('escondido');
+            try {
+                await pedidoApi('POST', `/trabalhos/${trabalhoAtual.id_trabalho}/notas`, {
+                    conteudo: form.conteudo.value.trim(),
+                    visibilidade: form.visibilidade.value
+                });
+                form.conteudo.value = '';
+                abrirConversa(trabalhoAtual.id_trabalho);
+            } catch (erro) {
+                mostrarErro(erro.message);
+            }
+        });
+
+        carregarConversas();
+    </script>
+
+</body>
+</html>
