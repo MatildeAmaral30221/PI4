@@ -12,6 +12,8 @@ dependencies:
   go_router: ^14.3.0
   http: ^1.2.2              # pedidos à API
   shared_preferences: ^2.3.2 # guardar a sessão (token) no telemóvel
+  image_picker: ^1.1.2       # tirar ou escolher fotografias
+  http_parser: ^4.0.2        # indicar o tipo da imagem ao enviar
 
 dev_dependencies:
   flutter_test:

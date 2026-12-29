@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'api.dart';
+import 'pagteste.dart';
 import 'tema.dart';
 import 'widgets.dart';
 
@@ -39,7 +40,8 @@ class _PaginaAreaState extends State<PaginaArea> {
 
     final List<Widget> separadores = <Widget>[
       _Provisoria(titulo: 'Olá, $nome', subtitulo: area),
-      const _Provisoria(titulo: 'Trabalhos', subtitulo: 'Página em construção.'),
+      // Provisório: teste das fotografias e do encaminhamento (partes da Rute)
+      PaginaTeste(colaborador: widget.colaborador),
       const _Provisoria(titulo: 'Alertas', subtitulo: 'Página em construção.'),
       // Perfil: por agora só o nome e o botão de terminar sessão
       _Provisoria(

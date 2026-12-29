@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // =====================================================================
@@ -99,4 +100,54 @@ Future<Map<String, dynamic>> iniciarSessao(String email, String password) async 
   final utilizador = Map<String, dynamic>.from(dados['utilizador']);
   await Sessao.guardar(dados['token'], utilizador);
   return utilizador;
+}
+
+// ---------- Fotografias ----------
+// POST /trabalhos/:id/fotografias (form-data: ficheiro + visibilidade)
+//   A API guarda a imagem no Cloudinary e o link na base de dados.
+//   201 = enviada · 400 = tipo errado ou mais de 10 MB · 404 = trabalho não existe
+Future<dynamic> enviarFotografia(
+  int idTrabalho,
+  List<int> bytes,
+  String nomeFicheiro, {
+  String? visibilidade,
+}) async {
+  final pedido = http.MultipartRequest(
+    'POST',
+    Uri.parse('$apiUrl/trabalhos/$idTrabalho/fotografias'),
+  );
+  if (Sessao.token != null) {
+    pedido.headers['Authorization'] = 'Bearer ${Sessao.token}';
+  }
+
+  // Tipo da imagem a partir da extensão (a API só aceita JPG, PNG e WEBP)
+  final nome = nomeFicheiro.toLowerCase();
+  final subtipo = nome.endsWith('.png')
+      ? 'png'
+      : nome.endsWith('.webp')
+          ? 'webp'
+          : 'jpeg';
+
+  pedido.files.add(http.MultipartFile.fromBytes(
+    'ficheiro',
+    bytes,
+    filename: nomeFicheiro,
+    contentType: MediaType('image', subtipo),
+  ));
+  if (visibilidade != null) pedido.fields['visibilidade'] = visibilidade;
+
+  http.Response resposta;
+  try {
+    resposta = await http.Response.fromStream(await pedido.send());
+  } catch (_) {
+    throw ErroApi('Não foi possível contactar a API. Confirme que está a correr (npm start).', 0);
+  }
+
+  final dados = resposta.body.isEmpty ? null : jsonDecode(resposta.body);
+  if (resposta.statusCode >= 200 && resposta.statusCode < 300) return dados;
+
+  final mensagem = (dados is Map && dados['erro'] != null)
+      ? dados['erro'].toString()
+      : 'Erro ${resposta.statusCode}';
+  throw ErroApi(mensagem, resposta.statusCode);
 }
