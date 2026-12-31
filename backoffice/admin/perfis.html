@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-PT">
 
@@ -9,6 +8,164 @@
     <title>Gestão de Perfis | Laboratório Catarina Domingos</title>
 
     <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        .cabecalho-perfis {
+            margin-bottom: 30px;
+        }
+
+        .cabecalho-perfis h2 {
+            font-size: 30px;
+            font-weight: 500;
+            margin: 8px 0;
+        }
+
+        .cabecalho-perfis p {
+            color: var(--texto-suave);
+            margin: 0;
+        }
+
+        .introducao-perfis {
+            background: var(--branco);
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            padding: 22px 25px;
+            margin-bottom: 25px;
+        }
+
+        .introducao-perfis h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .introducao-perfis p {
+            color: var(--texto-suave);
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .grelha-perfis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .cartao-perfil {
+            background: var(--branco);
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .icone-perfil {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: var(--dourado-claro);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            margin-bottom: 20px;
+        }
+
+        .cartao-perfil h3 {
+            font-size: 19px;
+            font-weight: 600;
+            margin: 0 0 10px;
+        }
+
+        .cartao-perfil > p {
+            color: var(--texto-suave);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 0 20px;
+            min-height: 66px;
+        }
+
+        .etiqueta-perfil {
+            display: inline-block;
+            width: fit-content;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: var(--dourado-claro);
+            color: var(--texto);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .lista-acessos {
+            border-top: 1px solid var(--borda);
+            padding-top: 18px;
+            margin-top: auto;
+        }
+
+        .lista-acessos h4 {
+            font-size: 13px;
+            margin: 0 0 14px;
+            font-weight: 600;
+        }
+
+        .lista-acessos ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .lista-acessos li {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            color: var(--texto-suave);
+            font-size: 13px;
+            margin-bottom: 11px;
+            line-height: 1.5;
+        }
+
+        .lista-acessos li span {
+            color: var(--verde);
+            font-weight: 600;
+        }
+
+        .nota-perfis {
+            margin-top: 25px;
+            padding: 18px 22px;
+            background: #fafaf8;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            color: var(--texto-suave);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .nota-perfis strong {
+            color: var(--texto);
+        }
+
+        @media (max-width: 1000px) {
+            .grelha-perfis {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            main.pagina {
+                padding: 25px 18px;
+            }
+
+            .grelha-perfis {
+                grid-template-columns: 1fr;
+            }
+
+            .topo {
+                padding: 20px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -30,9 +187,29 @@
 
         <nav>
 
-            <a href="../dashboard/dashboard.html">
+            <a href="dashboard.html">
                 <span>⌂</span>
                 Painel
+            </a>
+
+            <a href="trabalhos.html">
+                <span>▤</span>
+                Trabalhos
+            </a>
+
+            <a href="notas.html">
+                <span>▧</span>
+                Notas
+            </a>
+
+            <a href="#">
+                <span>♙</span>
+                Clientes
+            </a>
+
+            <a href="#">
+                <span>♧</span>
+                Pacientes
             </a>
 
             <a href="contas.html">
@@ -52,7 +229,7 @@
 
         </nav>
 
-        <button class="sair" type="button" id="botao-sair">
+        <button class="sair" type="button">
             Terminar sessão
         </button>
 
@@ -72,10 +249,10 @@
 
             <div class="utilizador">
 
-                <div class="avatar" id="avatar">A</div>
+                <div class="avatar">A</div>
 
                 <div class="nome">
-                    <b id="nome-utilizador">Administrador</b>
+                    <b>Administrador</b>
                     <span>Área administrativa</span>
                 </div>
 
@@ -299,33 +476,6 @@
     </div>
 
 </div>
-
-
-<script src="../js/api.js"></script>
-<script>
-
-    // ============================================
-    // LIGAÇÃO À API (integração)
-    // Esta página é informativa: só precisa de saber quem tem a sessão iniciada
-    // ============================================
-
-    // Sessão: só o administrador pode estar nesta página
-    const utilizador = utilizadorAtual();
-
-    if (!obterToken() || !utilizador || utilizador.perfil !== "administrador") {
-        window.location.href = URL_LOGIN;
-    } else {
-        document.getElementById("nome-utilizador").textContent = utilizador.nome;
-        document.getElementById("avatar").textContent = iniciais(utilizador.nome);
-    }
-
-    // Terminar sessão
-    document.getElementById("botao-sair").addEventListener("click", () => {
-        limparSessao();
-        window.location.href = URL_LOGIN;
-    });
-
-</script>
 
 </body>
 </html>
