@@ -9,7 +9,6 @@
     <title>Gestão de Contas | Laboratório Catarina Domingos</title>
 
     <link rel="stylesheet" href="../css/estilos.css">
-    <link rel="stylesheet" href="contas.css">
 </head>
 
 <body>
@@ -268,22 +267,6 @@
     const listaContas = document.getElementById("lista-contas");
     const pesquisa = document.getElementById("pesquisa");
     const filtroPerfil = document.getElementById("filtro-perfil");
-
-
-    // Converter o nome em iniciais
-
-    function iniciais(nome) {
-
-        return nome
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map(palavra => palavra[0])
-            .join("")
-            .toUpperCase();
-
-    }
-
 
     // Evitar interpretar os dados como HTML
 
