@@ -64,11 +64,30 @@ router.post('/', exigirPerfil('administrador', 'colaborador'), async (req, res) 
       return res.status(404).json({ erro: 'Trabalho não encontrado' });
     }
 
+    // Autor da nota: a base de dados exige um colaborador (id_colaborador).
+    // INTEGRAÇÃO: o administrador também trabalha no laboratório; se a conta dele
+    // ainda não tem registo de colaborador, cria-se um (só da primeira vez).
+    let idAutor = req.utilizador.id_colaborador || null;
+    if (!idAutor && req.utilizador.perfil === 'administrador') {
+      const existente = await ligacao.query(
+        'SELECT id_colaborador FROM colaborador WHERE id_utilizador = $1',
+        [req.utilizador.id_utilizador]
+      );
+      idAutor = existente.rows[0]
+        ? existente.rows[0].id_colaborador
+        : (await ligacao.query(
+            `INSERT INTO colaborador (id_utilizador, funcao, permissao_recepcionista, ativo)
+             VALUES ($1, 'Administração', true, true)
+             RETURNING id_colaborador`,
+            [req.utilizador.id_utilizador]
+          )).rows[0].id_colaborador;
+    }
+
     const { rows } = await ligacao.query(
       `INSERT INTO nota (id_trabalho, id_colaborador, conteudo, visibilidade)
        VALUES ($1, $2, $3, $4)
        RETURNING *`,
-      [trabalho.id_trabalho, req.utilizador.id_colaborador || null, conteudo.trim(), visibilidade]
+      [trabalho.id_trabalho, idAutor, conteudo.trim(), visibilidade]
     );
 
     await registarHistorico(ligacao, {

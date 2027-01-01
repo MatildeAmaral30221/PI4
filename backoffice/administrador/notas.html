@@ -349,7 +349,7 @@
 
               <thead>
                 <tr>
-                  <th>Título</th>
+                  <th>Nota</th>
                   <th>Trabalho</th>
                   <th>Autor</th>
                   <th>Data</th>
@@ -393,12 +393,13 @@
 
                 <div class="grelha-formulario">
 
-                  <label class="campo-completo">Título
+                  <!-- INTEGRAÇÃO: a base de dados não guarda título;
+                       na lista aparece o início do texto da nota -->
+                  <label class="campo-completo" hidden>Título
                     <input
                       type="text"
                       id="form-titulo"
                       name="titulo"
-                      required
                     >
                   </label>
 
@@ -411,8 +412,9 @@
                   </label>
 
                   <label>Trabalho associado
-                    <select id="form-trabalho" name="id_trabalho">
-                      <option value="">Sem trabalho associado</option>
+                    <!-- INTEGRAÇÃO: cada nota pertence sempre a um trabalho -->
+                    <select id="form-trabalho" name="id_trabalho" required>
+                      <option value="">Selecionar trabalho</option>
                     </select>
                   </label>
 
@@ -617,13 +619,26 @@
     // CARREGAR NOTAS
     // ============================================================
 
+    // INTEGRAÇÃO: na base de dados a visibilidade é "interna" ou "cliente";
+    // a página chama-lhes "interna" e "externa"
+    function adaptarNota(n) {
+      const tipo = n.visibilidade === 'cliente' ? 'externa' : 'interna';
+      const texto = String(n.conteudo || '');
+      return {
+        ...n,
+        tipo,
+        visibilidade: tipo,
+        titulo: texto.length > 60 ? texto.slice(0, 60) + '…' : texto
+      };
+    }
+
     async function carregarNotas() {
 
       esconder('erro');
 
       try {
 
-        notas = await pedidoApi('GET', '/notas');
+        notas = (await pedidoApi('GET', '/notas')).map(adaptarNota);
 
         desenharNotas();
 
@@ -808,11 +823,10 @@
         trabalhos = await pedidoApi('GET', '/trabalhos');
 
         seletor.innerHTML = `
-          <option value="">Sem trabalho associado</option>
-
+          <option value="">Selecionar trabalho</option>
           ${trabalhos.map((trabalho) => `
             <option value="${trabalho.id_trabalho}">
-              #${trabalho.id_trabalho} - ${escaparHtml(trabalho.paciente || 'Trabalho')}
+              #${trabalho.id_trabalho} - ${escaparHtml(trabalho.paciente || 'Trabalho')} · ${escaparHtml(trabalho.cliente || '')}
             </option>
           `).join('')}
 
@@ -858,13 +872,13 @@
           : 'Criar nota';
 
       if (modo === 'editar' && nota) {
-
         preencherFormulario(nota);
-
       }
 
-      mostrarVista('vista-formulario');
+      // Ao editar não se muda o trabalho da nota
+      document.getElementById('form-trabalho').disabled = modo === 'editar';
 
+      mostrarVista('vista-formulario');
       carregarTrabalhos();
 
     }
@@ -912,7 +926,7 @@
     // ============================================================
 
     document.getElementById('form-nota')
-      .addEventListener('submit', (evento) => {
+      .addEventListener('submit', async (evento) => {
 
         evento.preventDefault();
 
@@ -940,12 +954,9 @@
 
         };
 
-        if (!dadosNota.titulo) {
-
-          mostrar('erro', 'É necessário indicar o título da nota.');
-
+        if (!dadosNota.id_trabalho) {
+          mostrar('erro', 'É necessário escolher o trabalho da nota.');
           return;
-
         }
 
         if (!dadosNota.tipo) {
@@ -964,12 +975,40 @@
 
         }
 
-        console.log('Dados da nota preparados:', dadosNota);
+        // INTEGRAÇÃO
+        //   Criar:  POST /trabalhos/:id/notas
+        //   Editar: PUT /trabalhos/:id/notas/:idNota
+        //   "externa" na página = "cliente" na base de dados
+        const corpo = {
+          conteudo: dadosNota.conteudo,
+          visibilidade: dadosNota.visibilidade === 'externa' ? 'cliente' : 'interna'
+        };
 
-        mostrar(
-          'erro',
-          'A ligação para criar e editar notas será integrada com a API.'
-        );
+        const botao = evento.target.querySelector('[type="submit"]');
+        botao.disabled = true;
+
+        try {
+          let idNota;
+
+          if (modoFormulario === 'editar' && notaAtual) {
+            await pedidoApi('PUT',
+              `/trabalhos/${notaAtual.id_trabalho}/notas/${notaAtual.id_nota}`, corpo);
+            idNota = notaAtual.id_nota;
+          } else {
+            const criada = await pedidoApi('POST',
+              `/trabalhos/${dadosNota.id_trabalho}/notas`, corpo);
+            idNota = criada.id_nota;
+          }
+
+          await carregarNotas();
+          await abrirDetalhe(idNota);
+          mostrar('sucesso', modoFormulario === 'editar' ? 'Nota atualizada.' : 'Nota criada.');
+        } catch (erro) {
+          mostrar('erro', erro.message);
+          window.scrollTo({ top: 0 });
+        } finally {
+          botao.disabled = false;
+        }
 
       });
 
@@ -985,10 +1024,10 @@
 
       try {
 
-        notaAtual = await pedidoApi(
+        notaAtual = adaptarNota(await pedidoApi(
           'GET',
           `/notas/${id}`
-        );
+        ));
 
         desenharDetalhe();
 
@@ -1025,7 +1064,9 @@
       const campos = [
 
         ['Trabalho associado',
-          nota.id_trabalho ? `#${nota.id_trabalho}` : 'Sem trabalho associado'
+          nota.id_trabalho
+            ? `#${nota.id_trabalho} · ${nota.paciente || ''} · ${nota.cliente || ''}`
+            : '—'
         ],
 
         ['Autor', nota.autor],
