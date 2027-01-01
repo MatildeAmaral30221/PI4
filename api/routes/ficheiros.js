@@ -55,8 +55,30 @@ router.post('/', receberFicheiro, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ erro: 'Escolha um ficheiro (campo "ficheiro")' });
 
-    const trabalho = await obterTrabalhoAcessivel(req.utilizador, req.params.idTrabalho);
-    if (!trabalho) return res.status(404).json({ erro: 'Trabalho não encontrado' });
+    const trabalho = await obterTrabalhoAcessivel(
+        req.utilizador,
+        req.params.idTrabalho
+    );
+
+    if (!trabalho) {
+        return res.status(404).json({
+            erro: 'Trabalho não encontrado'
+        });
+    }
+
+    // O cliente só pode enviar modelos 3D para trabalhos digitais.
+    const extensaoFicheiro = extensao(req.file.originalname);
+
+    if (
+        req.utilizador.perfil === 'cliente' &&
+        ['.stl', '.ply', '.obj'].includes(extensaoFicheiro) &&
+        trabalho.natureza !== 'digital'
+    ) {
+        return res.status(400).json({
+            erro: 'Só pode enviar modelos 3D para trabalhos digitais.'
+        });
+    }
+
 
     const visibilidade = req.utilizador.perfil === 'cliente'
       ? VISIBILIDADE.CLIENTE

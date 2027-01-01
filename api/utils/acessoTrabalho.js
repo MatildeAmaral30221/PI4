@@ -9,7 +9,7 @@ const { ESTADO_TRABALHO } = require('../config/estados');
 // "ligacao" permite usar esta função dentro de uma transação.
 async function obterTrabalhoAcessivel(utilizador, idTrabalho, ligacao = pool, bloquear = false) {
   const { rows } = await ligacao.query(
-    `SELECT t.id_trabalho, t.estado_trabalho, e.id_cliente
+    `SELECT t.id_trabalho, t.estado_trabalho, t.natureza, e.id_cliente
        FROM trabalho t
        JOIN encomenda e ON e.id_encomenda = t.id_encomenda
       WHERE t.id_trabalho = $1
@@ -20,7 +20,9 @@ async function obterTrabalhoAcessivel(utilizador, idTrabalho, ligacao = pool, bl
   if (!trabalho) return null;
 
   if (utilizador.perfil === 'cliente') {
-    return trabalho.id_cliente === utilizador.id_cliente ? trabalho : null;
+    return Number(trabalho.id_cliente) === Number(utilizador.id_cliente)
+    ? trabalho
+    : null;
   }
   const podeVerPendentes = utilizador.perfil === 'administrador' || utilizador.rececionista === true;
   if (!podeVerPendentes && trabalho.estado_trabalho === ESTADO_TRABALHO.PENDENTE) return null;

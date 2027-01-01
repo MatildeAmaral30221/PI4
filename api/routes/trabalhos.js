@@ -436,6 +436,20 @@ router.patch('/:id/data-limite', exigirPerfil('administrador'), async (req, res)
       acao: ACAO.DATA_LIMITE_ALTERADA,
       descricao: `De ${dataAnterior} para ${data_limite}`
     });
+
+// Notificar o cliente se a data limite foi efetivamente alterada.
+if (dataAnterior !== data_limite) {
+  await notificar(ligacao, {
+    idUtilizador: await utilizadorDoCliente(
+      ligacao,
+      rows[0].id_trabalho
+    ),
+    idTrabalho: rows[0].id_trabalho,
+    tipo: TIPO_NOTIFICACAO.DATA_LIMITE_ALTERADA,
+    mensagem: `A data prevista de conclusão do trabalho n.º ${rows[0].id_trabalho} foi alterada para ${data_limite}.`
+  });
+}
+
     await ligacao.query('COMMIT');
     res.json({ mensagem: 'Data limite atualizada', trabalho: rows[0] });
   } catch (erro) {
