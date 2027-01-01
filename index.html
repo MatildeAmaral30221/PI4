@@ -115,25 +115,31 @@
 
        
 
-.logo {
+header .logo {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     width: 270px;
     height: 85px;
     flex: 0 0 270px;
-    overflow: hidden;
+    overflow: visible;
 }
 
-.logo img {
+header .logo img {
     display: block;
-    width: 160%;
-    height: 160%;
+    width: 700px;
+    min-width: 700px;
+    flex: 0 0 700px;
+    height: auto;
+    max-width: none;
     object-fit: contain;
+    transform: translateY(120px);
 }
 
-
-
+header .logo {
+    position: relative;
+    left: -100px;
+}
 
         .nav-links {
             display: flex;
@@ -815,7 +821,7 @@
                 height: 80px;
             }
 
-            .logo {
+            header.logo {
                 font-size: 35px;
             }
 
@@ -1585,7 +1591,7 @@
 
                 <!-- Logótipo -->
                 <div class="logo">
-                    <img src="" alt="Logótipo LCD">
+                    <img src="imagens/logo final_transparente.png" alt="Logótipo LCD">
                 </div>
 
                 <!-- Título -->
@@ -1675,53 +1681,137 @@
         </div>
 
 
-        <!-- POPUP DE RECUPERAÇÃO DE PALAVRA-PASSE -->
-        <div class="modal-overlay" id="recovery-modal">
+        
+<!-- POPUP DE CRIAÇÃO DE CONTA -->
+<div class="modal-overlay" id="register-modal">
 
-            <div class="login-container recovery-container">
+    <div class="login-container register-container">
 
-                <button type="button" class="close-modal" id="close-recovery"
-                    aria-label="Fechar">
-                    &times;
-                </button>
+        <button type="button" class="close-modal" id="close-register"
+            aria-label="Fechar">
+            &times;
+        </button>
 
-                <div class="login-header">
-                    <h1>Recuperar palavra-passe</h1>
-                    <p>Introduz o teu email para receberes instruções de recuperação.</p>
-                </div>
+        <div class="login-header">
+            <h1>Criar conta</h1>
+            <p>Registe a sua clínica ou entidade para aceder à área reservada.</p>
+        </div>
 
-                <form id="recovery-form">
+        <form id="register-form">
 
-                    <div class="input-group">
-                        <label for="recovery-email">Email</label>
-
-                        <input
-                            type="email"
-                            id="recovery-email"
-                            placeholder="exemplo@email.com"
-                            required
-                        >
-                    </div>
-
-                        <button type="submit" class="login-button">
-                            Enviar instruções
-                        </button>
-
-                    </form>
-
-                    <p class="register-text">
-                        <a href="#" id="back-to-login">
-                            Voltar ao início de sessão
-                        </a>
-                    </p>
-
-                    <p id="recovery-message"></p>
-
-                </div>
-
+            <div class="form-group">
+                <label for="register-nome">Nome do responsável</label>
+                <input type="text" id="register-nome"
+                    placeholder="Nome da pessoa responsável" required>
             </div>
-            
-    <script src="backoffice/login/login.js"></script>
 
-    </body>
-    </html>
+            <div class="form-group">
+                <label for="register-entidade">Nome da clínica ou entidade</label>
+                <input type="text" id="register-entidade"
+                    placeholder="Nome da clínica ou entidade" required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-nif">NIF</label>
+                <input type="text" id="register-nif"
+                    placeholder="Os 9 algarismos do NIF"
+                    inputmode="numeric" pattern="[0-9]{9}"
+                    maxlength="9" required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-telefone">Telefone</label>
+                <input type="tel" id="register-telefone"
+                    placeholder="Número de telefone">
+            </div>
+
+            <div class="form-group">
+                <label for="register-email">Email</label>
+                <input type="email" id="register-email"
+                    placeholder="nome@clinica.pt" required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-password">Palavra-passe</label>
+                <input type="password" id="register-password"
+                    placeholder="Mínimo de 8 caracteres"
+                    minlength="8" required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-confirm-password">Confirmar palavra-passe</label>
+                <input type="password" id="register-confirm-password"
+                    placeholder="Repita a palavra-passe"
+                    minlength="8" required>
+            </div>
+
+            <p id="register-message" role="alert"></p>
+
+            <button type="submit" class="login-button">
+                Criar conta
+            </button>
+
+        </form>
+
+        <div class="register-link">
+            <p>
+                Já tem conta?
+                <a href="#" id="back-to-login-register">Iniciar sessão</a>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- POPUP DE RECUPERAÇÃO DE PALAVRA-PASSE -->
+<div class="modal-overlay" id="recovery-modal">
+
+    <div class="login-container recovery-container">
+
+        <button type="button" class="close-modal" id="close-recovery"
+            aria-label="Fechar">
+            &times;
+        </button>
+
+        <div class="login-header">
+            <h1>Recuperar palavra-passe</h1>
+            <p>Introduz o teu email para receberes instruções de recuperação.</p>
+        </div>
+
+        <form id="recovery-form">
+
+            <div class="input-group">
+                <label for="recovery-email">Email</label>
+
+                <input
+                    type="email"
+                    id="recovery-email"
+                    placeholder="exemplo@email.com"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-button">
+                Enviar instruções
+            </button>
+
+        </form>
+
+        <p class="register-text">
+            <a href="#" id="back-to-login">
+                Voltar ao início de sessão
+            </a>
+        </p>
+
+        <p id="recovery-message"></p>
+
+    </div>
+
+</div>
+
+<script src="backoffice/login/login.js"></script>
+
+</body>
+</html>

@@ -388,3 +388,148 @@ body.modal-open {
     text-align: center;
     font-size: 14px;
 }
+
+
+/* ==============================
+   MELHORIAS DOS POPUPS
+============================== */
+
+/* LOGIN */
+#login-modal .login-container {
+    max-width: 500px;
+    width: 100%;
+}
+
+/* CRIAR CONTA */
+#register-modal .login-container {
+    max-width: 850px;
+    width: 100%;
+    padding: 35px 45px;
+}
+
+/* Campos do registo em duas colunas */
+#register-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 25px;
+    row-gap: 0;
+}
+
+/* Campos ocupam a largura disponível */
+#register-form .form-group {
+    margin-bottom: 16px;
+}
+
+/* Mensagem e botão ocupam as duas colunas */
+#register-message,
+#register-form button[type="submit"] {
+    grid-column: 1 / -1;
+}
+
+#register-form button[type="submit"] {
+    margin-top: 8px;
+}
+
+#register-modal .login-header {
+    margin-bottom: 22px;
+}
+
+/* RECUPERAR PALAVRA-PASSE */
+#recovery-modal .login-container {
+    max-width: 650px;
+    width: 100%;
+    padding: 40px 55px;
+}
+
+#recovery-form label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+#recovery-form input {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dddddd;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+#recovery-form button {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* ECRÃS PEQUENOS */
+@media (max-width: 650px) {
+    #register-form {
+        grid-template-columns: 1fr;
+    }
+
+    #register-message,
+    #register-form button[type="submit"] {
+        grid-column: auto;
+    }
+
+    #register-modal .login-container,
+    #recovery-modal .login-container {
+        padding: 35px 22px;
+    }
+}
+
+/* VOLTAR AO INÍCIO DE SESSÃO */
+
+#recovery-modal .register-text {
+    text-align: left;
+    margin-top: 12px;
+}
+
+#recovery-modal #back-to-login {
+    display: inline-block;
+    color: #a78339;
+    font-size: 13px;
+    font-weight: 400;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+#recovery-modal #back-to-login:hover {
+    text-decoration: underline;
+}
+
+.login-header img {
+    width: 450px;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* AUMENTAR LOGÓTIPO */
+.logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 25px;
+    min-height: auto;
+    width: 100%;
+}
+
+.logo img {
+    width: 650px;
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Ajustar espaçamento do logótipo no popup */
+#login-modal .login-container {
+    padding-top: 0px;
+}
+
+#login-modal .logo {
+    margin-top: -50px;
+    margin-bottom: -50px;
+    min-height: 0;
+}

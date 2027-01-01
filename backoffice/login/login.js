@@ -5,6 +5,10 @@
 
 const loginModal = document.getElementById('login-modal');
 const recoveryModal = document.getElementById('recovery-modal');
+const registerModal = document.getElementById('register-modal');
+const closeRegister = document.getElementById('close-register');
+const backToLoginRegister = document.getElementById('back-to-login-register');
+const registerForm = document.getElementById('register-form');
 
 const openLoginButtons = document.querySelectorAll(
     '[data-open-login], #open-login'
@@ -74,6 +78,10 @@ document.addEventListener('keydown', (event) => {
 
         if (recoveryModal.classList.contains('is-open')) {
             closeRecoveryModal();
+        }
+
+        if (registerModal.classList.contains('is-open')) {
+            closeRegisterModal();
         }
 
     }
@@ -332,21 +340,144 @@ if (recoveryForm) {
 }
 
 
-// ==============================
-// CRIAR CONTA
-// ==============================
+// CRIAR CONTA DE CLIENTE
 
 const createAccount = document.getElementById('create-account');
+const registerMessage = document.getElementById('register-message');
+
+function fecharOutrosPopups() {
+  loginModal.classList.remove('is-open');
+  recoveryModal.classList.remove('is-open');
+}
 
 if (createAccount) {
+  createAccount.addEventListener('click', event => {
+    event.preventDefault();
 
-    createAccount.addEventListener('click', (event) => {
+    fecharOutrosPopups();
+    registerModal.classList.add('is-open');
+    document.body.classList.add('modal-open');
+  });
+}
 
-        event.preventDefault();
+// FECHAR POPUP DE REGISTO
+function closeRegisterModal() {
+  registerModal.classList.remove('is-open');
 
-        // As contas de cliente são criadas pelo laboratório (administrador)
-        alert('Para criar uma conta de cliente, contacte o laboratório.');
+  if (
+    !loginModal.classList.contains('is-open') &&
+    !recoveryModal.classList.contains('is-open')
+  ) {
+    document.body.classList.remove('modal-open');
+  }
+}
 
-    });
+if (closeRegister) {
+  closeRegister.addEventListener('click', closeRegisterModal);
+}
 
+// VOLTAR AO LOGIN
+if (backToLoginRegister) {
+  backToLoginRegister.addEventListener('click', event => {
+    event.preventDefault();
+
+    registerModal.classList.remove('is-open');
+    loginModal.classList.add('is-open');
+    document.body.classList.add('modal-open');
+  });
+}
+
+// ENVIAR REGISTO PARA A API
+if (registerForm) {
+  registerForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const nome = document.getElementById('register-nome').value.trim();
+    const nome_entidade = document.getElementById('register-entidade').value.trim();
+    const nif = document.getElementById('register-nif').value.trim();
+    const telefone = document.getElementById('register-telefone').value.trim();
+    const email = document.getElementById('register-email').value.trim();
+    const password = document.getElementById('register-password').value;
+    const confirmarPassword = document.getElementById('register-confirm-password').value;
+
+    registerMessage.style.color = '#c0392b';
+
+// VALIDAR NOME DO RESPONSÁVEL
+    const formatoNome = /^[\p{L}\p{M}\s.'’-]+$/u;
+
+    if (!formatoNome.test(nome)) {
+    registerMessage.textContent =
+        'O nome do responsável não pode conter números ou caracteres inválidos.';
+    return;
+    }
+
+// VALIDAR NOME DA CLÍNICA
+    if (!/^[\p{L}\p{M}\s.'’-]+$/u.test(nome_entidade.trim())) {
+    registerMessage.textContent =
+    'O nome da clínica ou entidade não pode conter números ou caracteres inválidos.';
+    return;
+
+    }
+    
+    if (password !== confirmarPassword) {
+      registerMessage.textContent = 'As palavras-passe não coincidem.';
+      return;
+    }
+
+    if (password.length < 8) {
+      registerMessage.textContent = 'A palavra-passe deve ter pelo menos 8 caracteres.';
+      return;
+    }
+
+    if (!/^\d{9}$/.test(nif)) {
+      registerMessage.textContent = 'O NIF deve ter exatamente 9 algarismos.';
+      return;
+    }
+
+    const botao = registerForm.querySelector('button[type="submit"]');
+    botao.disabled = true;
+    registerMessage.textContent = 'A criar a sua conta...';
+
+    try {
+      const resposta = await fetch(LOGIN_API_URL + '/auth/registar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          nome,
+          nome_entidade,
+          nif,
+          telefone,
+          email,
+          password
+        })
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        const mensagem = dados.erro ||
+          (dados.erros ? dados.erros.join(' ') : 'Não foi possível criar a conta.');
+
+        throw new Error(mensagem);
+      }
+
+      registerMessage.style.color = '#27834a';
+      registerMessage.textContent =
+        'Conta criada com sucesso! Já pode iniciar sessão.';
+
+      registerForm.reset();
+
+    } catch (erro) {
+      if (erro instanceof TypeError) {
+        registerMessage.textContent =
+          'Não foi possível contactar o servidor. Confirme que a API está a funcionar.';
+      } else {
+        registerMessage.textContent = erro.message;
+      }
+    } finally {
+      botao.disabled = false;
+    }
+  });
 }
