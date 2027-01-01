@@ -5,411 +5,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Gestão de Permissões | Laboratório Catarina Domingos</title>
+    <title>Permissões | Laboratório Catarina Domingos</title>
 
+    <link rel="stylesheet" href="../cliente/cliente.css">
     <link rel="stylesheet" href="../css/estilos.css">
+<style>
+    /* SÍMBOLOS DA MATRIZ DE PERMISSÕES */
 
-    <style>
-        .cabecalho-permissoes {
-            margin-bottom: 30px;
-        }
+    .permissao-sim,
+    .permissao-nao,
+    .matriz-toggle {
+        display: inline-block;
+        padding: 0;
+        margin: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        box-shadow: none;
+        font-family: inherit;
+        font-size: 17px;
+        line-height: 1;
+        text-align: center;
+    }
 
-        .cabecalho-permissoes h2 {
-            font-size: 30px;
-            font-weight: 500;
-            margin: 8px 0;
-        }
+    .permissao-sim,
+    .matriz-toggle.permitido {
+        color: var(--verde);
+        font-weight: 600;
+    }
 
-        .cabecalho-permissoes p {
-            color: var(--texto-suave);
-            margin: 0;
-        }
+    .permissao-nao,
+    .matriz-toggle.bloqueado {
+        color: var(--texto-suave);
+        font-weight: 400;
+    }
 
-        .introducao-permissoes {
-            background: var(--branco);
-            border: 1px solid var(--borda);
-            border-radius: var(--raio);
-            padding: 22px 25px;
-            margin-bottom: 25px;
-        }
+    .matriz-toggle {
+        cursor: pointer;
+    }
 
-        .introducao-permissoes h3 {
-            font-size: 17px;
-            margin: 0 0 8px;
-        }
+    .matriz-toggle:hover {
+        background: transparent;
+        transform: none;
+    }
 
-        .introducao-permissoes p {
-            color: var(--texto-suave);
-            font-size: 14px;
-            line-height: 1.6;
-            margin: 0;
-        }
-
-        .painel-permissoes {
-            background: var(--branco);
-            border: 1px solid var(--borda);
-            border-radius: var(--raio);
-            padding: 25px;
-        }
-
-        .titulo-tabela {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .titulo-tabela h3 {
-            font-size: 18px;
-            margin: 0;
-        }
-
-        .legenda {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .item-legenda {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            color: var(--texto-suave);
-            font-size: 12px;
-        }
-
-        .marcador-legenda {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-        }
-
-        .marcador-sim {
-            background: var(--verde);
-        }
-
-        .marcador-nao {
-            background: var(--vermelho);
-        }
-
-        .tabela-permissoes-caixa {
-            overflow-x: auto;
-        }
-
-        .tabela-permissoes {
-            width: 100%;
-            min-width: 650px;
-            border-collapse: collapse;
-        }
-
-        .tabela-permissoes th,
-        .tabela-permissoes td {
-            padding: 16px 14px;
-            border-bottom: 1px solid var(--borda);
-            text-align: center;
-            font-size: 13px;
-        }
-
-        .tabela-permissoes th {
-            background: #fafaf8;
-            color: var(--texto-suave);
-            font-weight: 600;
-        }
-
-        .tabela-permissoes th:first-child,
-        .tabela-permissoes td:first-child {
-            text-align: left;
-            width: 40%;
-        }
-
-        .categoria-permissao td {
-            background: #f8f6f1;
-            color: var(--texto);
-            font-weight: 600;
-            text-align: left !important;
-            font-size: 13px;
-        }
-
-        .permissao-sim {
-            color: var(--verde);
-            font-size: 17px;
-            font-weight: 600;
-        }
-
-        .permissao-nao {
-            color: var(--texto-suave);
-            font-size: 16px;
-        }
-
-        .nota-permissoes {
-            margin-top: 25px;
-            padding: 18px 22px;
-            background: #fafaf8;
-            border: 1px solid var(--borda);
-            border-radius: var(--raio);
-            color: var(--texto-suave);
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .nota-permissoes strong {
-            color: var(--texto);
-        }
-
-        /* Células editáveis da matriz */
-        .matriz-toggle {
-            border: 0;
-            background: transparent;
-            cursor: pointer;
-            min-width: 42px;
-            min-height: 34px;
-            border-radius: 6px;
-            font: inherit;
-        }
-
-        .matriz-toggle.permitido {
-            color: var(--verde);
-            font-size: 19px;
-            font-weight: 700;
-        }
-
-        .matriz-toggle.bloqueado {
-            color: var(--texto-suave);
-            font-size: 18px;
-        }
-
-        .matriz-toggle:hover {
-            background: #f3f1ec;
-        }
-
-        .matriz-toggle:focus-visible {
-            outline: 2px solid var(--verde);
-            outline-offset: 2px;
-        }
-
-        .aviso-matriz {
-            margin: 14px 0 0;
-            color: var(--texto-suave);
-            font-size: 12px;
-            line-height: 1.5;
-        }
-
-        /* Gestão individual */
-        .gestao-individual {
-            margin-top: 26px;
-        }
-
-        .descricao-gestao {
-            margin: 0 0 22px;
-            color: var(--texto-suave);
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .controlo-colaborador {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-width: 460px;
-        }
-
-        .controlo-colaborador label {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--texto);
-        }
-
-        .controlo-colaborador select {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid var(--borda);
-            border-radius: 8px;
-            background: #fff;
-            color: var(--texto);
-            font: inherit;
-        }
-
-        .detalhe-permissao {
-            margin-top: 22px;
-            border: 1px solid var(--borda);
-            border-radius: 10px;
-            padding: 18px;
-        }
-
-        .dados-colaborador {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding-bottom: 17px;
-        }
-
-        .avatar-colaborador {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            background: #eee9df;
-            color: var(--texto);
-            font-weight: 700;
-        }
-
-        .dados-colaborador strong,
-        .dados-colaborador span,
-        .dados-colaborador small {
-            display: block;
-        }
-
-        .dados-colaborador span,
-        .dados-colaborador small {
-            margin-top: 3px;
-            color: var(--texto-suave);
-            font-size: 12px;
-        }
-
-        .linha-permissao {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-            padding: 17px 0;
-            border-top: 1px solid var(--borda);
-            border-bottom: 1px solid var(--borda);
-        }
-
-        .texto-permissao {
-            max-width: 620px;
-        }
-
-        .texto-permissao strong {
-            font-size: 14px;
-        }
-
-        .texto-permissao p {
-            margin: 5px 0 0;
-            color: var(--texto-suave);
-            font-size: 12px;
-            line-height: 1.5;
-        }
-
-        .interruptor {
-            position: relative;
-            display: inline-block;
-            width: 48px;
-            height: 27px;
-            flex: 0 0 auto;
-        }
-
-        .interruptor input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .trilho {
-            position: absolute;
-            inset: 0;
-            cursor: pointer;
-            border-radius: 20px;
-            background: #c9c9c9;
-            transition: .2s;
-        }
-
-        .trilho:before {
-            content: "";
-            position: absolute;
-            width: 21px;
-            height: 21px;
-            left: 3px;
-            top: 3px;
-            background: white;
-            border-radius: 50%;
-            transition: .2s;
-        }
-
-        .interruptor input:checked + .trilho {
-            background: var(--verde);
-        }
-
-        .interruptor input:checked + .trilho:before {
-            transform: translateX(21px);
-        }
-
-        .interruptor input:focus-visible + .trilho {
-            outline: 3px solid #9bb9a7;
-            outline-offset: 3px;
-        }
-
-        .acoes-permissao {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding-top: 16px;
-        }
-
-        #guardar-permissao {
-            border: 0;
-            border-radius: 7px;
-            padding: 11px 17px;
-            background: var(--verde);
-            color: white;
-            font: inherit;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        #guardar-permissao:disabled {
-            opacity: .5;
-            cursor: not-allowed;
-        }
-
-        #estado-permissao,
-        .mensagem-permissoes {
-            color: var(--texto-suave);
-            font-size: 12px;
-        }
-
-        .mensagem-permissoes {
-            margin: 14px 0 0;
-        }
-
-        .mensagem-permissoes.erro,
-        #estado-permissao.erro {
-            color: #a33b32;
-        }
-
-        .mensagem-permissoes.sucesso,
-        #estado-permissao.sucesso {
-            color: #32734c;
-        }
-
-        @media (max-width: 750px) {
-            main.pagina {
-                padding: 25px 18px;
-            }
-
-            .topo {
-                padding: 20px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .linha-permissao,
-            .acoes-permissao {
-                align-items: flex-start;
-            }
-
-            .acoes-permissao {
-                flex-direction: column;
-            }
-        }
-    </style>
-
+    .matriz-toggle:focus-visible {
+        outline: 2px solid var(--verde);
+        outline-offset: 4px;
+        border-radius: 2px;
+    }
+</style>
 </head>
 
 <body>
@@ -420,62 +65,83 @@
 
     <aside class="sidebar">
 
-        <div class="logo">
-            <img
-                src="../../imagens/logo final_transparentev2.png"
-                alt="Logótipo Laboratório Catarina Domingos"
-            >
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
         </div>
 
-        <div class="area">Área administrativa</div>
+        <div class="menu-title">Área administrativa</div>
 
-        <nav>
+        <nav class="sidebar-menu">
 
-            <a href="dashboard.html">
-                <span>⌂</span>
-                Painel
+            <a href="dashboard.html" class="menu-item">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
             </a>
 
-            <a href="trabalhos.html">
-                <span>▤</span>
-                Trabalhos
+            <a href="clientes.html" class="menu-item">
+                <i data-lucide="users"></i>
+                <span>Clientes</span>
             </a>
 
-            <a href="notas.html">
-                <span>▧</span>
-                Notas
+            <a href="colaboradores.html" class="menu-item">
+                <i data-lucide="user-round"></i>
+                <span>Colaboradores</span>
             </a>
 
-            <a href="#">
-                <span>♙</span>
-                Clientes
+            <a href="pacientes.html" class="menu-item">
+                <i data-lucide="heart-pulse"></i>
+                <span>Pacientes</span>
             </a>
 
-            <a href="#">
-                <span>♧</span>
-                Pacientes
+            <a href="trabalhos.html" class="menu-item">
+                <i data-lucide="clipboard-list"></i>
+                <span>Trabalhos</span>
             </a>
 
-            <a href="contas.html">
-                <span>♙</span>
-                Contas
+            <a href="materiais.html" class="menu-item">
+                <i data-lucide="package"></i>
+                <span>Materiais</span>
             </a>
 
-            <a href="perfis.html">
-                <span>♧</span>
-                Perfis
+            <a href="notas.html" class="menu-item">
+                <i data-lucide="notebook-text"></i>
+                <span>Notas</span>
             </a>
 
-            <a href="permissoes.html" class="ativo">
-                <span>♙</span>
-                Permissões
+            <a href="perfis.html" class="menu-item">
+                <i data-lucide="shield-check"></i>
+                <span>Perfis</span>
+            </a>
+
+            <a href="contas.html" class="menu-item">
+                <i data-lucide="contact"></i>
+                <span>Contas</span>
+            </a>
+
+            <a href="permissoes.html" class="menu-item active">
+                <i data-lucide="lock-keyhole"></i>
+                <span>Permissões</span>
             </a>
 
         </nav>
 
-        <button class="sair" type="button">
-            Terminar sessão
-        </button>
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <i data-lucide="circle-help"></i>
+                <div>
+                    <strong>Precisas de ajuda?</strong>
+                    <span>Contacta o suporte.</span>
+                </div>
+            </div>
+
+            <button class="logout-button" id="btn-sair" type="button">
+                <i data-lucide="log-out"></i>
+                <span>Terminar sessão</span>
+            </button>
+
+        </div>
 
     </aside>
 
@@ -484,19 +150,21 @@
 
     <div class="conteudo-principal">
 
+        <!-- CABEÇALHO -->
+
         <header class="topo">
 
             <div>
-                <small>Laboratório Catarina Domingos</small>
+                <span class="eyebrow">ADMINISTRAÇÃO</span>
                 <h1>Gestão de permissões</h1>
             </div>
 
             <div class="utilizador">
 
-                <div class="avatar">A</div>
+                <div class="avatar" id="avatar-admin">A</div>
 
                 <div class="nome">
-                    <b>Administrador</b>
+                    <strong id="nome-admin">Administrador</strong>
                     <span>Área administrativa</span>
                 </div>
 
@@ -507,63 +175,112 @@
 
         <main class="pagina">
 
-            <!-- CABEÇALHO -->
-
-            <div class="cabecalho-permissoes">
-
-                <span class="eyebrow">ADMINISTRAÇÃO</span>
-
-                <h2>Permissões de acesso</h2>
-
-                <p>
-                    Consulta as funcionalidades disponíveis
-                    para cada perfil de utilizador.
-                </p>
-
-            </div>
-
-
             <!-- INTRODUÇÃO -->
 
-            <section class="introducao-permissoes">
+            <section class="cabecalho-pagina">
 
-                <h3>Controlo de acessos</h3>
+                <div>
+                    <span class="eyebrow">CONTROLO DE ACESSOS</span>
 
-                <p>
-                    As permissões determinam as funcionalidades
-                    a que cada tipo de utilizador pode aceder.
-                    Esta tabela apresenta uma visão geral dos
-                    acessos previstos para cada perfil.
-                </p>
+                    <h2>Permissões de acesso</h2>
+
+                    <p>
+                        Consulta e gere as permissões associadas aos diferentes
+                        perfis e colaboradores do laboratório.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- INDICADORES -->
+
+            <section class="indicadores-permissoes">
+
+                <article class="painel indicador-permissao">
+
+                    <div class="indicador-icon">
+                        <i data-lucide="shield-check"></i>
+                    </div>
+
+                    <div>
+                        <span>Perfis disponíveis</span>
+                        <strong>3</strong>
+                    </div>
+
+                </article>
+
+                <article class="painel indicador-permissao">
+
+                    <div class="indicador-icon">
+                        <i data-lucide="lock-keyhole"></i>
+                    </div>
+
+                    <div>
+                        <span>Áreas de controlo</span>
+                        <strong>3</strong>
+                    </div>
+
+                </article>
+
+                <article class="painel indicador-permissao">
+
+                    <div class="indicador-icon">
+                        <i data-lucide="user-round-check"></i>
+                    </div>
+
+                    <div>
+                        <span>Permissões individuais</span>
+                        <strong>1</strong>
+                    </div>
+
+                </article>
 
             </section>
 
 
             <!-- MATRIZ DE PERMISSÕES -->
 
-            <section class="painel-permissoes">
+            <section class="painel painel-matriz">
 
-                <div class="titulo-tabela">
-                    <h3>Matriz de permissões</h3>
+                <div class="cabecalho-painel">
+
+                    <div>
+                        <h3>Matriz de permissões</h3>
+
+                        <p>
+                            Visão geral dos acessos disponíveis para cada perfil.
+                        </p>
+                    </div>
+
+                    <span class="etiqueta-informativa">
+                        <i data-lucide="info"></i>
+                        Matriz demonstrativa
+                    </span>
+
                 </div>
 
-                <div class="legenda">
 
-                    <div class="item-legenda">
-                        <span class="marcador-legenda marcador-sim"></span>
+                <!-- LEGENDA -->
+
+                <div class="legenda-permissoes">
+
+                    <span>
+                        <span class="marcador permitido"></span>
                         Acesso permitido
-                    </div>
+                    </span>
 
-                    <div class="item-legenda">
-                        <span class="marcador-legenda marcador-nao"></span>
+                    <span>
+                        <span class="marcador bloqueado"></span>
                         Sem acesso
-                    </div>
+                    </span>
 
                 </div>
+
 
                 <div class="tabela-permissoes-caixa">
 
-                    <table class="tabela-permissoes">
+                    <table class="tabela tabela-permissoes">
 
                         <thead>
                             <tr>
@@ -583,23 +300,24 @@
                             <tr>
                                 <td>Gestão de contas</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-nao">—</span></td>
                             </tr>
 
                             <tr>
                                 <td>Gestão de perfis e permissões</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-nao">—</span></td>
                             </tr>
 
                             <tr>
                                 <td>Gestão de materiais</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-nao">—</span></td>
                             </tr>
+
 
                             <tr class="categoria-permissao">
                                 <td colspan="4">Trabalhos</td>
@@ -608,30 +326,79 @@
                             <tr>
                                 <td>Criar trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle bloqueado"
+                                            aria-pressed="false"
+                                            aria-label="Sem acesso">
+                                        —
+                                    </button>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
                             </tr>
 
                             <tr>
                                 <td>Consultar trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
                             </tr>
 
                             <tr>
                                 <td>Assumir trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle bloqueado"
+                                            aria-pressed="false"
+                                            aria-label="Sem acesso">
+                                        —
+                                    </button>
+                                </td>
                             </tr>
 
                             <tr>
                                 <td>Gerir todos os trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><span class="permissao-nao">—</span></td>
+                                <td><span class="permissao-nao">—</span></td>
                             </tr>
+
 
                             <tr class="categoria-permissao">
                                 <td colspan="4">Informação e acompanhamento</td>
@@ -640,36 +407,116 @@
                             <tr>
                                 <td>Adicionar notas</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle bloqueado"
+                                            aria-pressed="false"
+                                            aria-label="Sem acesso">
+                                        —
+                                    </button>
+                                </td>
                             </tr>
 
                             <tr>
                                 <td>Consultar fotografias e ficheiros</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
                             </tr>
 
                             <tr>
                                 <td>Consultar notas e informação interna</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
-                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle bloqueado"
+                                            aria-pressed="false"
+                                            aria-label="Sem acesso">
+                                        —
+                                    </button>
+                                </td>
                             </tr>
 
                             <tr>
                                 <td>Acompanhar estado dos trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
                             </tr>
 
                             <tr>
                                 <td>Receber notificações</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
-                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="matriz-toggle permitido"
+                                            aria-pressed="true"
+                                            aria-label="Acesso permitido">
+                                        ✓
+                                    </button>
+                                </td>
                             </tr>
 
                         </tbody>
@@ -678,76 +525,125 @@
 
                 </div>
 
-            </section>
-
-            <p class="aviso-matriz">
-                Podes clicar nos símbolos das colunas Colaborador e Cliente
-                para alterar a indicação visual. Estas alterações são apenas
-                demonstrativas: não são guardadas e não modificam os acessos
-                reais das contas.
-            </p>
-
-
-            <!-- GESTÃO INDIVIDUAL DA PERMISSÃO DE RECECIONISTA -->
-
-            <section class="painel-permissoes gestao-individual">
-
-                <div class="titulo-tabela">
-                    <h3>Permissão individual dos colaboradores</h3>
-                </div>
-
-                <p class="descricao-gestao">
-                    Seleciona um colaborador para consultar ou alterar a sua
-                    permissão de rececionista. Esta permissão permite receber
-                    e aceitar trabalhos criados pelos clientes.
+                <p class="aviso-matriz">
+                    As permissões apresentadas são demonstrativas.
+                    Podes alterar visualmente os acessos das colunas
+                    Colaborador e Cliente, mas essas alterações não
+                    modificam as permissões reais do sistema.
                 </p>
 
-                <div class="controlo-colaborador">
+            </section>
+                        <!-- GESTÃO INDIVIDUAL -->
+
+            <section class="painel gestao-individual">
+
+                <div class="cabecalho-painel">
+
+                    <div>
+                        <h3>Permissões individuais</h3>
+
+                        <p>
+                            Gere permissões específicas atribuídas
+                            individualmente aos colaboradores.
+                        </p>
+                    </div>
+
+                    <span class="etiqueta-informativa">
+                        <i data-lucide="user-cog"></i>
+                        Colaboradores
+                    </span>
+
+                </div>
+
+
+                <div class="introducao-gestao">
+
+                    <div class="introducao-icone">
+                        <i data-lucide="info"></i>
+                    </div>
+
+                    <p>
+                        A permissão de rececionista permite ao colaborador
+                        consultar trabalhos pendentes e aceitar pedidos
+                        criados pelos clientes, definindo a respetiva
+                        data limite.
+                    </p>
+
+                </div>
+
+
+                <div class="campo-colaborador">
 
                     <label for="selecionar-colaborador">
-                        Colaborador
+                        Selecionar colaborador
                     </label>
 
                     <select id="selecionar-colaborador">
-                        <option value="">A carregar colaboradores...</option>
+                        <option value="">
+                            A carregar colaboradores...
+                        </option>
                     </select>
 
                 </div>
 
-                <div id="detalhe-permissao" class="detalhe-permissao" hidden>
+
+                <div id="detalhe-permissao"
+                     class="detalhe-permissao"
+                     hidden>
+
+
+                    <!-- DADOS DO COLABORADOR -->
 
                     <div class="dados-colaborador">
 
-                        <div id="avatar-colaborador" class="avatar-colaborador">
+                        <div id="avatar-colaborador"
+                             class="avatar-colaborador">
                             —
                         </div>
 
-                        <div>
+                        <div class="informacao-colaborador">
+
                             <strong id="nome-colaborador">—</strong>
+
                             <span id="funcao-colaborador">—</span>
+
                             <small id="email-colaborador">—</small>
+
                         </div>
 
                     </div>
 
-                    <div class="linha-permissao">
+
+                    <!-- PERMISSÃO DE RECECIONISTA -->
+
+                    <div class="permissao-individual">
 
                         <div class="texto-permissao">
-                            <strong>Rececionista</strong>
+
+                            <div class="titulo-permissao">
+
+                                <div class="icone-permissao">
+                                    <i data-lucide="headset"></i>
+                                </div>
+
+                                <strong>Rececionista</strong>
+
+                            </div>
 
                             <p>
-                                Pode consultar trabalhos pendentes e aceitar
-                                pedidos de clientes, definindo a respetiva
-                                data limite.
+                                Permite ao colaborador consultar trabalhos
+                                pendentes e aceitar pedidos de clientes,
+                                definindo a respetiva data limite.
                             </p>
+
                         </div>
 
-                        <label class="interruptor" for="interruptor-rececionista">
 
-                            <input
-                                type="checkbox"
-                                id="interruptor-rececionista"
-                            >
+                        <label class="interruptor"
+                               for="interruptor-rececionista">
+
+                            <input type="checkbox"
+                                   id="interruptor-rececionista">
 
                             <span class="trilho"></span>
 
@@ -755,99 +651,177 @@
 
                     </div>
 
+
+                    <!-- ESTADO E AÇÕES -->
+
                     <div class="acoes-permissao">
 
-                        <span
-                            id="estado-permissao"
-                            role="status"
-                            aria-live="polite"
-                        ></span>
+                        <span id="estado-permissao"
+                              role="status"
+                              aria-live="polite">
+                        </span>
 
-                        <button
-                            type="button"
-                            id="guardar-permissao"
-                            disabled
-                        >
+                        <button type="button"
+                                id="guardar-permissao"
+                                disabled>
+
+                            <i data-lucide="save"></i>
                             Guardar alterações
+
                         </button>
 
                     </div>
 
                 </div>
 
-                <p
-                    id="mensagem-permissoes"
-                    class="mensagem-permissoes"
-                    role="status"
-                    aria-live="polite"
-                >
+
+                <p id="mensagem-permissoes"
+                   class="mensagem-permissoes"
+                   role="status"
+                   aria-live="polite">
+
                     A carregar colaboradores...
+
                 </p>
 
             </section>
 
 
-            <!-- NOTA -->
+            <!-- NOTA INFORMATIVA -->
 
-            <div class="nota-permissoes">
+            <section class="nota-permissoes">
 
-                <strong>Nota:</strong>
+                <div class="nota-icone">
+                    <i data-lucide="shield-alert"></i>
+                </div>
 
-                Esta matriz representa uma proposta visual
-                de organização dos acessos. As permissões
-                efetivas deverão respeitar as regras definidas
-                no sistema e na implementação da API.
+                <div>
 
-            </div>
+                    <strong>Nota sobre as permissões</strong>
+
+                    <p>
+                        A matriz apresenta uma representação visual dos
+                        acessos previstos para cada perfil. A gestão
+                        individual da permissão de rececionista é guardada
+                        através da API. As regras efetivas de acesso devem
+                        ser aplicadas e validadas no backend.
+                    </p>
+
+                </div>
+
+            </section>
+
 
         </main>
 
     </div>
 
 </div>
-
-
 <script src="../js/api.js"></script>
+
+<script src="https://unpkg.com/lucide@latest"></script>
 
 <script>
 
-// =============================================
-// MATRIZ VISUAL DE PERMISSÕES
-// Estas alterações não são guardadas na base de dados.
-// =============================================
+document.addEventListener('DOMContentLoaded', () => {
 
-document.querySelectorAll('.matriz-toggle').forEach((botao) => {
+    if (window.lucide) {
+        lucide.createIcons();
+    }
 
-    botao.addEventListener('click', () => {
 
-        const permitido =
-            botao.getAttribute('aria-pressed') !== 'true';
+    // =============================================
+    // AUTENTICAÇÃO E SESSÃO
+    // =============================================
 
-        botao.setAttribute('aria-pressed', String(permitido));
+    const utilizador = utilizadorAtual();
 
-        botao.textContent = permitido ? '✓' : '—';
+    if (
+        !obterToken() ||
+        !utilizador ||
+        utilizador.perfil !== 'administrador'
+    ) {
 
-        botao.classList.toggle('permitido', permitido);
+        window.location.href = URL_LOGIN;
+        return;
 
-        botao.classList.toggle('bloqueado', !permitido);
+    }
 
-        botao.setAttribute(
-            'aria-label',
-            permitido
-                ? 'Acesso permitido; clicar para alternar'
-                : 'Sem acesso; clicar para alternar'
-        );
+
+    // =============================================
+    // INFORMAÇÃO DO ADMINISTRADOR
+    // =============================================
+
+    const nomeAdmin = utilizador.nome || 'Administrador';
+
+    document.getElementById('nome-admin').textContent = nomeAdmin;
+
+    document.getElementById('avatar-admin').textContent =
+        nomeAdmin
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(p => p[0])
+            .join('')
+            .toUpperCase();
+
+
+    // =============================================
+    // TERMINAR SESSÃO
+    // =============================================
+
+    document.getElementById('btn-sair').addEventListener('click', () => {
+
+        limparSessao();
+
+        window.location.href = URL_LOGIN;
 
     });
 
-});
+
+    // =============================================
+    // MATRIZ VISUAL DE PERMISSÕES
+    // =============================================
+
+    document.querySelectorAll('.matriz-toggle').forEach(botao => {
+
+        botao.addEventListener('click', () => {
+
+            const permitido =
+                botao.getAttribute('aria-pressed') !== 'true';
+
+            botao.setAttribute(
+                'aria-pressed',
+                String(permitido)
+            );
+
+            botao.textContent = permitido ? '✓' : '—';
+
+            botao.classList.toggle(
+                'permitido',
+                permitido
+            );
+
+            botao.classList.toggle(
+                'bloqueado',
+                !permitido
+            );
+
+            botao.setAttribute(
+                'aria-label',
+                permitido
+                    ? 'Acesso permitido; clicar para retirar'
+                    : 'Sem acesso; clicar para permitir'
+            );
+
+        });
+
+    });
 
 
-// =============================================
-// GESTÃO INDIVIDUAL DA PERMISSÃO DE RECECIONISTA
-// =============================================
-
-(function () {
+    // =============================================
+    // ELEMENTOS DA GESTÃO INDIVIDUAL
+    // =============================================
 
     const seletor =
         document.getElementById('selecionar-colaborador');
@@ -867,8 +841,6 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
     const estado =
         document.getElementById('estado-permissao');
 
-    const sair =
-        document.querySelector('.sair');
 
     let colaboradores = [];
 
@@ -877,7 +849,11 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
     let valorInicial = false;
 
 
-    function mostrarMensagem(texto, tipo) {
+    // =============================================
+    // MENSAGENS
+    // =============================================
+
+    function mostrarMensagem(texto, tipo = '') {
 
         mensagem.textContent = texto;
 
@@ -888,7 +864,7 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
     }
 
 
-    function mostrarEstado(texto, tipo) {
+    function mostrarEstado(texto, tipo = '') {
 
         estado.textContent = texto || '';
 
@@ -904,11 +880,16 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
     }
 
 
+    // =============================================
+    // CARREGAR DETALHE DO COLABORADOR
+    // =============================================
+
     function carregarDetalhe(id) {
 
         colaboradorSelecionado = colaboradores.find(
             c => String(c.id_colaborador) === String(id)
         ) || null;
+
 
         if (!colaboradorSelecionado) {
 
@@ -920,16 +901,21 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
 
         }
 
+
         const c = colaboradorSelecionado;
+
 
         document.getElementById('nome-colaborador').textContent =
             c.nome || 'Sem nome';
 
+
         document.getElementById('funcao-colaborador').textContent =
             c.funcao || 'Função não indicada';
 
+
         document.getElementById('email-colaborador').textContent =
             c.email || '';
+
 
         document.getElementById('avatar-colaborador').textContent =
             (c.nome || '?')
@@ -940,7 +926,10 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
                 .join('')
                 .toUpperCase();
 
-        valorInicial = c.permissao_recepcionista === true;
+
+        valorInicial =
+            c.permissao_recepcionista === true;
+
 
         interruptor.checked = valorInicial;
 
@@ -950,29 +939,46 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
 
         detalhe.hidden = false;
 
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
     }
 
+
+    // =============================================
+    // CARREGAR COLABORADORES
+    // =============================================
 
     async function carregarColaboradores() {
 
         try {
 
-            mostrarMensagem('A carregar colaboradores...', '');
+            mostrarMensagem(
+                'A carregar colaboradores...'
+            );
+
 
             const dados = await pedidoApi(
                 'GET',
                 '/colaboradores'
             );
 
-            colaboradores = Array.isArray(dados) ? dados : [];
+
+            colaboradores = Array.isArray(dados)
+                ? dados
+                : [];
+
 
             seletor.innerHTML = '';
+
 
             if (!colaboradores.length) {
 
                 seletor.add(
                     new Option(
-                        'Não existem colaboradores ativos',
+                        'Não existem colaboradores disponíveis',
                         ''
                     )
                 );
@@ -980,7 +986,7 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
                 seletor.disabled = true;
 
                 mostrarMensagem(
-                    'Não foram encontrados colaboradores ativos.',
+                    'Não foram encontrados colaboradores.',
                     ''
                 );
 
@@ -990,11 +996,17 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
 
             }
 
+
             seletor.disabled = false;
 
+
             seletor.add(
-                new Option('Selecionar colaborador...', '')
+                new Option(
+                    'Selecionar colaborador...',
+                    ''
+                )
             );
+
 
             colaboradores.forEach(c => {
 
@@ -1002,16 +1014,18 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
                     new Option(
                         nomeSeguro(c.nome) ||
                         ('Colaborador #' + c.id_colaborador),
+
                         c.id_colaborador
                     )
                 );
 
             });
 
+
             mostrarMensagem(
-                'Seleciona um colaborador para consultar a sua permissão.',
-                ''
+                'Seleciona um colaborador para consultar as suas permissões.'
             );
+
 
         } catch (erro) {
 
@@ -1028,6 +1042,10 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
     }
 
 
+    // =============================================
+    // SELECIONAR COLABORADOR
+    // =============================================
+
     seletor.addEventListener('change', () => {
 
         carregarDetalhe(seletor.value);
@@ -1035,24 +1053,35 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
     });
 
 
+    // =============================================
+    // ALTERAR PERMISSÃO
+    // =============================================
+
     interruptor.addEventListener('change', () => {
 
         guardar.disabled =
             interruptor.checked === valorInicial;
 
+
         mostrarEstado(
             guardar.disabled
                 ? 'Sem alterações por guardar.'
-                : 'Existem alterações por guardar.',
-            ''
+                : 'Existem alterações por guardar.'
         );
 
     });
 
 
+    // =============================================
+    // GUARDAR PERMISSÃO
+    // =============================================
+
     guardar.addEventListener('click', async () => {
 
-        if (!colaboradorSelecionado) return;
+        if (!colaboradorSelecionado) {
+            return;
+        }
+
 
         guardar.disabled = true;
 
@@ -1060,28 +1089,36 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
 
         mostrarEstado('', '');
 
+
         try {
 
             await pedidoApi(
                 'PUT',
+
                 '/colaboradores/' +
                 encodeURIComponent(
                     colaboradorSelecionado.id_colaborador
                 ),
+
                 {
                     permissao_recepcionista: interruptor.checked
                 }
             );
 
+
             colaboradorSelecionado.permissao_recepcionista =
                 interruptor.checked;
 
+
             valorInicial = interruptor.checked;
 
+
             const indice = colaboradores.findIndex(
-                c => String(c.id_colaborador) ===
-                String(colaboradorSelecionado.id_colaborador)
+                c =>
+                    String(c.id_colaborador) ===
+                    String(colaboradorSelecionado.id_colaborador)
             );
+
 
             if (indice >= 0) {
 
@@ -1090,20 +1127,24 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
 
             }
 
+
             mostrarEstado(
                 'Permissão guardada com sucesso.',
                 'sucesso'
             );
 
+
             mostrarMensagem(
-                'A alteração foi guardada. O colaborador terá de iniciar sessão novamente para atualizar a sua sessão.',
+                'A permissão do colaborador foi atualizada com sucesso.',
                 'sucesso'
             );
+
 
         } catch (erro) {
 
             guardar.disabled =
                 interruptor.checked === valorInicial;
+
 
             mostrarEstado(
                 erro.message ||
@@ -1111,46 +1152,27 @@ document.querySelectorAll('.matriz-toggle').forEach((botao) => {
                 'erro'
             );
 
+
         } finally {
 
             guardar.textContent = 'Guardar alterações';
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
 
         }
 
     });
 
 
-    if (sair) {
-
-        sair.addEventListener('click', () => {
-
-            limparSessao();
-
-            window.location.href = URL_LOGIN;
-
-        });
-
-    }
-
-
-    const utilizador = utilizadorAtual();
-
-    if (
-        !obterToken() ||
-        !utilizador ||
-        utilizador.perfil !== 'administrador'
-    ) {
-
-        window.location.href = URL_LOGIN;
-
-        return;
-
-    }
-
+    // =============================================
+    // INICIALIZAÇÃO
+    // =============================================
 
     carregarColaboradores();
 
-})();
+});
 
 </script>
 

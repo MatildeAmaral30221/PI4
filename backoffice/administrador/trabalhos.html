@@ -1,16 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trabalhos | Área do Administrador</title>
+
+  <link rel="stylesheet" href="../cliente/cliente.css">
   <link rel="stylesheet" href="../css/estilos.css">
   <link rel="stylesheet" href="../odontograma/odontograma.css">
   <link rel="stylesheet" href="../fotografias/fotografias.css">
 
   <style>
-    /* Estilos reutilizados da página de trabalhos do colaborador */
     .separadores {
       display: flex;
       gap: 8px;
@@ -164,27 +164,6 @@
       grid-column: 1 / -1;
     }
 
-    .dentes-selecionaveis {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 7px;
-      margin: 12px 0;
-    }
-
-    .dente-opcao {
-      border: 1px solid var(--borda);
-      background: var(--branco);
-      border-radius: 6px;
-      padding: 9px 4px;
-      cursor: pointer;
-    }
-
-    .dente-opcao.selecionado {
-      background: var(--preto);
-      color: var(--branco);
-      border-color: var(--preto);
-    }
-
     .texto-ajuda {
       color: var(--texto-suave);
       font-size: 13px;
@@ -221,39 +200,94 @@
       .indicadores-trabalhos {
         grid-template-columns: 1fr 1fr;
       }
-
-      .dentes-selecionaveis {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
     }
   </style>
 </head>
 
-<body>
+<body class="dashboard-admin">
 
   <div class="portal">
 
-    <!-- Menu lateral: área do Administrador -->
+    <!-- MENU LATERAL -->
     <aside class="sidebar">
 
-      <div class="logo">
-        <span>LCD</span>
+      <div class="sidebar-logo">
+        <img src="../../imagens/logo final_transparentev2.png"
+             alt="Laboratório Catarina Domingos">
       </div>
 
-      <div class="area">Área do Administrador</div>
+      <p class="menu-title">Área administrativa</p>
 
-      <nav>
-        <a href="dashboard.html">Painel</a>
-        <a href="trabalhos.html" class="ativo">Trabalhos</a>
-        <a href="perfis.html">Perfis</a>
-        <a href="permissoes.html">Permissões</a>
+      <nav class="sidebar-menu">
+
+        <a href="dashboard.html" class="menu-item">
+          <i data-lucide="house"></i>
+          Dashboard
+        </a>
+
+        <a href="clientes.html" class="menu-item">
+          <i data-lucide="users"></i>
+          Clientes
+        </a>
+
+        <a href="colaboradores.html" class="menu-item">
+          <i data-lucide="users-round"></i>
+          Colaboradores
+        </a>
+
+        <a href="pacientes.html" class="menu-item">
+          <i data-lucide="user-round"></i>
+          Pacientes
+        </a>
+
+        <a href="trabalhos.html" class="menu-item active">
+          <i data-lucide="file-text"></i>
+          Trabalhos
+        </a>
+
+        <a href="materiais.html" class="menu-item">
+          <i data-lucide="boxes"></i>
+          Materiais
+        </a>
+
+        <a href="notas.html" class="menu-item">
+          <i data-lucide="notebook-text"></i>
+          Notas
+        </a>
+
+        <a href="perfis.html" class="menu-item">
+          <i data-lucide="contact-round"></i>
+          Perfis
+        </a>
+
+        <a href="contas.html" class="menu-item">
+          <i data-lucide="user-cog"></i>
+          Contas
+        </a>
+
+        <a href="permissoes.html" class="menu-item">
+          <i data-lucide="shield-check"></i>
+          Permissões
+        </a>
+
       </nav>
 
-      <button class="sair" id="botao-sair">Terminar sessão</button>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <i data-lucide="circle-help"></i>
+          <h3>Precisa de ajuda?</h3>
+          <p>A nossa equipa responde.</p>
+          <a href="../../index.html#contactos">Contactar</a>
+        </div>
+
+        <button class="logout-button" id="botao-sair">
+          <i data-lucide="log-out"></i>
+          Terminar sessão
+        </button>
+      </div>
 
     </aside>
 
-    <!-- Conteúdo principal -->
     <div class="conteudo-principal">
 
       <header class="topo">
@@ -276,12 +310,13 @@
         <div class="alerta sucesso escondido" id="sucesso"></div>
         <div class="alerta erro escondido" id="erro"></div>
 
-        <!-- ===== LISTA DE TRABALHOS ===== -->
+        <!-- LISTA DE TRABALHOS -->
         <section id="vista-lista">
 
           <div class="ferramentas">
             <div class="pesquisa">
-              <input type="search" id="pesquisa" placeholder="Pesquisar por paciente, cliente ou n.º...">
+              <input type="search" id="pesquisa"
+                     placeholder="Pesquisar por paciente, cliente ou n.º...">
             </div>
 
             <button class="btn btn-primario" id="botao-novo-trabalho">
@@ -289,7 +324,6 @@
             </button>
           </div>
 
-          <!-- Indicadores -->
           <div class="indicadores-trabalhos">
 
             <div class="indicador-trabalho">
@@ -314,7 +348,6 @@
 
           </div>
 
-          <!-- Filtros -->
           <div class="separadores" id="separadores">
             <button data-estado="" class="ativo">Todos</button>
             <button data-estado="pendente">Pendentes</button>
@@ -325,7 +358,6 @@
             <button data-estado="finalizado">Concluídos</button>
           </div>
 
-          <!-- Tabela -->
           <div class="tabela-caixa">
             <table class="tabela">
               <thead>
@@ -350,7 +382,7 @@
 
         </section>
 
-        <!-- ===== FORMULÁRIO DE CRIAÇÃO / EDIÇÃO ===== -->
+        <!-- FORMULÁRIO DE CRIAÇÃO / EDIÇÃO -->
         <section id="vista-formulario" class="escondido">
 
           <button class="voltar" id="botao-voltar-formulario">
@@ -364,9 +396,7 @@
 
             <form class="formulario" id="form-trabalho">
 
-              <!-- Identificação -->
               <div class="formulario-seccao">
-
                 <h3>Identificação do trabalho</h3>
 
                 <div class="grelha-formulario">
@@ -393,22 +423,21 @@
                   </label>
 
                   <label>Idade
-                    <input type="number" name="paciente_idade" id="form-idade" min="0" max="120" required>
+                    <input type="number" name="paciente_idade"
+                           id="form-idade" min="0" max="120" required>
                   </label>
 
                 </div>
-
               </div>
 
-              <!-- Características -->
               <div class="formulario-seccao">
-
                 <h3>Características do trabalho</h3>
 
                 <div class="grelha-formulario">
 
                   <label>Tipo de trabalho
-                    <input type="text" name="tipo_trabalho" id="form-tipo" placeholder="Ex.: Coroa, prótese, reparação..." required>
+                    <input type="text" name="tipo_trabalho" id="form-tipo"
+                           placeholder="Ex.: Coroa, prótese, reparação..." required>
                   </label>
 
                   <label>Natureza do trabalho
@@ -432,12 +461,9 @@
                   </label>
 
                 </div>
-
               </div>
 
-              <!-- Datas -->
               <div class="formulario-seccao">
-
                 <h3>Datas e prazos</h3>
 
                 <div class="grelha-formulario">
@@ -451,45 +477,36 @@
                   </label>
 
                 </div>
-
               </div>
 
-              <!-- Odontograma -->
+              <!-- ODONTOGRAMA VISUAL -->
               <div class="formulario-seccao">
 
                 <h3>Dentes intervencionados</h3>
 
-                <p class="texto-ajuda">Seleciona os dentes associados a este trabalho.</p>
+                <p class="texto-ajuda">
+                  Seleciona os dentes associados a este trabalho.
+                  Podes escolher um ou vários dentes.
+                </p>
 
-                <div id="form-odontograma">
-
-                  <div class="dentes-selecionaveis" id="dentes-superior-direito"></div>
-                  <div class="dentes-selecionaveis" id="dentes-superior-esquerdo"></div>
-                  <div class="dentes-selecionaveis" id="dentes-inferior-direito"></div>
-                  <div class="dentes-selecionaveis" id="dentes-inferior-esquerdo"></div>
-
-                </div>
+                <div id="form-odontograma"></div>
 
               </div>
 
-              <!-- Notas -->
               <div class="formulario-seccao">
-
                 <h3>Notas e informação adicional</h3>
 
                 <label>Notas iniciais
                   <textarea name="notas_iniciais" id="form-notas" rows="4"></textarea>
                 </label>
-
               </div>
 
-              <!-- Ficheiros -->
               <div class="formulario-seccao">
-
                 <h3>Ficheiros associados</h3>
 
                 <label>Fotografias ou ficheiros
-                  <input type="file" id="form-ficheiros" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.stl">
+                  <input type="file" id="form-ficheiros" multiple
+                         accept=".jpg,.jpeg,.png,.webp,.pdf,.stl">
                 </label>
 
                 <label>Visibilidade da informação
@@ -498,20 +515,24 @@
                     <option value="cliente">Disponível ao cliente</option>
                   </select>
                 </label>
-
               </div>
 
               <div class="acoes-formulario">
-                <button class="btn btn-primario" type="submit">Guardar trabalho</button>
-                <button class="btn btn-secundario" type="button" id="botao-cancelar-formulario">Cancelar</button>
+                <button class="btn btn-primario" type="submit">
+                  Guardar trabalho
+                </button>
+
+                <button class="btn btn-secundario" type="button"
+                        id="botao-cancelar-formulario">
+                  Cancelar
+                </button>
               </div>
 
             </form>
 
           </div>
         </section>
-
-        <!-- ===== DETALHE DO TRABALHO ===== -->
+                <!-- DETALHE DO TRABALHO -->
         <section id="vista-detalhe" class="escondido">
 
           <button class="voltar" id="botao-voltar">
@@ -545,7 +566,6 @@
 
           </div>
 
-          <!-- Histórico de etapas -->
           <div class="painel">
 
             <span class="eyebrow">Execução</span>
@@ -555,10 +575,11 @@
 
           </div>
 
-          <!-- Fotografias do trabalho -->
+          <!-- FOTOGRAFIAS DO TRABALHO -->
           <div class="painel">
 
-            <div class="componente-fotografias" id="componenteFotografias" style="max-width:none">
+            <div class="componente-fotografias"
+                 id="componenteFotografias" style="max-width:none">
 
               <section class="area-adicionar" id="areaAdicionar">
 
@@ -575,24 +596,37 @@
                   <label class="zona-upload" for="inputFotografias">
                     <span class="icone-adicionar">+</span>
                     <strong>Adicionar fotografia</strong>
-                    <span class="texto-secundario">Selecionar ficheiros JPG, PNG ou WEBP (até 10 MB)</span>
-                    <span class="texto-secundario">Podes selecionar várias fotografias.</span>
+                    <span class="texto-secundario">
+                      Selecionar ficheiros JPG, PNG ou WEBP (até 10 MB)
+                    </span>
+                    <span class="texto-secundario">
+                      Podes selecionar várias fotografias.
+                    </span>
                   </label>
 
-                  <input type="file" id="inputFotografias" accept="image/jpeg,image/png,image/webp" multiple>
+                  <input type="file" id="inputFotografias"
+                         accept="image/jpeg,image/png,image/webp" multiple>
 
-                  <div class="pre-visualizacao" id="preVisualizacao" aria-live="polite"></div>
+                  <div class="pre-visualizacao"
+                       id="preVisualizacao" aria-live="polite"></div>
 
                   <div class="opcoes-visibilidade" id="opcoesVisibilidade">
-                    <label for="visibilidadeFotografia">Visibilidade das fotografias</label>
+                    <label for="visibilidadeFotografia">
+                      Visibilidade das fotografias
+                    </label>
+
                     <select id="visibilidadeFotografia">
                       <option value="interna">Apenas informação interna</option>
                       <option value="cliente">Disponível ao cliente</option>
                     </select>
-                    <p class="nota-visibilidade">As fotografias internas não são apresentadas ao cliente.</p>
+
+                    <p class="nota-visibilidade">
+                      As fotografias internas não são apresentadas ao cliente.
+                    </p>
                   </div>
 
-                  <button type="button" class="botao-principal" id="botaoAdicionar" disabled>
+                  <button type="button" class="botao-principal"
+                          id="botaoAdicionar" disabled>
                     Adicionar fotografias
                   </button>
 
@@ -608,10 +642,13 @@
                     <p>Clica numa fotografia para a ampliar.</p>
                   </div>
 
-                  <span class="contador" id="contadorFotografias">0 fotografias</span>
+                  <span class="contador" id="contadorFotografias">
+                    0 fotografias
+                  </span>
                 </div>
 
-                <div class="galeria" id="galeriaFotografias" aria-live="polite"></div>
+                <div class="galeria" id="galeriaFotografias"
+                     aria-live="polite"></div>
 
               </section>
 
@@ -625,7 +662,7 @@
     </div>
   </div>
 
-  <!-- ===== JANELA: ALTERAR PRAZO ===== -->
+  <!-- JANELA: ALTERAR PRAZO -->
   <div class="janela-fundo escondido" id="janela-prazo">
 
     <section class="janela">
@@ -640,16 +677,23 @@
       <form class="formulario" id="form-prazo">
 
         <label class="obrigatorio">Nova data limite
-          <input type="date" name="data_limite" id="nova-data-limite" required>
+          <input type="date" name="data_limite"
+                 id="nova-data-limite" required>
         </label>
 
         <label>Justificação da alteração
-          <textarea name="justificacao" rows="3" placeholder="Indicar o motivo da alteração."></textarea>
+          <textarea name="justificacao" rows="3"
+                    placeholder="Indicar o motivo da alteração."></textarea>
         </label>
 
         <div class="acoes">
-          <button class="btn btn-primario" type="submit">Guardar prazo</button>
-          <button class="btn btn-secundario" type="button" data-fechar>Cancelar</button>
+          <button class="btn btn-primario" type="submit">
+            Guardar prazo
+          </button>
+
+          <button class="btn btn-secundario" type="button" data-fechar>
+            Cancelar
+          </button>
         </div>
 
       </form>
@@ -689,7 +733,9 @@
     let estadoFiltro = '';
     let trabalhoAtual = null;
     let modoFormulario = 'criar';
-    let dentesSelecionados = new Set();
+
+    let dentesSelecionados = [];
+    let instanciaOdontogramaFormulario = null;
 
     // ---------- Mensagens ----------
 
@@ -724,9 +770,14 @@
       carregarLista();
     }
 
-    document.getElementById('botao-voltar').addEventListener('click', voltarALista);
-    document.getElementById('botao-voltar-formulario').addEventListener('click', voltarALista);
-    document.getElementById('botao-cancelar-formulario').addEventListener('click', voltarALista);
+    document.getElementById('botao-voltar')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-voltar-formulario')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-cancelar-formulario')
+      .addEventListener('click', voltarALista);
 
     // ---------- Janelas ----------
 
@@ -765,7 +816,10 @@
 
     function prazoEstaAtrasado(trabalho) {
       const dias = calcularDiasAtePrazo(trabalho.data_limite);
-      return dias !== null && dias < 0 && trabalho.estado_trabalho !== 'finalizado';
+
+      return dias !== null &&
+        dias < 0 &&
+        trabalho.estado_trabalho !== 'finalizado';
     }
 
     function prazoEstaProximo(trabalho) {
@@ -787,7 +841,6 @@
       try {
         trabalhos = await pedidoApi('GET', '/trabalhos');
 
-        // Ordenar os trabalhos pela data limite, do mais urgente para o menos urgente
         trabalhos.sort((a, b) => {
           if (!a.data_limite) return 1;
           if (!b.data_limite) return -1;
@@ -842,20 +895,14 @@
         return `
           <tr class="clicavel" data-id="${trabalho.id_trabalho}">
             <td><b>#${trabalho.id_trabalho}</b></td>
-
             <td>${escaparHtml(trabalho.paciente || '—')}</td>
-
             <td>${escaparHtml(trabalho.cliente || '—')}</td>
-
             <td>${escaparHtml(trabalho.tipo_trabalho || '—')}</td>
-
             <td class="${atrasado || proximo ? 'prazo-proximo' : ''}">
               ${formatarPrazo(trabalho.data_limite)}
               ${atrasado ? ' ⚠ Atrasado' : proximo ? ' ⚠' : ''}
             </td>
-
             <td>${etiquetaEstado(trabalho.estado_trabalho)}</td>
-
             <td class="seta">›</td>
           </tr>
         `;
@@ -888,7 +935,8 @@
 
     // ---------- Pesquisa e filtros ----------
 
-    document.getElementById('pesquisa').addEventListener('input', desenharLista);
+    document.getElementById('pesquisa')
+      .addEventListener('input', desenharLista);
 
     document.querySelectorAll('#separadores button').forEach((botao) => {
 
@@ -899,21 +947,20 @@
         });
 
         botao.classList.add('ativo');
-
         estadoFiltro = botao.dataset.estado;
 
         desenharLista();
       });
 
     });
-
-    // ============================================================
+        // ============================================================
     // CRIAR E EDITAR TRABALHOS
     // ============================================================
 
-    document.getElementById('botao-novo-trabalho').addEventListener('click', () => {
-      abrirFormulario('criar');
-    });
+    document.getElementById('botao-novo-trabalho')
+      .addEventListener('click', () => {
+        abrirFormulario('criar');
+      });
 
     function abrirFormulario(modo, trabalho = null) {
 
@@ -922,13 +969,13 @@
 
       document.getElementById('form-trabalho').reset();
 
-      selecionarDentes([]);
-
       document.getElementById('titulo-formulario').textContent =
         modo === 'editar' ? 'Editar trabalho' : 'Criar novo trabalho';
 
       if (modo === 'editar' && trabalho) {
         preencherFormulario(trabalho);
+      } else {
+        inicializarOdontogramaFormulario([]);
       }
 
       mostrarVista('vista-formulario');
@@ -958,7 +1005,9 @@
         trabalho.natureza || '';
 
       document.getElementById('form-material').value =
-        (trabalho.materiais || []).map((material) => material.nome).join(', ');
+        (trabalho.materiais || [])
+          .map((material) => material.nome)
+          .join(', ');
 
       document.getElementById('form-cor').value =
         trabalho.cor || '';
@@ -967,7 +1016,9 @@
         trabalho.material_enviado || '';
 
       document.getElementById('form-prazo').value =
-        trabalho.data_limite ? String(trabalho.data_limite).slice(0, 10) : '';
+        trabalho.data_limite
+          ? String(trabalho.data_limite).slice(0, 10)
+          : '';
 
       document.getElementById('form-consulta').value =
         trabalho.data_proxima_consulta
@@ -977,126 +1028,75 @@
       document.getElementById('form-notas').value =
         trabalho.notas_iniciais || '';
 
-      selecionarDentes(
-        (trabalho.dentes || []).map((dente) => String(dente.numero_dente))
+      inicializarOdontogramaFormulario(
+        (trabalho.dentes || []).map((dente) =>
+          Number(dente.numero_dente)
+        )
       );
     }
 
-    document.getElementById('form-trabalho').addEventListener('submit', (evento) => {
+    document.getElementById('form-trabalho')
+      .addEventListener('submit', (evento) => {
 
-      evento.preventDefault();
+        evento.preventDefault();
 
-      /*
-        A integração para criar e editar trabalhos será feita
-        pela colega responsável pela API.
+        const dadosFormulario = {
+          cliente: document.getElementById('form-cliente').value,
+          medico: document.getElementById('form-medico').value,
+          paciente: document.getElementById('form-paciente').value,
+          paciente_sexo: document.getElementById('form-sexo').value,
+          paciente_idade: Number(document.getElementById('form-idade').value),
+          tipo_trabalho: document.getElementById('form-tipo').value,
+          natureza: document.getElementById('form-natureza').value,
+          material: document.getElementById('form-material').value,
+          cor: document.getElementById('form-cor').value,
+          material_enviado: document.getElementById('form-material-enviado').value,
+          data_proxima_consulta: document.getElementById('form-consulta').value,
+          data_limite: document.getElementById('form-prazo').value,
+          notas_iniciais: document.getElementById('form-notas').value,
+          dentes: dentesSelecionados.map(Number)
+        };
 
-        Os dados do formulário ficam preparados para serem enviados
-        para a API, incluindo os dentes selecionados.
-      */
+        console.log('Dados do trabalho preparados:', dadosFormulario);
 
-      const dadosFormulario = {
-        cliente: document.getElementById('form-cliente').value,
-        medico: document.getElementById('form-medico').value,
-        paciente: document.getElementById('form-paciente').value,
-        paciente_sexo: document.getElementById('form-sexo').value,
-        paciente_idade: Number(document.getElementById('form-idade').value),
-        tipo_trabalho: document.getElementById('form-tipo').value,
-        natureza: document.getElementById('form-natureza').value,
-        material: document.getElementById('form-material').value,
-        cor: document.getElementById('form-cor').value,
-        material_enviado: document.getElementById('form-material-enviado').value,
-        data_proxima_consulta: document.getElementById('form-consulta').value,
-        data_limite: document.getElementById('form-prazo').value,
-        notas_iniciais: document.getElementById('form-notas').value,
-        dentes: Array.from(dentesSelecionados).map(Number)
-      };
-
-      console.log('Dados do trabalho preparados:', dadosFormulario);
-
-      mostrar(
-        'erro',
-        'A ligação para guardar o trabalho será integrada pela responsável da API.'
-      );
-
-    });
-
-    // ============================================================
-    // SELEÇÃO DOS DENTES
-    // ============================================================
-
-    const gruposDentes = {
-      'dentes-superior-direito': [18, 17, 16, 15, 14, 13, 12, 11],
-      'dentes-superior-esquerdo': [21, 22, 23, 24, 25, 26, 27, 28],
-      'dentes-inferior-direito': [48, 47, 46, 45, 44, 43, 42, 41],
-      'dentes-inferior-esquerdo': [31, 32, 33, 34, 35, 36, 37, 38]
-    };
-
-    function criarSelecaoDentes() {
-
-      Object.entries(gruposDentes).forEach(([id, numeros]) => {
-
-        const contentor = document.getElementById(id);
-
-        contentor.innerHTML = numeros.map((numero) => `
-          <button
-            type="button"
-            class="dente-opcao"
-            data-dente="${numero}"
-            aria-pressed="false"
-          >
-            ${numero}
-          </button>
-        `).join('');
+        mostrar(
+          'erro',
+          'A ligação para guardar o trabalho será integrada pela responsável da API.'
+        );
 
       });
 
-      document.querySelectorAll('.dente-opcao').forEach((botao) => {
+    // ============================================================
+    // ODONTOGRAMA VISUAL
+    // ============================================================
 
-        botao.addEventListener('click', () => {
+    function inicializarOdontogramaFormulario(dentes = []) {
 
-          const numero = String(botao.dataset.dente);
+      const elemento = document.getElementById('form-odontograma');
 
-          if (dentesSelecionados.has(numero)) {
+      if (!elemento) return;
 
-            dentesSelecionados.delete(numero);
-            botao.classList.remove('selecionado');
-            botao.setAttribute('aria-pressed', 'false');
+      elemento.innerHTML = '';
 
-          } else {
+      dentesSelecionados = dentes.map(Number);
 
-            dentesSelecionados.add(numero);
-            botao.classList.add('selecionado');
-            botao.setAttribute('aria-pressed', 'true');
+      instanciaOdontogramaFormulario = Odontograma.renderizar(elemento, {
 
-          }
+        modo: 'selecao',
 
-        });
+        dentesSelecionados: dentesSelecionados,
 
-      });
+        aoAlterar: function (dentes) {
 
-    }
+          dentesSelecionados = dentes.map(Number);
 
-    function selecionarDentes(numeros) {
+          console.log('Dentes selecionados:', dentesSelecionados);
 
-      dentesSelecionados.clear();
-
-      document.querySelectorAll('.dente-opcao').forEach((botao) => {
-
-        const selecionado =
-          numeros.includes(String(botao.dataset.dente));
-
-        botao.classList.toggle('selecionado', selecionado);
-        botao.setAttribute('aria-pressed', String(selecionado));
-
-        if (selecionado) {
-          dentesSelecionados.add(String(botao.dataset.dente));
         }
 
       });
 
     }
-
-    criarSelecaoDentes();
 
     // ============================================================
     // DETALHE DO TRABALHO
@@ -1189,13 +1189,16 @@
           </div>
         `).join('');
 
-      // Odontograma em modo de consulta
+      // Odontograma visual em modo de consulta
 
-      Odontograma.renderizar('#detalhe-odontograma', {
-        modo: 'consulta',
-        dentesSelecionados: (trabalho.dentes || [])
-          .map((dente) => dente.numero_dente)
-      });
+      Odontograma.renderizar(
+        document.getElementById('detalhe-odontograma'),
+        {
+          modo: 'consulta',
+          dentesSelecionados: (trabalho.dentes || [])
+            .map((dente) => Number(dente.numero_dente))
+        }
+      );
 
       // Justificação de standby
 
@@ -1276,27 +1279,24 @@
         </button>
       `;
 
-      document.getElementById('botao-editar-trabalho').addEventListener('click', () => {
-        abrirFormulario('editar', trabalhoAtual);
-      });
+      document.getElementById('botao-editar-trabalho')
+        .addEventListener('click', () => {
+          abrirFormulario('editar', trabalhoAtual);
+        });
 
-      document.getElementById('botao-alterar-prazo').addEventListener('click', () => {
+      document.getElementById('botao-alterar-prazo')
+        .addEventListener('click', () => {
 
-        document.getElementById('nova-data-limite').value =
-          trabalho.data_limite
-            ? String(trabalho.data_limite).slice(0, 10)
-            : '';
+          document.getElementById('form-prazo').reset();
 
-        document.getElementById('form-prazo').reset();
+          document.getElementById('nova-data-limite').value =
+            trabalho.data_limite
+              ? String(trabalho.data_limite).slice(0, 10)
+              : '';
 
-        document.getElementById('nova-data-limite').value =
-          trabalho.data_limite
-            ? String(trabalho.data_limite).slice(0, 10)
-            : '';
+          abrirJanela('janela-prazo');
 
-        abrirJanela('janela-prazo');
-
-      });
+        });
 
     }
 
@@ -1304,38 +1304,37 @@
     // ALTERAR PRAZO DO TRABALHO
     // ============================================================
 
-    document.getElementById('form-prazo').addEventListener('submit', (evento) => {
+    document.getElementById('form-prazo')
+      .addEventListener('submit', (evento) => {
 
-      evento.preventDefault();
+        evento.preventDefault();
 
-      esconder('erro-prazo');
+        esconder('erro-prazo');
 
-      const novaData = document.getElementById('nova-data-limite').value;
-      const justificacao = evento.target.justificacao.value.trim();
+        const novaData =
+          document.getElementById('nova-data-limite').value;
 
-      if (!novaData) {
-        mostrar('erro-prazo', 'É necessário indicar uma nova data limite.');
-        return;
-      }
+        const justificacao =
+          evento.target.justificacao.value.trim();
 
-      /*
-        A integração da alteração do prazo será feita pela colega responsável
-        pela API. A justificação deverá ficar associada ao histórico do trabalho.
-      */
+        if (!novaData) {
+          mostrar('erro-prazo', 'É necessário indicar uma nova data limite.');
+          return;
+        }
 
-      const dadosPrazo = {
-        data_limite: novaData,
-        justificacao: justificacao
-      };
+        const dadosPrazo = {
+          data_limite: novaData,
+          justificacao: justificacao
+        };
 
-      console.log('Dados para alteração do prazo:', dadosPrazo);
+        console.log('Dados para alteração do prazo:', dadosPrazo);
 
-      mostrar(
-        'erro-prazo',
-        'A ligação para alterar o prazo será integrada pela responsável da API.'
-      );
+        mostrar(
+          'erro-prazo',
+          'A ligação para alterar o prazo será integrada pela responsável da API.'
+        );
 
-    });
+      });
 
     // ============================================================
     // INICIALIZAÇÃO
@@ -1343,14 +1342,18 @@
 
     carregarLista();
 
-    // Abre diretamente um trabalho se existir ?id=... no endereço
-
-    const idInicial = new URLSearchParams(window.location.search).get('id');
+    const idInicial =
+      new URLSearchParams(window.location.search).get('id');
 
     if (idInicial) {
       abrirDetalhe(Number(idInicial));
     }
 
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    lucide.createIcons();
   </script>
 
 </body>

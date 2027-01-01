@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes | Área do Administrador</title>
+
+  <link rel="stylesheet" href="../cliente/cliente.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+
+  <style>
+    .indicadores-clientes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .indicador-cliente {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 18px;
+    }
+
+    .indicador-cliente small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 8px;
+    }
+
+    .indicador-cliente strong {
+      font-size: 25px;
+    }
+
+    .voltar {
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .grelha-formulario {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grelha-formulario .campo-completo {
+      grid-column: 1 / -1;
+    }
+
+    .formulario-seccao {
+      border-top: 1px solid var(--borda);
+      padding-top: 20px;
+      margin-top: 24px;
+    }
+
+    .formulario-seccao:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .formulario-seccao h3 {
+      margin-bottom: 16px;
+    }
+
+    .acoes-formulario {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .estado-cliente {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .estado-ativo {
+      background: #e7f3e9;
+      color: #28743a;
+    }
+
+    .estado-inativo {
+      background: #f1eeee;
+      color: #777;
+    }
+
+    .dados-cliente {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .dados-cliente > div {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .dados-cliente small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 5px;
+    }
+
+    .dados-cliente b {
+      overflow-wrap: anywhere;
+    }
+
+    .acoes-detalhe {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .indicadores-clientes {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .grelha-formulario,
+      .dados-cliente {
+        grid-template-columns: 1fr;
+      }
+
+      .grelha-formulario .campo-completo {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .indicadores-clientes {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* FILTROS / SEPARADORES */
+.separadores {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.separadores button {
+  appearance: none;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #222;
+  border-radius: 999px;
+  padding: 12px 21px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 400;
+  font-family: inherit;
+  line-height: 1.2;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.separadores button:hover {
+  background: #f3f3f3;
+}
+
+.separadores button.ativo {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.separadores button.ativo:hover {
+  background: #222;
+}
+  </style>
+</head>
+
+<body class="dashboard-admin">
+
+  <div class="portal">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+      <div class="sidebar-logo">
+        <img src="../../imagens/logo final_transparentev2.png"
+             alt="Laboratório Catarina Domingos">
+      </div>
+
+      <p class="menu-title">Área administrativa</p>
+
+      <nav class="sidebar-menu">
+
+        <a href="dashboard.html" class="menu-item">
+          <i data-lucide="house"></i>
+          Dashboard
+        </a>
+
+        <a href="clientes.html" class="menu-item active">
+          <i data-lucide="users"></i>
+          Clientes
+        </a>
+
+        <a href="colaboradores.html" class="menu-item">
+          <i data-lucide="users-round"></i>
+          Colaboradores
+        </a>
+
+        <a href="pacientes.html" class="menu-item">
+          <i data-lucide="user-round"></i>
+          Pacientes
+        </a>
+
+        <a href="trabalhos.html" class="menu-item">
+          <i data-lucide="file-text"></i>
+          Trabalhos
+        </a>
+
+        <a href="materiais.html" class="menu-item">
+          <i data-lucide="boxes"></i>
+          Materiais
+        </a>
+
+        <a href="notas.html" class="menu-item">
+          <i data-lucide="notebook-text"></i>
+          Notas
+        </a>
+
+        <a href="perfis.html" class="menu-item">
+          <i data-lucide="contact-round"></i>
+          Perfis
+        </a>
+
+        <a href="contas.html" class="menu-item">
+          <i data-lucide="user-cog"></i>
+          Contas
+        </a>
+
+        <a href="permissoes.html" class="menu-item">
+          <i data-lucide="shield-check"></i>
+          Permissões
+        </a>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="help-card">
+          <i data-lucide="circle-help"></i>
+          <h3>Precisa de ajuda?</h3>
+          <p>A nossa equipa responde.</p>
+          <a href="../../index.html#contactos">Contactar</a>
+        </div>
+
+        <button class="logout-button" id="botao-sair">
+          <i data-lucide="log-out"></i>
+          Terminar sessão
+        </button>
+
+      </div>
+
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="conteudo-principal">
+
+      <header class="topo">
+
+        <div>
+          <small>Laboratório Catarina Domingos</small>
+          <h1>Clientes</h1>
+        </div>
+
+        <div class="utilizador">
+          <div class="avatar" id="avatar">A</div>
+
+          <div class="nome">
+            <b id="nome-utilizador">Administrador</b>
+            <span>Administrador</span>
+          </div>
+        </div>
+
+      </header>
+
+      <main class="pagina">
+
+        <div class="alerta sucesso escondido" id="sucesso"></div>
+        <div class="alerta erro escondido" id="erro"></div>
+
+        <!-- LISTAGEM DE CLIENTES -->
+        <section id="vista-lista">
+
+          <div class="ferramentas">
+
+            <div class="pesquisa">
+              <input
+                type="search"
+                id="pesquisa"
+                placeholder="Pesquisar por nome, email ou NIF..."
+              >
+            </div>
+
+            <button class="btn btn-primario" id="botao-novo-cliente">
+              + Adicionar cliente
+            </button>
+
+          </div>
+
+          <div class="indicadores-clientes">
+
+            <div class="indicador-cliente">
+              <small>Total de clientes</small>
+              <strong id="total-clientes">0</strong>
+            </div>
+
+            <div class="indicador-cliente">
+              <small>Clientes ativos</small>
+              <strong id="clientes-ativos">0</strong>
+            </div>
+
+            <div class="indicador-cliente">
+              <small>Clientes inativos</small>
+              <strong id="clientes-inativos">0</strong>
+            </div>
+
+          </div>
+
+          <div class="separadores" id="separadores">
+            <button data-estado="" class="ativo">Todos</button>
+            <button data-estado="ativo">Ativos</button>
+            <button data-estado="inativo">Inativos</button>
+          </div>
+
+          <div class="tabela-caixa">
+
+            <table class="tabela">
+
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>NIF</th>
+                  <th>Email</th>
+                  <th>Contacto</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+
+              <tbody id="lista-clientes">
+                <tr>
+                  <td colspan="6" class="vazio">
+                    A carregar clientes...
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </section>
+
+        <!-- FORMULÁRIO DE CLIENTE -->
+        <section id="vista-formulario" class="escondido">
+
+          <button class="voltar" id="botao-voltar-formulario">
+            ← Voltar aos clientes
+          </button>
+
+          <div class="painel">
+
+            <span class="eyebrow">Gestão de clientes</span>
+
+            <h2 id="titulo-formulario">Adicionar cliente</h2>
+
+            <form class="formulario" id="form-cliente">
+
+              <div class="formulario-seccao">
+
+                <h3>Identificação do cliente</h3>
+
+                <div class="grelha-formulario">
+
+                  <label>Nome da clínica / cliente
+                    <input
+                      type="text"
+                      id="form-nome"
+                      name="nome"
+                      required
+                    >
+                  </label>
+
+                  <label>NIF
+                    <input
+                      type="text"
+                      id="form-nif"
+                      name="nif"
+                      maxlength="9"
+                      inputmode="numeric"
+                      required
+                    >
+                  </label>
+
+                  <label>Email
+                    <input
+                      type="email"
+                      id="form-email"
+                      name="email"
+                      required
+                    >
+                  </label>
+
+                  <label>Contacto telefónico
+                    <input
+                      type="tel"
+                      id="form-telefone"
+                      name="telefone"
+                      required
+                    >
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Morada</h3>
+
+                <div class="grelha-formulario">
+
+                  <label class="campo-completo">Morada
+                    <input
+                      type="text"
+                      id="form-morada"
+                      name="morada"
+                    >
+                  </label>
+
+                  <label>Código postal
+                    <input
+                      type="text"
+                      id="form-codigo-postal"
+                      name="codigo_postal"
+                      placeholder="0000-000"
+                    >
+                  </label>
+
+                  <label>Localidade
+                    <input
+                      type="text"
+                      id="form-localidade"
+                      name="localidade"
+                    >
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Contacto responsável</h3>
+
+                <div class="grelha-formulario">
+
+                  <label>Nome do responsável
+                    <input
+                      type="text"
+                      id="form-responsavel"
+                      name="responsavel"
+                    >
+                  </label>
+
+                  <label>Contacto do responsável
+                    <input
+                      type="tel"
+                      id="form-telefone-responsavel"
+                      name="telefone_responsavel"
+                    >
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Informação adicional</h3>
+
+                <div class="grelha-formulario">
+
+                  <label>Estado do cliente
+                    <select id="form-estado" name="estado">
+                      <option value="ativo">Ativo</option>
+                      <option value="inativo">Inativo</option>
+                    </select>
+                  </label>
+
+                  <label class="campo-completo">Observações
+                    <textarea
+                      id="form-observacoes"
+                      name="observacoes"
+                      rows="4"
+                    ></textarea>
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="acoes-formulario">
+
+                <button class="btn btn-primario" type="submit">
+                  Guardar cliente
+                </button>
+
+                <button
+                  class="btn btn-secundario"
+                  type="button"
+                  id="botao-cancelar-formulario"
+                >
+                  Cancelar
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </section>
+                <!-- DETALHES DO CLIENTE -->
+        <section id="vista-detalhe" class="escondido">
+
+          <button class="voltar" id="botao-voltar">
+            ← Voltar aos clientes
+          </button>
+
+          <div class="painel">
+
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap">
+
+              <div>
+                <span class="eyebrow">Ficha de cliente</span>
+                <h2 id="detalhe-nome">Cliente</h2>
+              </div>
+
+              <div id="detalhe-estado"></div>
+
+            </div>
+
+            <div class="dados-cliente" id="detalhe-dados"></div>
+
+            <div class="acoes-detalhe" id="detalhe-acoes"></div>
+
+          </div>
+
+          <!-- TRABALHOS DO CLIENTE -->
+          <div class="painel">
+
+            <span class="eyebrow">Histórico</span>
+            <h3>Trabalhos associados</h3>
+
+            <div class="tabela-caixa">
+
+              <table class="tabela">
+
+                <thead>
+                  <tr>
+                    <th>N.º</th>
+                    <th>Paciente</th>
+                    <th>Tipo de trabalho</th>
+                    <th>Prazo</th>
+                    <th>Estado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+
+                <tbody id="lista-trabalhos-cliente">
+                  <tr>
+                    <td colspan="6" class="vazio">
+                      A carregar trabalhos...
+                    </td>
+                  </tr>
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <script src="../js/api.js"></script>
+
+  <script>
+
+    // ============================================================
+    // SESSÃO
+    // ============================================================
+
+    const utilizador = utilizadorAtual();
+
+    if (!obterToken() || !utilizador) {
+      window.location.href = URL_LOGIN;
+    }
+
+    document.getElementById('nome-utilizador').textContent =
+      utilizador ? utilizador.nome : 'Administrador';
+
+    document.getElementById('avatar').textContent =
+      utilizador ? iniciais(utilizador.nome) : 'A';
+
+    document.getElementById('botao-sair').addEventListener('click', () => {
+      limparSessao();
+      window.location.href = URL_LOGIN;
+    });
+
+
+    // ============================================================
+    // VARIÁVEIS
+    // ============================================================
+
+    let clientes = [];
+    let trabalhos = [];
+    let clienteAtual = null;
+    let estadoFiltro = '';
+    let modoFormulario = 'criar';
+
+
+    // ============================================================
+    // MENSAGENS
+    // ============================================================
+
+    function mostrar(id, mensagem) {
+      const elemento = document.getElementById(id);
+      elemento.textContent = mensagem;
+      elemento.classList.remove('escondido');
+    }
+
+    function esconder(id) {
+      document.getElementById(id).classList.add('escondido');
+    }
+
+
+    // ============================================================
+    // NAVEGAÇÃO ENTRE VISTAS
+    // ============================================================
+
+    function mostrarVista(vista) {
+
+      document.getElementById('vista-lista').classList.add('escondido');
+      document.getElementById('vista-formulario').classList.add('escondido');
+      document.getElementById('vista-detalhe').classList.add('escondido');
+
+      document.getElementById(vista).classList.remove('escondido');
+
+      esconder('erro');
+      esconder('sucesso');
+
+      window.scrollTo({ top: 0 });
+    }
+
+    function voltarALista() {
+      clienteAtual = null;
+      mostrarVista('vista-lista');
+      carregarClientes();
+    }
+
+    document.getElementById('botao-voltar')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-voltar-formulario')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-cancelar-formulario')
+      .addEventListener('click', voltarALista);
+
+
+    // ============================================================
+    // CARREGAR CLIENTES
+    // ============================================================
+
+    async function carregarClientes() {
+
+      esconder('erro');
+
+      try {
+
+        clientes = await pedidoApi('GET', '/clientes');
+
+        desenharClientes();
+        atualizarIndicadores();
+
+      } catch (erro) {
+
+        document.getElementById('lista-clientes').innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não foi possível carregar os clientes.
+            </td>
+          </tr>
+        `;
+
+        mostrar('erro', erro.message);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // LISTAGEM DE CLIENTES
+    // ============================================================
+
+    function desenharClientes() {
+
+      const termo = document.getElementById('pesquisa')
+        .value.trim().toLowerCase();
+
+      const filtrados = clientes.filter((cliente) => {
+
+        const estadoCliente = cliente.estado || 'ativo';
+
+        const correspondeEstado =
+          !estadoFiltro || estadoCliente === estadoFiltro;
+
+        const correspondePesquisa = [
+          cliente.nome,
+          cliente.nif,
+          cliente.email,
+          cliente.telefone
+        ].some((valor) =>
+          String(valor || '').toLowerCase().includes(termo)
+        );
+
+        return correspondeEstado && correspondePesquisa;
+
+      });
+
+      const lista = document.getElementById('lista-clientes');
+
+      if (!filtrados.length) {
+
+        lista.innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não existem clientes para apresentar.
+            </td>
+          </tr>
+        `;
+
+        return;
+
+      }
+
+      lista.innerHTML = filtrados.map((cliente) => {
+
+        const estado = cliente.estado || 'ativo';
+
+        return `
+          <tr class="clicavel" data-id="${cliente.id_cliente}">
+
+            <td>
+              <b>${escaparHtml(cliente.nome || '—')}</b>
+            </td>
+
+            <td>${escaparHtml(cliente.nif || '—')}</td>
+
+            <td>${escaparHtml(cliente.email || '—')}</td>
+
+            <td>${escaparHtml(cliente.telefone || '—')}</td>
+
+            <td>
+              <span class="estado-cliente estado-${estado}">
+                ${estado === 'ativo' ? 'Ativo' : 'Inativo'}
+              </span>
+            </td>
+
+            <td class="seta">›</td>
+
+          </tr>
+        `;
+
+      }).join('');
+
+      lista.querySelectorAll('tr[data-id]').forEach((linha) => {
+
+        linha.addEventListener('click', () => {
+          abrirDetalhe(Number(linha.dataset.id));
+        });
+
+      });
+
+    }
+
+
+    // ============================================================
+    // INDICADORES
+    // ============================================================
+
+    function atualizarIndicadores() {
+
+      const ativos = clientes.filter((cliente) =>
+        (cliente.estado || 'ativo') === 'ativo'
+      ).length;
+
+      const inativos = clientes.filter((cliente) =>
+        cliente.estado === 'inativo'
+      ).length;
+
+      document.getElementById('total-clientes').textContent =
+        clientes.length;
+
+      document.getElementById('clientes-ativos').textContent =
+        ativos;
+
+      document.getElementById('clientes-inativos').textContent =
+        inativos;
+
+    }
+
+
+    // ============================================================
+    // PESQUISA E FILTROS
+    // ============================================================
+
+    document.getElementById('pesquisa')
+      .addEventListener('input', desenharClientes);
+
+    document.querySelectorAll('#separadores button')
+      .forEach((botao) => {
+
+        botao.addEventListener('click', () => {
+
+          document.querySelectorAll('#separadores button')
+            .forEach((elemento) => {
+              elemento.classList.remove('ativo');
+            });
+
+          botao.classList.add('ativo');
+
+          estadoFiltro = botao.dataset.estado;
+
+          desenharClientes();
+
+        });
+
+      });
+
+
+    // ============================================================
+    // ABRIR FORMULÁRIO
+    // ============================================================
+
+    document.getElementById('botao-novo-cliente')
+      .addEventListener('click', () => {
+        abrirFormulario('criar');
+      });
+
+    function abrirFormulario(modo, cliente = null) {
+
+      modoFormulario = modo;
+      clienteAtual = cliente;
+
+      document.getElementById('form-cliente').reset();
+
+      document.getElementById('titulo-formulario').textContent =
+        modo === 'editar'
+          ? 'Editar cliente'
+          : 'Adicionar cliente';
+
+      if (modo === 'editar' && cliente) {
+        preencherFormulario(cliente);
+      }
+
+      mostrarVista('vista-formulario');
+
+    }
+
+
+    // ============================================================
+    // PREENCHER FORMULÁRIO
+    // ============================================================
+
+    function preencherFormulario(cliente) {
+
+      document.getElementById('form-nome').value =
+        cliente.nome || '';
+
+      document.getElementById('form-nif').value =
+        cliente.nif || '';
+
+      document.getElementById('form-email').value =
+        cliente.email || '';
+
+      document.getElementById('form-telefone').value =
+        cliente.telefone || '';
+
+      document.getElementById('form-morada').value =
+        cliente.morada || '';
+
+      document.getElementById('form-codigo-postal').value =
+        cliente.codigo_postal || '';
+
+      document.getElementById('form-localidade').value =
+        cliente.localidade || '';
+
+      document.getElementById('form-responsavel').value =
+        cliente.responsavel || '';
+
+      document.getElementById('form-telefone-responsavel').value =
+        cliente.telefone_responsavel || '';
+
+      document.getElementById('form-estado').value =
+        cliente.estado || 'ativo';
+
+      document.getElementById('form-observacoes').value =
+        cliente.observacoes || '';
+
+    }
+        // ============================================================
+    // GUARDAR CLIENTE
+    // ============================================================
+
+    document.getElementById('form-cliente')
+      .addEventListener('submit', async (evento) => {
+
+        evento.preventDefault();
+
+        esconder('erro');
+        esconder('sucesso');
+
+        const dadosCliente = {
+
+          nome: document.getElementById('form-nome').value.trim(),
+
+          nif: document.getElementById('form-nif').value.trim(),
+
+          email: document.getElementById('form-email').value.trim(),
+
+          telefone: document.getElementById('form-telefone').value.trim(),
+
+          morada: document.getElementById('form-morada').value.trim(),
+
+          codigo_postal: document.getElementById('form-codigo-postal').value.trim(),
+
+          localidade: document.getElementById('form-localidade').value.trim(),
+
+          responsavel: document.getElementById('form-responsavel').value.trim(),
+
+          telefone_responsavel: document.getElementById('form-telefone-responsavel').value.trim(),
+
+          estado: document.getElementById('form-estado').value,
+
+          observacoes: document.getElementById('form-observacoes').value.trim()
+
+        };
+
+        if (!dadosCliente.nome) {
+          mostrar('erro', 'É necessário indicar o nome do cliente.');
+          return;
+        }
+
+        if (dadosCliente.nif && !/^\d{9}$/.test(dadosCliente.nif)) {
+          mostrar('erro', 'O NIF deve conter exatamente 9 algarismos.');
+          return;
+        }
+
+        console.log('Dados do cliente preparados:', dadosCliente);
+
+        mostrar(
+          'erro',
+          'A ligação para guardar e editar clientes será integrada com a API.'
+        );
+
+      });
+
+
+    // ============================================================
+    // CONSULTAR DETALHES DO CLIENTE
+    // ============================================================
+
+    async function abrirDetalhe(id) {
+
+      esconder('erro');
+      esconder('sucesso');
+
+      try {
+
+        clienteAtual = await pedidoApi('GET', `/clientes/${id}`);
+
+        desenharDetalhe();
+
+        await carregarTrabalhosCliente(id);
+
+        mostrarVista('vista-detalhe');
+
+      } catch (erro) {
+
+        mostrar('erro', erro.message);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // APRESENTAR DETALHES DO CLIENTE
+    // ============================================================
+
+    function desenharDetalhe() {
+
+      const cliente = clienteAtual;
+
+      document.getElementById('detalhe-nome').textContent =
+        cliente.nome || 'Cliente';
+
+      const estado = cliente.estado || 'ativo';
+
+      document.getElementById('detalhe-estado').innerHTML = `
+        <span class="estado-cliente estado-${estado}">
+          ${estado === 'ativo' ? 'Ativo' : 'Inativo'}
+        </span>
+      `;
+
+      const campos = [
+
+        ['Nome da clínica / cliente', cliente.nome],
+
+        ['NIF', cliente.nif],
+
+        ['Email', cliente.email],
+
+        ['Contacto telefónico', cliente.telefone],
+
+        ['Morada', cliente.morada],
+
+        ['Código postal', cliente.codigo_postal],
+
+        ['Localidade', cliente.localidade],
+
+        ['Responsável', cliente.responsavel],
+
+        ['Contacto do responsável', cliente.telefone_responsavel],
+
+        ['Observações', cliente.observacoes]
+
+      ];
+
+      document.getElementById('detalhe-dados').innerHTML =
+        campos.map(([nome, valor]) => `
+          <div>
+            <small>${escaparHtml(nome)}</small>
+            <b>${escaparHtml(valor || '—')}</b>
+          </div>
+        `).join('');
+
+      document.getElementById('detalhe-acoes').innerHTML = `
+
+        <button class="btn btn-primario" id="botao-editar-cliente">
+          Editar cliente
+        </button>
+
+        <button class="btn btn-secundario" id="botao-alterar-estado">
+          ${estado === 'ativo' ? 'Desativar cliente' : 'Ativar cliente'}
+        </button>
+
+      `;
+
+      document.getElementById('botao-editar-cliente')
+        .addEventListener('click', () => {
+          abrirFormulario('editar', clienteAtual);
+        });
+
+      document.getElementById('botao-alterar-estado')
+        .addEventListener('click', alterarEstadoCliente);
+
+    }
+
+
+    // ============================================================
+    // ALTERAR ESTADO DO CLIENTE
+    // ============================================================
+
+    function alterarEstadoCliente() {
+
+      const estadoAtual = clienteAtual.estado || 'ativo';
+
+      const novoEstado =
+        estadoAtual === 'ativo' ? 'inativo' : 'ativo';
+
+      const mensagem =
+        novoEstado === 'inativo'
+          ? 'Tens a certeza de que pretendes desativar este cliente?'
+          : 'Tens a certeza de que pretendes ativar este cliente?';
+
+      if (!confirm(mensagem)) return;
+
+      const dados = {
+        estado: novoEstado
+      };
+
+      console.log('Alteração do estado do cliente:', dados);
+
+      mostrar(
+        'erro',
+        'A alteração do estado será ligada à API.'
+      );
+
+    }
+
+
+    // ============================================================
+    // TRABALHOS ASSOCIADOS AO CLIENTE
+    // ============================================================
+
+    async function carregarTrabalhosCliente(idCliente) {
+
+      const lista =
+        document.getElementById('lista-trabalhos-cliente');
+
+      lista.innerHTML = `
+        <tr>
+          <td colspan="6" class="vazio">
+            A carregar trabalhos...
+          </td>
+        </tr>
+      `;
+
+      try {
+
+        trabalhos = await pedidoApi('GET', '/trabalhos');
+
+        const trabalhosCliente = trabalhos.filter((trabalho) => {
+
+          return (
+            Number(trabalho.id_cliente) === Number(idCliente) ||
+            String(trabalho.cliente || '').toLowerCase() ===
+            String(clienteAtual.nome || '').toLowerCase()
+          );
+
+        });
+
+        if (!trabalhosCliente.length) {
+
+          lista.innerHTML = `
+            <tr>
+              <td colspan="6" class="vazio">
+                Este cliente ainda não tem trabalhos associados.
+              </td>
+            </tr>
+          `;
+
+          return;
+
+        }
+
+        lista.innerHTML = trabalhosCliente.map((trabalho) => `
+
+          <tr class="clicavel" data-id="${trabalho.id_trabalho}">
+
+            <td>
+              <b>#${trabalho.id_trabalho}</b>
+            </td>
+
+            <td>${escaparHtml(trabalho.paciente || '—')}</td>
+
+            <td>${escaparHtml(trabalho.tipo_trabalho || '—')}</td>
+
+            <td>${formatarData(trabalho.data_limite)}</td>
+
+            <td>${etiquetaEstado(trabalho.estado_trabalho)}</td>
+
+            <td class="seta">›</td>
+
+          </tr>
+
+        `).join('');
+
+        lista.querySelectorAll('tr[data-id]').forEach((linha) => {
+
+          linha.addEventListener('click', () => {
+
+            window.location.href =
+              `trabalhos.html?id=${linha.dataset.id}`;
+
+          });
+
+        });
+
+      } catch (erro) {
+
+        lista.innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não foi possível carregar os trabalhos associados.
+            </td>
+          </tr>
+        `;
+
+      }
+
+    }
+
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+
+    carregarClientes();
+
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+</body>
+</html>

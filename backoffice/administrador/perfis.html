@@ -1,481 +1,696 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Gestão de Perfis | Laboratório Catarina Domingos</title>
+  <title>Perfis | Área do Administrador</title>
 
-    <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="../cliente/cliente.css">
+  <link rel="stylesheet" href="../css/estilos.css">
 
-    <style>
-        .cabecalho-perfis {
-            margin-bottom: 30px;
-        }
+  <style>
+    /* CABEÇALHO */
+    .cabecalho-perfis {
+      margin-bottom: 25px;
+    }
 
-        .cabecalho-perfis h2 {
-            font-size: 30px;
-            font-weight: 500;
-            margin: 8px 0;
-        }
+    .cabecalho-perfis h2 {
+      font-size: 25px;
+      font-weight: 500;
+      margin: 8px 0;
+    }
 
-        .cabecalho-perfis p {
-            color: var(--texto-suave);
-            margin: 0;
-        }
+    .cabecalho-perfis p {
+      color: var(--texto-suave);
+      margin: 0;
+      line-height: 1.6;
+    }
 
-        .introducao-perfis {
-            background: var(--branco);
-            border: 1px solid var(--borda);
-            border-radius: var(--raio);
-            padding: 22px 25px;
-            margin-bottom: 25px;
-        }
+    /* INDICADORES */
+    .indicadores-perfis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 25px;
+    }
 
-        .introducao-perfis h3 {
-            margin: 0 0 8px;
-            font-size: 17px;
-            font-weight: 600;
-        }
+    .indicador-perfil {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 20px;
+    }
 
-        .introducao-perfis p {
-            color: var(--texto-suave);
-            margin: 0;
-            font-size: 14px;
-            line-height: 1.6;
-        }
+    .indicador-perfil small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 9px;
+      font-size: 13px;
+    }
 
-        .grelha-perfis {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-        }
+    .indicador-perfil strong {
+      font-size: 27px;
+      font-weight: 600;
+    }
 
-        .cartao-perfil {
-            background: var(--branco);
-            border: 1px solid var(--borda);
-            border-radius: var(--raio);
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-        }
+    /* INTRODUÇÃO */
+    .introducao-perfis {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 22px 25px;
+      margin-bottom: 25px;
+    }
 
-        .icone-perfil {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
-            background: var(--dourado-claro);
-            display: grid;
-            place-items: center;
-            font-size: 23px;
-            margin-bottom: 20px;
-        }
+    .introducao-perfis h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 600;
+    }
 
-        .cartao-perfil h3 {
-            font-size: 19px;
-            font-weight: 600;
-            margin: 0 0 10px;
-        }
+    .introducao-perfis p {
+      color: var(--texto-suave);
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.7;
+    }
 
-        .cartao-perfil > p {
-            color: var(--texto-suave);
-            font-size: 14px;
-            line-height: 1.6;
-            margin: 0 0 20px;
-            min-height: 66px;
-        }
+    /* GRELHA DE PERFIS */
+    .grelha-perfis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
 
-        .etiqueta-perfil {
-            display: inline-block;
-            width: fit-content;
-            padding: 6px 11px;
-            border-radius: 20px;
-            background: var(--dourado-claro);
-            color: var(--texto);
-            font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
+    .cartao-perfil {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 23px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
 
-        .lista-acessos {
-            border-top: 1px solid var(--borda);
-            padding-top: 18px;
-            margin-top: auto;
-        }
+    .cartao-perfil:hover {
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.05);
+      transform: translateY(-2px);
+    }
 
-        .lista-acessos h4 {
-            font-size: 13px;
-            margin: 0 0 14px;
-            font-weight: 600;
-        }
+    .topo-cartao-perfil {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 19px;
+    }
 
-        .lista-acessos ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
+    .icone-perfil {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 13px;
+      background: var(--dourado-claro);
+      color: var(--texto);
+      display: grid;
+      place-items: center;
+    }
 
-        .lista-acessos li {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-            color: var(--texto-suave);
-            font-size: 13px;
-            margin-bottom: 11px;
-            line-height: 1.5;
-        }
+    .icone-perfil i {
+      width: 23px;
+      height: 23px;
+    }
 
-        .lista-acessos li span {
-            color: var(--verde);
-            font-weight: 600;
-        }
+    .etiqueta-perfil {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 11px;
+      border-radius: 20px;
+      background: var(--dourado-claro);
+      color: var(--texto);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
 
-        .nota-perfis {
-            margin-top: 25px;
-            padding: 18px 22px;
-            background: #fafaf8;
-            border: 1px solid var(--borda);
-            border-radius: var(--raio);
-            color: var(--texto-suave);
-            font-size: 13px;
-            line-height: 1.6;
-        }
+    .cartao-perfil h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
 
-        .nota-perfis strong {
-            color: var(--texto);
-        }
+    .descricao-perfil {
+      color: var(--texto-suave);
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0 0 22px;
+      min-height: 66px;
+    }
 
-        @media (max-width: 1000px) {
-            .grelha-perfis {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
+    /* LISTA DE ACESSOS */
+    .lista-acessos {
+      border-top: 1px solid var(--borda);
+      padding-top: 18px;
+      margin-top: auto;
+    }
 
-        @media (max-width: 650px) {
-            main.pagina {
-                padding: 25px 18px;
-            }
+    .lista-acessos h4 {
+      font-size: 13px;
+      margin: 0 0 15px;
+      font-weight: 600;
+    }
 
-            .grelha-perfis {
-                grid-template-columns: 1fr;
-            }
+    .lista-acessos ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
 
-            .topo {
-                padding: 20px;
-            }
-        }
-    </style>
+    .lista-acessos li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--texto-suave);
+      font-size: 13px;
+      margin-bottom: 13px;
+      line-height: 1.5;
+    }
+
+    .lista-acessos li i {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      color: var(--verde);
+      margin-top: 1px;
+    }
+
+    /* RODAPÉ DOS CARTÕES */
+    .rodape-cartao-perfil {
+      border-top: 1px solid var(--borda);
+      padding-top: 16px;
+      margin-top: 10px;
+    }
+
+    .ligacao-permissoes {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--texto);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.2s ease;
+    }
+
+    .ligacao-permissoes:hover {
+      opacity: 0.7;
+    }
+
+    .ligacao-permissoes i {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* NOTA INFORMATIVA */
+    .nota-perfis {
+      margin-top: 25px;
+      padding: 19px 22px;
+      background: #fafaf8;
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      color: var(--texto-suave);
+      font-size: 13px;
+      line-height: 1.7;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .nota-perfis i {
+      width: 19px;
+      height: 19px;
+      min-width: 19px;
+      color: var(--texto);
+      margin-top: 1px;
+    }
+
+    .nota-perfis strong {
+      color: var(--texto);
+    }
+
+    /* RESPONSIVIDADE */
+    @media (max-width: 1000px) {
+      .grelha-perfis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .indicadores-perfis {
+        grid-template-columns: 1fr;
+      }
+
+      .grelha-perfis {
+        grid-template-columns: 1fr;
+      }
+
+      .descricao-perfil {
+        min-height: auto;
+      }
+    }
+  </style>
 </head>
 
-<body>
+<body class="dashboard-admin">
 
-<div class="portal">
+  <div class="portal">
 
     <!-- MENU LATERAL -->
-
     <aside class="sidebar">
 
-        <div class="logo">
-            <img
-                src="../../imagens/logo final_transparentev2.png"
-                alt="Logótipo Laboratório Catarina Domingos"
-            >
+      <div class="sidebar-logo">
+        <img
+          src="../../imagens/logo final_transparentev2.png"
+          alt="Laboratório Catarina Domingos"
+        >
+      </div>
+
+      <p class="menu-title">Área administrativa</p>
+
+      <nav class="sidebar-menu">
+
+        <a href="dashboard.html" class="menu-item">
+          <i data-lucide="house"></i>
+          Dashboard
+        </a>
+
+        <a href="clientes.html" class="menu-item">
+          <i data-lucide="users"></i>
+          Clientes
+        </a>
+
+        <a href="colaboradores.html" class="menu-item">
+          <i data-lucide="users-round"></i>
+          Colaboradores
+        </a>
+
+        <a href="pacientes.html" class="menu-item">
+          <i data-lucide="user-round"></i>
+          Pacientes
+        </a>
+
+        <a href="trabalhos.html" class="menu-item">
+          <i data-lucide="file-text"></i>
+          Trabalhos
+        </a>
+
+        <a href="materiais.html" class="menu-item">
+          <i data-lucide="boxes"></i>
+          Materiais
+        </a>
+
+        <a href="notas.html" class="menu-item">
+          <i data-lucide="notebook-text"></i>
+          Notas
+        </a>
+
+        <a href="perfis.html" class="menu-item active">
+          <i data-lucide="contact-round"></i>
+          Perfis
+        </a>
+
+        <a href="contas.html" class="menu-item">
+          <i data-lucide="user-cog"></i>
+          Contas
+        </a>
+
+        <a href="permissoes.html" class="menu-item">
+          <i data-lucide="shield-check"></i>
+          Permissões
+        </a>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="help-card">
+          <i data-lucide="circle-help"></i>
+          <h3>Precisa de ajuda?</h3>
+          <p>A nossa equipa responde.</p>
+          <a href="../../index.html#contactos">Contactar</a>
         </div>
 
-        <div class="area">Área administrativa</div>
-
-        <nav>
-
-            <a href="dashboard.html">
-                <span>⌂</span>
-                Painel
-            </a>
-
-            <a href="trabalhos.html">
-                <span>▤</span>
-                Trabalhos
-            </a>
-
-            <a href="notas.html">
-                <span>▧</span>
-                Notas
-            </a>
-
-            <a href="#">
-                <span>♙</span>
-                Clientes
-            </a>
-
-            <a href="#">
-                <span>♧</span>
-                Pacientes
-            </a>
-
-            <a href="contas.html">
-                <span>♙</span>
-                Contas
-            </a>
-
-            <a href="perfis.html" class="ativo">
-                <span>♧</span>
-                Perfis
-            </a>
-
-            <a href="permissoes.html">
-                <span>♙</span>
-                Permissões
-            </a>
-
-        </nav>
-
-        <button class="sair" type="button">
-            Terminar sessão
+        <button class="logout-button" id="botao-sair">
+          <i data-lucide="log-out"></i>
+          Terminar sessão
         </button>
+
+      </div>
 
     </aside>
 
-
     <!-- CONTEÚDO PRINCIPAL -->
-
     <div class="conteudo-principal">
 
-        <header class="topo">
+      <header class="topo">
 
-            <div>
-                <small>Laboratório Catarina Domingos</small>
-                <h1>Gestão de perfis</h1>
-            </div>
+        <div>
+          <small>Laboratório Catarina Domingos</small>
+          <h1>Perfis</h1>
+        </div>
 
-            <div class="utilizador">
+        <div class="utilizador">
+          <div class="avatar" id="avatar">A</div>
 
-                <div class="avatar">A</div>
+          <div class="nome">
+            <b id="nome-utilizador">Administrador</b>
+            <span>Administrador</span>
+          </div>
+        </div>
 
-                <div class="nome">
-                    <b>Administrador</b>
-                    <span>Área administrativa</span>
-                </div>
+      </header>
 
-            </div>
+      <main class="pagina">
 
-        </header>
+        <!-- CABEÇALHO -->
+        <div class="cabecalho-perfis">
 
+          <span class="eyebrow">ADMINISTRAÇÃO</span>
 
-        <main class="pagina">
+          <h2>Perfis de utilizador</h2>
 
-            <!-- CABEÇALHO -->
+          <p>
+            Consulta os diferentes tipos de utilizador do sistema
+            e conhece as respetivas responsabilidades e áreas de acesso.
+          </p>
 
-            <div class="cabecalho-perfis">
+        </div>
 
-                <span class="eyebrow">ADMINISTRAÇÃO</span>
+        <!-- INDICADORES -->
+        <section class="indicadores-perfis">
 
-                <h2>Perfis de utilizador</h2>
+          <div class="indicador-perfil">
+            <small>Total de perfis</small>
+            <strong>3</strong>
+          </div>
 
-                <p>
-                    Consulta os diferentes perfis existentes
-                    no sistema e as respetivas funções.
-                </p>
+          <div class="indicador-perfil">
+            <small>Perfil administrativo</small>
+            <strong>1</strong>
+          </div>
 
-            </div>
+          <div class="indicador-perfil">
+            <small>Perfis operacionais</small>
+            <strong>2</strong>
+          </div>
 
+        </section>
 
-            <!-- INTRODUÇÃO -->
+        <!-- INTRODUÇÃO -->
+        <section class="introducao-perfis">
 
-            <section class="introducao-perfis">
+          <h3>O que são os perfis?</h3>
 
-                <h3>O que são os perfis?</h3>
+          <p>
+            Os perfis definem o tipo de utilizador do sistema e
+            determinam o contexto de utilização do BackOffice.
+            Cada perfil está associado a diferentes responsabilidades
+            e funcionalidades, permitindo organizar o acesso ao sistema.
+          </p>
 
-                <p>
-                    Os perfis definem o tipo de utilizador do sistema
-                    e permitem organizar os acessos às diferentes
-                    funcionalidades do BackOffice e da aplicação móvel.
-                </p>
+        </section>
 
-            </section>
+        <!-- CARTÕES DOS PERFIS -->
+        <section class="grelha-perfis">
 
+          <!-- ADMINISTRADOR -->
+          <article class="cartao-perfil">
 
-            <!-- CARTÕES DOS PERFIS -->
+            <div class="topo-cartao-perfil">
 
-            <section class="grelha-perfis">
+              <div class="icone-perfil">
+                <i data-lucide="shield-check"></i>
+              </div>
 
-                <!-- ADMINISTRADOR -->
-
-                <article class="cartao-perfil">
-
-                    <div class="icone-perfil">♙</div>
-
-                    <h3>Administrador</h3>
-
-                    <span class="etiqueta-perfil">
-                        Acesso administrativo
-                    </span>
-
-                    <p>
-                        Responsável pela administração do sistema
-                        e pela gestão geral do laboratório.
-                    </p>
-
-                    <div class="lista-acessos">
-
-                        <h4>Principais funções</h4>
-
-                        <ul>
-                            <li>
-                                <span>✓</span>
-                                Gestão de contas de utilizadores
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Gestão de colaboradores e clientes
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Consulta e gestão de trabalhos
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Gestão de materiais e configurações
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Gestão de perfis e permissões
-                            </li>
-                        </ul>
-
-                    </div>
-
-                </article>
-
-
-                <!-- COLABORADOR -->
-
-                <article class="cartao-perfil">
-
-                    <div class="icone-perfil">♧</div>
-
-                    <h3>Colaborador</h3>
-
-                    <span class="etiqueta-perfil">
-                        Acesso profissional
-                    </span>
-
-                    <p>
-                        Responsável pela execução e acompanhamento
-                        dos trabalhos atribuídos no laboratório.
-                    </p>
-
-                    <div class="lista-acessos">
-
-                        <h4>Principais funções</h4>
-
-                        <ul>
-                            <li>
-                                <span>✓</span>
-                                Consulta de trabalhos disponíveis
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Assumir e executar trabalhos
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Registar notas e fotografias
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Consultar etapas anteriores
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Encaminhar e finalizar etapas
-                            </li>
-                        </ul>
-
-                    </div>
-
-                </article>
-
-
-                <!-- CLIENTE -->
-
-                <article class="cartao-perfil">
-
-                    <div class="icone-perfil">♙</div>
-
-                    <h3>Cliente</h3>
-
-                    <span class="etiqueta-perfil">
-                        Acesso de cliente
-                    </span>
-
-                    <p>
-                        Utilizador externo que solicita trabalhos
-                        ao laboratório e acompanha a sua evolução.
-                    </p>
-
-                    <div class="lista-acessos">
-
-                        <h4>Principais funções</h4>
-
-                        <ul>
-                            <li>
-                                <span>✓</span>
-                                Criar encomendas e trabalhos
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Consultar o estado dos trabalhos
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Enviar fotografias e ficheiros
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Consultar notas disponíveis
-                            </li>
-
-                            <li>
-                                <span>✓</span>
-                                Receber notificações
-                            </li>
-                        </ul>
-
-                    </div>
-
-                </article>
-
-            </section>
-
-
-            <!-- NOTA -->
-
-            <div class="nota-perfis">
-
-                <strong>Nota:</strong>
-                Os perfis representam os tipos de utilizador.
-                As permissões específicas de acesso e utilização
-                das funcionalidades são geridas separadamente
-                na secção Permissões.
+              <span class="etiqueta-perfil">
+                Acesso administrativo
+              </span>
 
             </div>
 
-        </main>
+            <h3>Administrador</h3>
+
+            <p class="descricao-perfil">
+              Responsável pela administração do sistema e pela
+              gestão geral do laboratório, acompanhando todas
+              as áreas de funcionamento.
+            </p>
+
+            <div class="lista-acessos">
+
+              <h4>Principais responsabilidades</h4>
+
+              <ul>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Gestão de contas de utilizadores
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Gestão de colaboradores e clientes
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Consulta e gestão de trabalhos
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Gestão de materiais e notas
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Gestão de perfis e permissões
+                </li>
+
+              </ul>
+
+            </div>
+
+            <div class="rodape-cartao-perfil">
+
+              <a href="permissoes.html" class="ligacao-permissoes">
+                Consultar permissões
+                <i data-lucide="arrow-up-right"></i>
+              </a>
+
+            </div>
+
+          </article>
+
+          <!-- COLABORADOR -->
+          <article class="cartao-perfil">
+
+            <div class="topo-cartao-perfil">
+
+              <div class="icone-perfil">
+                <i data-lucide="briefcase-business"></i>
+              </div>
+
+              <span class="etiqueta-perfil">
+                Acesso profissional
+              </span>
+
+            </div>
+
+            <h3>Colaborador</h3>
+
+            <p class="descricao-perfil">
+              Responsável pela execução e acompanhamento dos trabalhos
+              que lhe são atribuídos, participando nas diferentes
+              etapas de produção do laboratório.
+            </p>
+
+            <div class="lista-acessos">
+
+              <h4>Principais responsabilidades</h4>
+
+              <ul>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Consulta dos trabalhos atribuídos
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Execução e acompanhamento de trabalhos
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Registo de notas e fotografias
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Consulta das etapas anteriores
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Encaminhamento e conclusão de etapas
+                </li>
+
+              </ul>
+
+            </div>
+
+            <div class="rodape-cartao-perfil">
+
+              <a href="permissoes.html" class="ligacao-permissoes">
+                Consultar permissões
+                <i data-lucide="arrow-up-right"></i>
+              </a>
+
+            </div>
+
+          </article>
+                    <!-- CLIENTE -->
+          <article class="cartao-perfil">
+
+            <div class="topo-cartao-perfil">
+
+              <div class="icone-perfil">
+                <i data-lucide="building-2"></i>
+              </div>
+
+              <span class="etiqueta-perfil">
+                Acesso de cliente
+              </span>
+
+            </div>
+
+            <h3>Cliente</h3>
+
+            <p class="descricao-perfil">
+              Utilizador externo que solicita trabalhos ao laboratório
+              e acompanha a sua evolução, mantendo a comunicação
+              com a equipa responsável.
+            </p>
+
+            <div class="lista-acessos">
+
+              <h4>Principais responsabilidades</h4>
+
+              <ul>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Criação e submissão de trabalhos
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Consulta do estado dos trabalhos
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Envio de fotografias e ficheiros
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Consulta de notas disponíveis
+                </li>
+
+                <li>
+                  <i data-lucide="check"></i>
+                  Receção de notificações
+                </li>
+
+              </ul>
+
+            </div>
+
+            <div class="rodape-cartao-perfil">
+
+              <a href="permissoes.html" class="ligacao-permissoes">
+                Consultar permissões
+                <i data-lucide="arrow-up-right"></i>
+              </a>
+
+            </div>
+
+          </article>
+
+        </section>
+
+        <!-- NOTA INFORMATIVA -->
+        <div class="nota-perfis">
+
+          <i data-lucide="info"></i>
+
+          <div>
+            <strong>Gestão de acessos:</strong>
+            Os perfis representam os diferentes tipos de utilizador
+            existentes no sistema. As permissões específicas de acesso
+            e utilização das funcionalidades são configuradas
+            separadamente na secção
+            <a href="permissoes.html">Permissões</a>.
+          </div>
+
+        </div>
+
+      </main>
 
     </div>
 
-</div>
+  </div>
+
+  <script src="../js/api.js"></script>
+
+  <script>
+
+    // ============================================================
+    // SESSÃO
+    // ============================================================
+
+    const utilizador = utilizadorAtual();
+
+    if (!obterToken() || !utilizador) {
+      window.location.href = URL_LOGIN;
+    }
+
+    document.getElementById('nome-utilizador').textContent =
+      utilizador ? utilizador.nome : 'Administrador';
+
+    document.getElementById('avatar').textContent =
+      utilizador ? iniciais(utilizador.nome) : 'A';
+
+    document.getElementById('botao-sair').addEventListener('click', () => {
+
+      limparSessao();
+
+      window.location.href = URL_LOGIN;
+
+    });
+
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    lucide.createIcons();
+  </script>
 
 </body>
 </html>

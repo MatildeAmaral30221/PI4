@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notas | Área do Administrador</title>
+
+  <link rel="stylesheet" href="../cliente/cliente.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+
+  <style>
+    .indicadores-notas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .indicador-nota {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 18px;
+    }
+
+    .indicador-nota small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 8px;
+    }
+
+    .indicador-nota strong {
+      font-size: 25px;
+    }
+
+    .separadores {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .separadores button {
+      appearance: none;
+      border: 1px solid #e5e5e5;
+      background: #fff;
+      color: #222;
+      border-radius: 999px;
+      padding: 12px 21px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 400;
+      font-family: inherit;
+      line-height: 1.2;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .separadores button:hover {
+      background: #f3f3f3;
+    }
+
+    .separadores button.ativo {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+
+    .separadores button.ativo:hover {
+      background: #222;
+    }
+
+    .voltar {
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .grelha-formulario {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grelha-formulario .campo-completo {
+      grid-column: 1 / -1;
+    }
+
+    .formulario-seccao {
+      border-top: 1px solid var(--borda);
+      padding-top: 20px;
+      margin-top: 24px;
+    }
+
+    .formulario-seccao:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .formulario-seccao h3 {
+      margin-bottom: 16px;
+    }
+
+    .acoes-formulario {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .estado-nota {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nota-interna {
+      background: #f1eeee;
+      color: #555;
+    }
+
+    .nota-externa {
+      background: #e7f3e9;
+      color: #28743a;
+    }
+
+    .dados-nota {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .dados-nota > div {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .dados-nota small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 5px;
+    }
+
+    .dados-nota b {
+      overflow-wrap: anywhere;
+    }
+
+    .conteudo-nota {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+    }
+
+    .acoes-detalhe {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .indicadores-notas {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .grelha-formulario,
+      .dados-nota {
+        grid-template-columns: 1fr;
+      }
+
+      .grelha-formulario .campo-completo {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .indicadores-notas {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="dashboard-admin">
+
+  <div class="portal">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+      <div class="sidebar-logo">
+        <img src="../../imagens/logo final_transparentev2.png"
+             alt="Laboratório Catarina Domingos">
+      </div>
+
+      <p class="menu-title">Área administrativa</p>
+
+      <nav class="sidebar-menu">
+
+        <a href="dashboard.html" class="menu-item">
+          <i data-lucide="house"></i>
+          Dashboard
+        </a>
+
+        <a href="clientes.html" class="menu-item">
+          <i data-lucide="users"></i>
+          Clientes
+        </a>
+
+        <a href="colaboradores.html" class="menu-item">
+          <i data-lucide="users-round"></i>
+          Colaboradores
+        </a>
+
+        <a href="pacientes.html" class="menu-item">
+          <i data-lucide="user-round"></i>
+          Pacientes
+        </a>
+
+        <a href="trabalhos.html" class="menu-item">
+          <i data-lucide="file-text"></i>
+          Trabalhos
+        </a>
+
+        <a href="materiais.html" class="menu-item">
+          <i data-lucide="boxes"></i>
+          Materiais
+        </a>
+
+        <a href="notas.html" class="menu-item active">
+          <i data-lucide="notebook-text"></i>
+          Notas
+        </a>
+
+        <a href="perfis.html" class="menu-item">
+          <i data-lucide="contact-round"></i>
+          Perfis
+        </a>
+
+        <a href="contas.html" class="menu-item">
+          <i data-lucide="user-cog"></i>
+          Contas
+        </a>
+
+        <a href="permissoes.html" class="menu-item">
+          <i data-lucide="shield-check"></i>
+          Permissões
+        </a>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="help-card">
+          <i data-lucide="circle-help"></i>
+          <h3>Precisa de ajuda?</h3>
+          <p>A nossa equipa responde.</p>
+          <a href="../../index.html#contactos">Contactar</a>
+        </div>
+
+        <button class="logout-button" id="botao-sair">
+          <i data-lucide="log-out"></i>
+          Terminar sessão
+        </button>
+
+      </div>
+
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="conteudo-principal">
+
+      <header class="topo">
+
+        <div>
+          <small>Laboratório Catarina Domingos</small>
+          <h1>Notas</h1>
+        </div>
+
+        <div class="utilizador">
+          <div class="avatar" id="avatar">A</div>
+
+          <div class="nome">
+            <b id="nome-utilizador">Administrador</b>
+            <span>Administrador</span>
+          </div>
+        </div>
+
+      </header>
+
+      <main class="pagina">
+
+        <div class="alerta sucesso escondido" id="sucesso"></div>
+        <div class="alerta erro escondido" id="erro"></div>
+
+        <!-- LISTAGEM DE NOTAS -->
+        <section id="vista-lista">
+
+          <div class="ferramentas">
+
+            <div class="pesquisa">
+              <input
+                type="search"
+                id="pesquisa"
+                placeholder="Pesquisar por título, conteúdo ou trabalho..."
+              >
+            </div>
+
+            <button class="btn btn-primario" id="botao-nova-nota">
+              + Criar nota
+            </button>
+
+          </div>
+
+          <div class="indicadores-notas">
+
+            <div class="indicador-nota">
+              <small>Total de notas</small>
+              <strong id="total-notas">0</strong>
+            </div>
+
+            <div class="indicador-nota">
+              <small>Notas internas</small>
+              <strong id="notas-internas">0</strong>
+            </div>
+
+            <div class="indicador-nota">
+              <small>Notas externas</small>
+              <strong id="notas-externas">0</strong>
+            </div>
+
+          </div>
+
+          <div class="separadores" id="separadores">
+            <button data-tipo="" class="ativo">Todas</button>
+            <button data-tipo="interna">Internas</button>
+            <button data-tipo="externa">Externas</button>
+          </div>
+
+          <div class="tabela-caixa">
+
+            <table class="tabela">
+
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Trabalho</th>
+                  <th>Autor</th>
+                  <th>Data</th>
+                  <th>Tipo</th>
+                  <th></th>
+                </tr>
+              </thead>
+
+              <tbody id="lista-notas">
+                <tr>
+                  <td colspan="6" class="vazio">
+                    A carregar notas...
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </section>
+
+        <!-- FORMULÁRIO DE NOTA -->
+        <section id="vista-formulario" class="escondido">
+
+          <button class="voltar" id="botao-voltar-formulario">
+            ← Voltar às notas
+          </button>
+
+          <div class="painel">
+
+            <span class="eyebrow">Gestão de notas</span>
+
+            <h2 id="titulo-formulario">Criar nota</h2>
+
+            <form class="formulario" id="form-nota">
+
+              <div class="formulario-seccao">
+
+                <h3>Identificação da nota</h3>
+
+                <div class="grelha-formulario">
+
+                  <label class="campo-completo">Título
+                    <input
+                      type="text"
+                      id="form-titulo"
+                      name="titulo"
+                      required
+                    >
+                  </label>
+
+                  <label>Tipo de nota
+                    <select id="form-tipo" name="tipo" required>
+                      <option value="">Selecionar tipo</option>
+                      <option value="interna">Nota interna</option>
+                      <option value="externa">Nota externa</option>
+                    </select>
+                  </label>
+
+                  <label>Trabalho associado
+                    <select id="form-trabalho" name="id_trabalho">
+                      <option value="">Sem trabalho associado</option>
+                    </select>
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Conteúdo da nota</h3>
+
+                <label>Descrição
+                  <textarea
+                    id="form-conteudo"
+                    name="conteudo"
+                    rows="7"
+                    required
+                    placeholder="Escreve aqui o conteúdo da nota..."
+                  ></textarea>
+                </label>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Visibilidade</h3>
+
+                <div class="grelha-formulario">
+
+                  <label>Disponibilidade da nota
+                    <select id="form-visibilidade" name="visibilidade">
+                      <option value="interna">Apenas equipa interna</option>
+                      <option value="externa">Visível ao cliente</option>
+                    </select>
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="acoes-formulario">
+
+                <button class="btn btn-primario" type="submit">
+                  Guardar nota
+                </button>
+
+                <button
+                  class="btn btn-secundario"
+                  type="button"
+                  id="botao-cancelar-formulario"
+                >
+                  Cancelar
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </section>
+                <!-- DETALHES DA NOTA -->
+        <section id="vista-detalhe" class="escondido">
+
+          <button class="voltar" id="botao-voltar">
+            ← Voltar às notas
+          </button>
+
+          <div class="painel">
+
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap">
+
+              <div>
+                <span class="eyebrow">Detalhes da nota</span>
+                <h2 id="detalhe-titulo">Nota</h2>
+              </div>
+
+              <div id="detalhe-tipo"></div>
+
+            </div>
+
+            <div class="dados-nota" id="detalhe-dados"></div>
+
+            <div class="formulario-seccao">
+              <h3>Conteúdo</h3>
+              <div class="conteudo-nota" id="detalhe-conteudo"></div>
+            </div>
+
+            <div class="acoes-detalhe" id="detalhe-acoes"></div>
+
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <script src="../js/api.js"></script>
+
+  <script>
+
+    // ============================================================
+    // SESSÃO
+    // ============================================================
+
+    const utilizador = utilizadorAtual();
+
+    if (!obterToken() || !utilizador) {
+      window.location.href = URL_LOGIN;
+    }
+
+    document.getElementById('nome-utilizador').textContent =
+      utilizador ? utilizador.nome : 'Administrador';
+
+    document.getElementById('avatar').textContent =
+      utilizador ? iniciais(utilizador.nome) : 'A';
+
+    document.getElementById('botao-sair').addEventListener('click', () => {
+      limparSessao();
+      window.location.href = URL_LOGIN;
+    });
+
+
+    // ============================================================
+    // VARIÁVEIS
+    // ============================================================
+
+    let notas = [];
+    let trabalhos = [];
+
+    let notaAtual = null;
+    let tipoFiltro = '';
+    let modoFormulario = 'criar';
+
+
+    // ============================================================
+    // MENSAGENS
+    // ============================================================
+
+    function mostrar(id, mensagem) {
+
+      const elemento = document.getElementById(id);
+
+      elemento.textContent = mensagem;
+
+      elemento.classList.remove('escondido');
+
+    }
+
+    function esconder(id) {
+
+      document.getElementById(id).classList.add('escondido');
+
+    }
+
+
+    // ============================================================
+    // NAVEGAÇÃO ENTRE VISTAS
+    // ============================================================
+
+    function mostrarVista(vista) {
+
+      document.getElementById('vista-lista').classList.add('escondido');
+
+      document.getElementById('vista-formulario').classList.add('escondido');
+
+      document.getElementById('vista-detalhe').classList.add('escondido');
+
+      document.getElementById(vista).classList.remove('escondido');
+
+      esconder('erro');
+      esconder('sucesso');
+
+      window.scrollTo({ top: 0 });
+
+    }
+
+    function voltarALista() {
+
+      notaAtual = null;
+
+      mostrarVista('vista-lista');
+
+      carregarNotas();
+
+    }
+
+    document.getElementById('botao-voltar')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-voltar-formulario')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-cancelar-formulario')
+      .addEventListener('click', voltarALista);
+
+
+    // ============================================================
+    // CARREGAR NOTAS
+    // ============================================================
+
+    async function carregarNotas() {
+
+      esconder('erro');
+
+      try {
+
+        notas = await pedidoApi('GET', '/notas');
+
+        desenharNotas();
+
+        atualizarIndicadores();
+
+      } catch (erro) {
+
+        document.getElementById('lista-notas').innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não foi possível carregar as notas.
+            </td>
+          </tr>
+        `;
+
+        mostrar('erro', erro.message);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // LISTAGEM DE NOTAS
+    // ============================================================
+
+    function desenharNotas() {
+
+      const termo = document.getElementById('pesquisa')
+        .value.trim().toLowerCase();
+
+      const filtradas = notas.filter((nota) => {
+
+        const tipo = nota.tipo || 'interna';
+
+        const correspondeTipo =
+          !tipoFiltro || tipo === tipoFiltro;
+
+        const correspondePesquisa = [
+          nota.titulo,
+          nota.conteudo,
+          nota.trabalho,
+          nota.id_trabalho,
+          nota.autor
+        ].some((valor) =>
+          String(valor || '').toLowerCase().includes(termo)
+        );
+
+        return correspondeTipo && correspondePesquisa;
+
+      });
+
+      const lista = document.getElementById('lista-notas');
+
+      if (!filtradas.length) {
+
+        lista.innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não existem notas para apresentar.
+            </td>
+          </tr>
+        `;
+
+        return;
+
+      }
+
+      lista.innerHTML = filtradas.map((nota) => {
+
+        const tipo = nota.tipo || 'interna';
+
+        const trabalho = nota.id_trabalho
+          ? `#${nota.id_trabalho}`
+          : '—';
+
+        return `
+          <tr class="clicavel" data-id="${nota.id_nota}">
+
+            <td>
+              <b>${escaparHtml(nota.titulo || 'Sem título')}</b>
+            </td>
+
+            <td>${escaparHtml(trabalho)}</td>
+
+            <td>${escaparHtml(nota.autor || '—')}</td>
+
+            <td>${formatarData(nota.data_criacao)}</td>
+
+            <td>
+              <span class="estado-nota nota-${tipo}">
+                ${tipo === 'externa' ? 'Externa' : 'Interna'}
+              </span>
+            </td>
+
+            <td class="seta">›</td>
+
+          </tr>
+        `;
+
+      }).join('');
+
+      lista.querySelectorAll('tr[data-id]').forEach((linha) => {
+
+        linha.addEventListener('click', () => {
+
+          abrirDetalhe(Number(linha.dataset.id));
+
+        });
+
+      });
+
+    }
+
+
+    // ============================================================
+    // INDICADORES
+    // ============================================================
+
+    function atualizarIndicadores() {
+
+      const internas = notas.filter((nota) =>
+        (nota.tipo || 'interna') === 'interna'
+      ).length;
+
+      const externas = notas.filter((nota) =>
+        nota.tipo === 'externa'
+      ).length;
+
+      document.getElementById('total-notas').textContent =
+        notas.length;
+
+      document.getElementById('notas-internas').textContent =
+        internas;
+
+      document.getElementById('notas-externas').textContent =
+        externas;
+
+    }
+
+
+    // ============================================================
+    // PESQUISA E FILTROS
+    // ============================================================
+
+    document.getElementById('pesquisa')
+      .addEventListener('input', desenharNotas);
+
+    document.querySelectorAll('#separadores button')
+      .forEach((botao) => {
+
+        botao.addEventListener('click', () => {
+
+          document.querySelectorAll('#separadores button')
+            .forEach((elemento) => {
+
+              elemento.classList.remove('ativo');
+
+            });
+
+          botao.classList.add('ativo');
+
+          tipoFiltro = botao.dataset.tipo;
+
+          desenharNotas();
+
+        });
+
+      });
+
+
+    // ============================================================
+    // CARREGAR TRABALHOS PARA ASSOCIAR À NOTA
+    // ============================================================
+
+    async function carregarTrabalhos() {
+
+      const seletor = document.getElementById('form-trabalho');
+
+      try {
+
+        trabalhos = await pedidoApi('GET', '/trabalhos');
+
+        seletor.innerHTML = `
+          <option value="">Sem trabalho associado</option>
+
+          ${trabalhos.map((trabalho) => `
+            <option value="${trabalho.id_trabalho}">
+              #${trabalho.id_trabalho} - ${escaparHtml(trabalho.paciente || 'Trabalho')}
+            </option>
+          `).join('')}
+
+        `;
+
+        if (notaAtual && modoFormulario === 'editar') {
+
+          seletor.value = notaAtual.id_trabalho || '';
+
+        }
+
+      } catch (erro) {
+
+        console.error('Não foi possível carregar os trabalhos:', erro);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // ABRIR FORMULÁRIO
+    // ============================================================
+
+    document.getElementById('botao-nova-nota')
+      .addEventListener('click', () => {
+
+        abrirFormulario('criar');
+
+      });
+
+    function abrirFormulario(modo, nota = null) {
+
+      modoFormulario = modo;
+
+      notaAtual = nota;
+
+      document.getElementById('form-nota').reset();
+
+      document.getElementById('titulo-formulario').textContent =
+        modo === 'editar'
+          ? 'Editar nota'
+          : 'Criar nota';
+
+      if (modo === 'editar' && nota) {
+
+        preencherFormulario(nota);
+
+      }
+
+      mostrarVista('vista-formulario');
+
+      carregarTrabalhos();
+
+    }
+
+
+    // ============================================================
+    // PREENCHER FORMULÁRIO
+    // ============================================================
+
+    function preencherFormulario(nota) {
+
+      document.getElementById('form-titulo').value =
+        nota.titulo || '';
+
+      document.getElementById('form-tipo').value =
+        nota.tipo || 'interna';
+
+      document.getElementById('form-trabalho').value =
+        nota.id_trabalho || '';
+
+      document.getElementById('form-conteudo').value =
+        nota.conteudo || '';
+
+      document.getElementById('form-visibilidade').value =
+        nota.visibilidade || 'interna';
+
+    }
+
+
+    // ============================================================
+    // SINCRONIZAR TIPO E VISIBILIDADE
+    // ============================================================
+
+    document.getElementById('form-tipo')
+      .addEventListener('change', (evento) => {
+
+        const tipo = evento.target.value;
+
+        document.getElementById('form-visibilidade').value =
+          tipo === 'externa' ? 'externa' : 'interna';
+
+      });
+          // ============================================================
+    // GUARDAR NOTA
+    // ============================================================
+
+    document.getElementById('form-nota')
+      .addEventListener('submit', (evento) => {
+
+        evento.preventDefault();
+
+        esconder('erro');
+        esconder('sucesso');
+
+        const dadosNota = {
+
+          titulo:
+            document.getElementById('form-titulo').value.trim(),
+
+          tipo:
+            document.getElementById('form-tipo').value,
+
+          id_trabalho:
+            document.getElementById('form-trabalho').value
+              ? Number(document.getElementById('form-trabalho').value)
+              : null,
+
+          conteudo:
+            document.getElementById('form-conteudo').value.trim(),
+
+          visibilidade:
+            document.getElementById('form-visibilidade').value
+
+        };
+
+        if (!dadosNota.titulo) {
+
+          mostrar('erro', 'É necessário indicar o título da nota.');
+
+          return;
+
+        }
+
+        if (!dadosNota.tipo) {
+
+          mostrar('erro', 'É necessário selecionar o tipo de nota.');
+
+          return;
+
+        }
+
+        if (!dadosNota.conteudo) {
+
+          mostrar('erro', 'É necessário preencher o conteúdo da nota.');
+
+          return;
+
+        }
+
+        console.log('Dados da nota preparados:', dadosNota);
+
+        mostrar(
+          'erro',
+          'A ligação para criar e editar notas será integrada com a API.'
+        );
+
+      });
+
+
+    // ============================================================
+    // CONSULTAR DETALHES DA NOTA
+    // ============================================================
+
+    async function abrirDetalhe(id) {
+
+      esconder('erro');
+      esconder('sucesso');
+
+      try {
+
+        notaAtual = await pedidoApi(
+          'GET',
+          `/notas/${id}`
+        );
+
+        desenharDetalhe();
+
+        mostrarVista('vista-detalhe');
+
+      } catch (erro) {
+
+        mostrar('erro', erro.message);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // APRESENTAR DETALHES DA NOTA
+    // ============================================================
+
+    function desenharDetalhe() {
+
+      const nota = notaAtual;
+
+      const tipo = nota.tipo || 'interna';
+
+      document.getElementById('detalhe-titulo').textContent =
+        nota.titulo || 'Nota';
+
+      document.getElementById('detalhe-tipo').innerHTML = `
+        <span class="estado-nota nota-${tipo}">
+          ${tipo === 'externa' ? 'Nota externa' : 'Nota interna'}
+        </span>
+      `;
+
+      const campos = [
+
+        ['Trabalho associado',
+          nota.id_trabalho ? `#${nota.id_trabalho}` : 'Sem trabalho associado'
+        ],
+
+        ['Autor', nota.autor],
+
+        ['Data de criação', formatarDataHora(nota.data_criacao)],
+
+        ['Última edição', formatarDataHora(nota.data_edicao)],
+
+        ['Visibilidade',
+          nota.visibilidade === 'externa'
+            ? 'Visível ao cliente'
+            : 'Apenas equipa interna'
+        ]
+
+      ];
+
+      document.getElementById('detalhe-dados').innerHTML =
+        campos.map(([nome, valor]) => `
+          <div>
+            <small>${escaparHtml(nome)}</small>
+            <b>${escaparHtml(valor || '—')}</b>
+          </div>
+        `).join('');
+
+      document.getElementById('detalhe-conteudo').textContent =
+        nota.conteudo || 'Sem conteúdo disponível.';
+
+      document.getElementById('detalhe-acoes').innerHTML = `
+
+        <button class="btn btn-primario" id="botao-editar-nota">
+          Editar nota
+        </button>
+
+      `;
+
+      document.getElementById('botao-editar-nota')
+        .addEventListener('click', () => {
+
+          abrirFormulario('editar', notaAtual);
+
+        });
+
+    }
+
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+
+    async function inicializarPagina() {
+
+      await carregarNotas();
+
+    }
+
+    inicializarPagina();
+
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materiais | Área do Administrador</title>
+
+  <link rel="stylesheet" href="../cliente/cliente.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+
+  <style>
+    .indicadores-materiais {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .indicador-material {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 18px;
+    }
+
+    .indicador-material small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 8px;
+    }
+
+    .indicador-material strong {
+      font-size: 25px;
+    }
+
+    .separadores {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .separadores button {
+      appearance: none;
+      border: 1px solid #e5e5e5;
+      background: #fff;
+      color: #222;
+      border-radius: 999px;
+      padding: 12px 21px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 400;
+      font-family: inherit;
+      line-height: 1.2;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .separadores button:hover {
+      background: #f3f3f3;
+    }
+
+    .separadores button.ativo {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+
+    .separadores button.ativo:hover {
+      background: #222;
+    }
+
+    .voltar {
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .grelha-formulario {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grelha-formulario .campo-completo {
+      grid-column: 1 / -1;
+    }
+
+    .formulario-seccao {
+      border-top: 1px solid var(--borda);
+      padding-top: 20px;
+      margin-top: 24px;
+    }
+
+    .formulario-seccao:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .formulario-seccao h3 {
+      margin-bottom: 16px;
+    }
+
+    .acoes-formulario {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .estado-material {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .estado-disponivel {
+      background: #e7f3e9;
+      color: #28743a;
+    }
+
+    .estado-baixo {
+      background: #fff1d6;
+      color: #946200;
+    }
+
+    .estado-esgotado {
+      background: #f8e4e4;
+      color: #a52b2b;
+    }
+
+    .estado-inativo {
+      background: #f1eeee;
+      color: #777;
+    }
+
+    .dados-material {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .dados-material > div {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .dados-material small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 5px;
+    }
+
+    .dados-material b {
+      overflow-wrap: anywhere;
+    }
+
+    .acoes-detalhe {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .stock-baixo {
+      color: #946200;
+      font-weight: 600;
+    }
+
+    .stock-esgotado {
+      color: #a52b2b;
+      font-weight: 600;
+    }
+
+    @media (max-width: 800px) {
+      .indicadores-materiais {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .grelha-formulario,
+      .dados-material {
+        grid-template-columns: 1fr;
+      }
+
+      .grelha-formulario .campo-completo {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .indicadores-materiais {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="dashboard-admin">
+
+  <div class="portal">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+      <div class="sidebar-logo">
+        <img src="../../imagens/logo final_transparentev2.png"
+             alt="Laboratório Catarina Domingos">
+      </div>
+
+      <p class="menu-title">Área administrativa</p>
+
+      <nav class="sidebar-menu">
+
+        <a href="dashboard.html" class="menu-item">
+          <i data-lucide="house"></i>
+          Dashboard
+        </a>
+
+        <a href="clientes.html" class="menu-item">
+          <i data-lucide="users"></i>
+          Clientes
+        </a>
+
+        <a href="colaboradores.html" class="menu-item">
+          <i data-lucide="users-round"></i>
+          Colaboradores
+        </a>
+
+        <a href="pacientes.html" class="menu-item">
+          <i data-lucide="user-round"></i>
+          Pacientes
+        </a>
+
+        <a href="trabalhos.html" class="menu-item">
+          <i data-lucide="file-text"></i>
+          Trabalhos
+        </a>
+
+        <a href="materiais.html" class="menu-item active">
+          <i data-lucide="boxes"></i>
+          Materiais
+        </a>
+
+        <a href="notas.html" class="menu-item">
+          <i data-lucide="notebook-text"></i>
+          Notas
+        </a>
+
+        <a href="perfis.html" class="menu-item">
+          <i data-lucide="contact-round"></i>
+          Perfis
+        </a>
+
+        <a href="contas.html" class="menu-item">
+          <i data-lucide="user-cog"></i>
+          Contas
+        </a>
+
+        <a href="permissoes.html" class="menu-item">
+          <i data-lucide="shield-check"></i>
+          Permissões
+        </a>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="help-card">
+          <i data-lucide="circle-help"></i>
+          <h3>Precisa de ajuda?</h3>
+          <p>A nossa equipa responde.</p>
+          <a href="../../index.html#contactos">Contactar</a>
+        </div>
+
+        <button class="logout-button" id="botao-sair">
+          <i data-lucide="log-out"></i>
+          Terminar sessão
+        </button>
+
+      </div>
+
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="conteudo-principal">
+
+      <header class="topo">
+
+        <div>
+          <small>Laboratório Catarina Domingos</small>
+          <h1>Materiais</h1>
+        </div>
+
+        <div class="utilizador">
+          <div class="avatar" id="avatar">A</div>
+
+          <div class="nome">
+            <b id="nome-utilizador">Administrador</b>
+            <span>Administrador</span>
+          </div>
+        </div>
+
+      </header>
+
+      <main class="pagina">
+
+        <div class="alerta sucesso escondido" id="sucesso"></div>
+        <div class="alerta erro escondido" id="erro"></div>
+
+        <!-- LISTAGEM DE MATERIAIS -->
+        <section id="vista-lista">
+
+          <div class="ferramentas">
+
+            <div class="pesquisa">
+              <input
+                type="search"
+                id="pesquisa"
+                placeholder="Pesquisar por material ou categoria..."
+              >
+            </div>
+
+            <button class="btn btn-primario" id="botao-novo-material">
+              + Adicionar material
+            </button>
+
+          </div>
+
+          <div class="indicadores-materiais">
+
+            <div class="indicador-material">
+              <small>Total de materiais</small>
+              <strong id="total-materiais">0</strong>
+            </div>
+
+            <div class="indicador-material">
+              <small>Materiais com stock baixo</small>
+              <strong id="materiais-stock-baixo">0</strong>
+            </div>
+
+            <div class="indicador-material">
+              <small>Materiais esgotados</small>
+              <strong id="materiais-esgotados">0</strong>
+            </div>
+
+          </div>
+
+          <div class="separadores" id="separadores">
+            <button data-estado="" class="ativo">Todos</button>
+            <button data-estado="disponivel">Disponíveis</button>
+            <button data-estado="baixo">Stock baixo</button>
+            <button data-estado="esgotado">Esgotados</button>
+            <button data-estado="inativo">Inativos</button>
+          </div>
+
+          <div class="tabela-caixa">
+
+            <table class="tabela">
+
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Categoria</th>
+                  <th>Quantidade</th>
+                  <th>Stock mínimo</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+
+              <tbody id="lista-materiais">
+                <tr>
+                  <td colspan="6" class="vazio">
+                    A carregar materiais...
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </section>
+
+        <!-- FORMULÁRIO DE MATERIAL -->
+        <section id="vista-formulario" class="escondido">
+
+          <button class="voltar" id="botao-voltar-formulario">
+            ← Voltar aos materiais
+          </button>
+
+          <div class="painel">
+
+            <span class="eyebrow">Gestão de materiais</span>
+
+            <h2 id="titulo-formulario">Adicionar material</h2>
+
+            <form class="formulario" id="form-material">
+
+              <div class="formulario-seccao">
+
+                <h3>Identificação do material</h3>
+
+                <div class="grelha-formulario">
+
+                  <label>Nome do material
+                    <input
+                      type="text"
+                      id="form-nome"
+                      name="nome"
+                      required
+                    >
+                  </label>
+
+                  <label>Referência
+                    <input
+                      type="text"
+                      id="form-referencia"
+                      name="referencia"
+                    >
+                  </label>
+
+                  <label>Categoria
+                    <input
+                      type="text"
+                      id="form-categoria"
+                      name="categoria"
+                      placeholder="Ex.: Cerâmica, resina, metal..."
+                    >
+                  </label>
+
+                  <label>Fornecedor
+                    <input
+                      type="text"
+                      id="form-fornecedor"
+                      name="fornecedor"
+                    >
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Gestão de stock</h3>
+
+                <div class="grelha-formulario">
+
+                  <label>Quantidade disponível
+                    <input
+                      type="number"
+                      id="form-quantidade"
+                      name="quantidade"
+                      min="0"
+                      step="any"
+                      required
+                    >
+                  </label>
+
+                  <label>Unidade de medida
+                    <select id="form-unidade" name="unidade" required>
+                      <option value="">Selecionar unidade</option>
+                      <option value="un">Unidade</option>
+                      <option value="g">Gramas (g)</option>
+                      <option value="kg">Quilogramas (kg)</option>
+                      <option value="ml">Mililitros (ml)</option>
+                      <option value="l">Litros (l)</option>
+                      <option value="m">Metros (m)</option>
+                      <option value="caixa">Caixa</option>
+                      <option value="outro">Outro</option>
+                    </select>
+                  </label>
+
+                  <label>Stock mínimo
+                    <input
+                      type="number"
+                      id="form-stock-minimo"
+                      name="stock_minimo"
+                      min="0"
+                      step="any"
+                    >
+                  </label>
+
+                  <label>Estado
+                    <select id="form-estado" name="estado">
+                      <option value="ativo">Ativo</option>
+                      <option value="inativo">Inativo</option>
+                    </select>
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Informação adicional</h3>
+
+                <label>Observações
+                  <textarea
+                    id="form-observacoes"
+                    name="observacoes"
+                    rows="4"
+                  ></textarea>
+                </label>
+
+              </div>
+
+              <div class="acoes-formulario">
+
+                <button class="btn btn-primario" type="submit">
+                  Guardar material
+                </button>
+
+                <button
+                  class="btn btn-secundario"
+                  type="button"
+                  id="botao-cancelar-formulario"
+                >
+                  Cancelar
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </section>
+                <!-- DETALHES DO MATERIAL -->
+        <section id="vista-detalhe" class="escondido">
+
+          <button class="voltar" id="botao-voltar">
+            ← Voltar aos materiais
+          </button>
+
+          <div class="painel">
+
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap">
+
+              <div>
+                <span class="eyebrow">Ficha de material</span>
+                <h2 id="detalhe-nome">Material</h2>
+              </div>
+
+              <div id="detalhe-estado"></div>
+
+            </div>
+
+            <div class="dados-material" id="detalhe-dados"></div>
+
+            <div class="acoes-detalhe" id="detalhe-acoes"></div>
+
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <script src="../js/api.js"></script>
+
+  <script>
+
+    // ============================================================
+    // SESSÃO
+    // ============================================================
+
+    const utilizador = utilizadorAtual();
+
+    if (!obterToken() || !utilizador) {
+      window.location.href = URL_LOGIN;
+    }
+
+    document.getElementById('nome-utilizador').textContent =
+      utilizador ? utilizador.nome : 'Administrador';
+
+    document.getElementById('avatar').textContent =
+      utilizador ? iniciais(utilizador.nome) : 'A';
+
+    document.getElementById('botao-sair').addEventListener('click', () => {
+      limparSessao();
+      window.location.href = URL_LOGIN;
+    });
+
+
+    // ============================================================
+    // VARIÁVEIS
+    // ============================================================
+
+    let materiais = [];
+    let materialAtual = null;
+    let estadoFiltro = '';
+    let modoFormulario = 'criar';
+
+
+    // ============================================================
+    // MENSAGENS
+    // ============================================================
+
+    function mostrar(id, mensagem) {
+
+      const elemento = document.getElementById(id);
+
+      elemento.textContent = mensagem;
+
+      elemento.classList.remove('escondido');
+
+    }
+
+    function esconder(id) {
+
+      document.getElementById(id).classList.add('escondido');
+
+    }
+
+
+    // ============================================================
+    // NAVEGAÇÃO ENTRE VISTAS
+    // ============================================================
+
+    function mostrarVista(vista) {
+
+      document.getElementById('vista-lista').classList.add('escondido');
+
+      document.getElementById('vista-formulario').classList.add('escondido');
+
+      document.getElementById('vista-detalhe').classList.add('escondido');
+
+      document.getElementById(vista).classList.remove('escondido');
+
+      esconder('erro');
+      esconder('sucesso');
+
+      window.scrollTo({ top: 0 });
+
+    }
+
+    function voltarALista() {
+
+      materialAtual = null;
+
+      mostrarVista('vista-lista');
+
+      carregarMateriais();
+
+    }
+
+    document.getElementById('botao-voltar')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-voltar-formulario')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-cancelar-formulario')
+      .addEventListener('click', voltarALista);
+
+
+    // ============================================================
+    // ESTADO DO MATERIAL
+    // ============================================================
+
+    function obterEstadoMaterial(material) {
+
+      if (material.estado === 'inativo') {
+        return 'inativo';
+      }
+
+      const quantidade = Number(material.quantidade || 0);
+
+      const minimo = Number(material.stock_minimo || 0);
+
+      if (quantidade <= 0) {
+        return 'esgotado';
+      }
+
+      if (quantidade <= minimo) {
+        return 'baixo';
+      }
+
+      return 'disponivel';
+
+    }
+
+    function etiquetaEstadoMaterial(estado) {
+
+      const etiquetas = {
+
+        disponivel: 'Disponível',
+
+        baixo: 'Stock baixo',
+
+        esgotado: 'Esgotado',
+
+        inativo: 'Inativo'
+
+      };
+
+      return `
+        <span class="estado-material estado-${estado}">
+          ${etiquetas[estado] || '—'}
+        </span>
+      `;
+
+    }
+
+
+    // ============================================================
+    // CARREGAR MATERIAIS
+    // ============================================================
+
+    async function carregarMateriais() {
+
+      esconder('erro');
+
+      try {
+
+        materiais = await pedidoApi('GET', '/materiais');
+
+        desenharMateriais();
+
+        atualizarIndicadores();
+
+      } catch (erro) {
+
+        document.getElementById('lista-materiais').innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não foi possível carregar os materiais.
+            </td>
+          </tr>
+        `;
+
+        mostrar('erro', erro.message);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // LISTAGEM DE MATERIAIS
+    // ============================================================
+
+    function desenharMateriais() {
+
+      const termo = document.getElementById('pesquisa')
+        .value.trim().toLowerCase();
+
+      const filtrados = materiais.filter((material) => {
+
+        const estado = obterEstadoMaterial(material);
+
+        const correspondeEstado =
+          !estadoFiltro || estado === estadoFiltro;
+
+        const correspondePesquisa = [
+          material.nome,
+          material.referencia,
+          material.categoria,
+          material.fornecedor
+        ].some((valor) =>
+          String(valor || '').toLowerCase().includes(termo)
+        );
+
+        return correspondeEstado && correspondePesquisa;
+
+      });
+
+      const lista = document.getElementById('lista-materiais');
+
+      if (!filtrados.length) {
+
+        lista.innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não existem materiais para apresentar.
+            </td>
+          </tr>
+        `;
+
+        return;
+
+      }
+
+      lista.innerHTML = filtrados.map((material) => {
+
+        const estado = obterEstadoMaterial(material);
+
+        const quantidade = Number(material.quantidade || 0);
+
+        const minimo = Number(material.stock_minimo || 0);
+
+        let classeStock = '';
+
+        if (estado === 'esgotado') {
+          classeStock = 'stock-esgotado';
+        } else if (estado === 'baixo') {
+          classeStock = 'stock-baixo';
+        }
+
+        return `
+          <tr class="clicavel" data-id="${material.id_material}">
+
+            <td>
+              <b>${escaparHtml(material.nome || '—')}</b>
+            </td>
+
+            <td>${escaparHtml(material.categoria || '—')}</td>
+
+            <td class="${classeStock}">
+              ${quantidade} ${escaparHtml(material.unidade || '')}
+            </td>
+
+            <td>
+              ${minimo} ${escaparHtml(material.unidade || '')}
+            </td>
+
+            <td>
+              ${etiquetaEstadoMaterial(estado)}
+            </td>
+
+            <td class="seta">›</td>
+
+          </tr>
+        `;
+
+      }).join('');
+
+      lista.querySelectorAll('tr[data-id]').forEach((linha) => {
+
+        linha.addEventListener('click', () => {
+
+          abrirDetalhe(Number(linha.dataset.id));
+
+        });
+
+      });
+
+    }
+
+
+    // ============================================================
+    // INDICADORES
+    // ============================================================
+
+    function atualizarIndicadores() {
+
+      const stockBaixo = materiais.filter((material) =>
+        obterEstadoMaterial(material) === 'baixo'
+      ).length;
+
+      const esgotados = materiais.filter((material) =>
+        obterEstadoMaterial(material) === 'esgotado'
+      ).length;
+
+      document.getElementById('total-materiais').textContent =
+        materiais.length;
+
+      document.getElementById('materiais-stock-baixo').textContent =
+        stockBaixo;
+
+      document.getElementById('materiais-esgotados').textContent =
+        esgotados;
+
+    }
+
+
+    // ============================================================
+    // PESQUISA E FILTROS
+    // ============================================================
+
+    document.getElementById('pesquisa')
+      .addEventListener('input', desenharMateriais);
+
+    document.querySelectorAll('#separadores button')
+      .forEach((botao) => {
+
+        botao.addEventListener('click', () => {
+
+          document.querySelectorAll('#separadores button')
+            .forEach((elemento) => {
+
+              elemento.classList.remove('ativo');
+
+            });
+
+          botao.classList.add('ativo');
+
+          estadoFiltro = botao.dataset.estado;
+
+          desenharMateriais();
+
+        });
+
+      });
+
+
+    // ============================================================
+    // ABRIR FORMULÁRIO
+    // ============================================================
+
+    document.getElementById('botao-novo-material')
+      .addEventListener('click', () => {
+
+        abrirFormulario('criar');
+
+      });
+
+    function abrirFormulario(modo, material = null) {
+
+      modoFormulario = modo;
+
+      materialAtual = material;
+
+      document.getElementById('form-material').reset();
+
+      document.getElementById('titulo-formulario').textContent =
+        modo === 'editar'
+          ? 'Editar material'
+          : 'Adicionar material';
+
+      if (modo === 'editar' && material) {
+
+        preencherFormulario(material);
+
+      }
+
+      mostrarVista('vista-formulario');
+
+    }
+
+
+    // ============================================================
+    // PREENCHER FORMULÁRIO
+    // ============================================================
+
+    function preencherFormulario(material) {
+
+      document.getElementById('form-nome').value =
+        material.nome || '';
+
+      document.getElementById('form-referencia').value =
+        material.referencia || '';
+
+      document.getElementById('form-categoria').value =
+        material.categoria || '';
+
+      document.getElementById('form-fornecedor').value =
+        material.fornecedor || '';
+
+      document.getElementById('form-quantidade').value =
+        material.quantidade ?? 0;
+
+      document.getElementById('form-unidade').value =
+        material.unidade || '';
+
+      document.getElementById('form-stock-minimo').value =
+        material.stock_minimo ?? 0;
+
+      document.getElementById('form-estado').value =
+        material.estado || 'ativo';
+
+      document.getElementById('form-observacoes').value =
+        material.observacoes || '';
+
+    }
+        // ============================================================
+    // GUARDAR MATERIAL
+    // ============================================================
+
+    document.getElementById('form-material')
+      .addEventListener('submit', (evento) => {
+
+        evento.preventDefault();
+
+        esconder('erro');
+        esconder('sucesso');
+
+        const dadosMaterial = {
+
+          nome: document.getElementById('form-nome').value.trim(),
+
+          referencia:
+            document.getElementById('form-referencia').value.trim(),
+
+          categoria:
+            document.getElementById('form-categoria').value.trim(),
+
+          fornecedor:
+            document.getElementById('form-fornecedor').value.trim(),
+
+          quantidade:
+            Number(document.getElementById('form-quantidade').value),
+
+          unidade:
+            document.getElementById('form-unidade').value,
+
+          stock_minimo:
+            Number(document.getElementById('form-stock-minimo').value || 0),
+
+          estado:
+            document.getElementById('form-estado').value,
+
+          observacoes:
+            document.getElementById('form-observacoes').value.trim()
+
+        };
+
+        if (!dadosMaterial.nome) {
+
+          mostrar('erro', 'É necessário indicar o nome do material.');
+
+          return;
+
+        }
+
+        if (dadosMaterial.quantidade < 0 ||
+            dadosMaterial.stock_minimo < 0) {
+
+          mostrar('erro', 'As quantidades não podem ser negativas.');
+
+          return;
+
+        }
+
+        if (!dadosMaterial.unidade) {
+
+          mostrar('erro', 'É necessário selecionar uma unidade de medida.');
+
+          return;
+
+        }
+
+        console.log('Dados do material preparados:', dadosMaterial);
+
+        mostrar(
+          'erro',
+          'A ligação para guardar e editar materiais será integrada com a API.'
+        );
+
+      });
+
+
+    // ============================================================
+    // CONSULTAR DETALHES DO MATERIAL
+    // ============================================================
+
+    async function abrirDetalhe(id) {
+
+      esconder('erro');
+      esconder('sucesso');
+
+      try {
+
+        materialAtual = await pedidoApi(
+          'GET',
+          `/materiais/${id}`
+        );
+
+        desenharDetalhe();
+
+        mostrarVista('vista-detalhe');
+
+      } catch (erro) {
+
+        mostrar('erro', erro.message);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // APRESENTAR DETALHES DO MATERIAL
+    // ============================================================
+
+    function desenharDetalhe() {
+
+      const material = materialAtual;
+
+      const estado = obterEstadoMaterial(material);
+
+      document.getElementById('detalhe-nome').textContent =
+        material.nome || 'Material';
+
+      document.getElementById('detalhe-estado').innerHTML =
+        etiquetaEstadoMaterial(estado);
+
+      const campos = [
+
+        ['Nome do material', material.nome],
+
+        ['Referência', material.referencia],
+
+        ['Categoria', material.categoria],
+
+        ['Fornecedor', material.fornecedor],
+
+        [
+          'Quantidade disponível',
+          `${material.quantidade ?? 0} ${material.unidade || ''}`
+        ],
+
+        [
+          'Stock mínimo',
+          `${material.stock_minimo ?? 0} ${material.unidade || ''}`
+        ],
+
+        ['Unidade de medida', material.unidade],
+
+        ['Estado', estado === 'disponivel'
+          ? 'Disponível'
+          : estado === 'baixo'
+            ? 'Stock baixo'
+            : estado === 'esgotado'
+              ? 'Esgotado'
+              : 'Inativo'
+        ],
+
+        ['Observações', material.observacoes]
+
+      ];
+
+      document.getElementById('detalhe-dados').innerHTML =
+        campos.map(([nome, valor]) => `
+          <div>
+            <small>${escaparHtml(nome)}</small>
+            <b>${escaparHtml(valor || '—')}</b>
+          </div>
+        `).join('');
+
+      document.getElementById('detalhe-acoes').innerHTML = `
+
+        <button class="btn btn-primario" id="botao-editar-material">
+          Editar material
+        </button>
+
+        <button class="btn btn-secundario" id="botao-alterar-estado">
+          ${material.estado === 'inativo'
+            ? 'Ativar material'
+            : 'Desativar material'}
+        </button>
+
+      `;
+
+      document.getElementById('botao-editar-material')
+        .addEventListener('click', () => {
+
+          abrirFormulario('editar', materialAtual);
+
+        });
+
+      document.getElementById('botao-alterar-estado')
+        .addEventListener('click', alterarEstadoMaterial);
+
+    }
+
+
+    // ============================================================
+    // ALTERAR ESTADO DO MATERIAL
+    // ============================================================
+
+    function alterarEstadoMaterial() {
+
+      const estadoAtual = materialAtual.estado || 'ativo';
+
+      const novoEstado =
+        estadoAtual === 'ativo' ? 'inativo' : 'ativo';
+
+      const mensagem =
+        novoEstado === 'inativo'
+          ? 'Tens a certeza de que pretendes desativar este material?'
+          : 'Tens a certeza de que pretendes ativar este material?';
+
+      if (!confirm(mensagem)) return;
+
+      const dados = {
+        estado: novoEstado
+      };
+
+      console.log('Alteração do estado do material:', dados);
+
+      mostrar(
+        'erro',
+        'A alteração do estado será ligada à API.'
+      );
+
+    }
+
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+
+    async function inicializarPagina() {
+
+      await carregarMateriais();
+
+    }
+
+    inicializarPagina();
+
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+</body>
+</html>
