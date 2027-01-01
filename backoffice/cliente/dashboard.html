@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Portal do Cliente | LCD</title>
+
+    <link rel="stylesheet" href="cliente.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
+
+        <p class="menu-title">Portal do cliente</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="#" class="menu-item active">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="novo-trabalho.html" class="menu-item">
+                <i data-lucide="plus"></i>
+                Novo trabalho
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="bell"></i>
+                Notificações
+                <span class="notification-count" hidden>0</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <i data-lucide="circle-help"></i>
+                <h3>Precisa de ajuda?</h3>
+                <p>A nossa equipa responde.</p>
+                <a href="../../index.html#contactos">Contactar</a>
+            </div>
+
+            <button class="logout-button" id="logout">
+                <i data-lucide="log-out"></i>
+                Terminar sessão
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-content">
+
+        <!-- CABEÇALHO -->
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-label">Portal do cliente</p>
+                <h1>Visão geral</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <button class="notification-button"
+                        aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="user-avatar" id="user-avatar">C</div>
+
+                <div class="user-info">
+                    <strong id="client-name">Cliente</strong>
+                    <span>Cliente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD -->
+        <section class="dashboard">
+
+            <div class="welcome-section">
+
+                <div>
+                    <p class="welcome-label" id="welcome-name">
+                        Olá, cliente
+                    </p>
+
+                    <h2>Bem-vindo à área do cliente</h2>
+
+                    <p class="welcome-description">
+                        Acompanhe os trabalhos e mantenha toda
+                        a comunicação num só lugar.
+                    </p>
+                </div>
+
+                <button class="new-work-button"
+                        onclick="window.location.href='novo-trabalho.html'">
+                    <i data-lucide="plus"></i>
+                    Novo trabalho
+                </button>
+
+            </div>
+
+
+            <!-- CARTÕES DE ESTATÍSTICAS -->
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <strong id="total-trabalhos">0</strong>
+                        <div class="stat-icon">
+                            <i data-lucide="box"></i>
+                        </div>
+                    </div>
+                    <p>Total de trabalhos</p>
+                    <small>Todos os trabalhos</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <strong id="em-producao">0</strong>
+                        <div class="stat-icon">
+                            <i data-lucide="clock"></i>
+                        </div>
+                    </div>
+                    <p>Em produção</p>
+                    <small>Trabalhos em execução</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <strong id="pendentes">0</strong>
+                        <div class="stat-icon">
+                            <i data-lucide="bell"></i>
+                        </div>
+                    </div>
+                    <p>A aguardar ação</p>
+                    <small>Ver pendentes</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <strong id="concluidos">0</strong>
+                        <div class="stat-icon">
+                            <i data-lucide="circle-check"></i>
+                        </div>
+                    </div>
+                    <p>Concluídos</p>
+                    <small>Trabalhos finalizados</small>
+                </article>
+
+            </div>
+
+
+            <!-- TRABALHOS RECENTES E ATIVIDADE -->
+            <div class="dashboard-grid">
+
+                <section class="panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Trabalhos recentes</h3>
+                            <p>Atualizações dos casos em curso.</p>
+                        </div>
+
+                        <a href="#" class="view-all">
+                            Ver todos
+                            <i data-lucide="arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="table-container">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Referência</th>
+                                    <th>Paciente</th>
+                                    <th>Tipo</th>
+                                    <th>Entrega</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recent-works">
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        Ainda não existem trabalhos apresentados.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ATIVIDADE RECENTE -->
+                <section class="panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Atividade</h3>
+                            <p>Últimas atualizações.</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-list" id="activity-list">
+
+                        <p class="empty-state">
+                            Ainda não existem atualizações.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="cliente.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+</html>

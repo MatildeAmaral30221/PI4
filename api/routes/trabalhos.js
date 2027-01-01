@@ -129,6 +129,12 @@ router.get('/:id', async (req, res) => {
     );
     trabalho.materiais = materiais.rows;
 
+    // O cliente não pode consultar informações internas das etapas
+    if (req.utilizador.perfil === 'cliente') {
+        trabalho.etapas = [];
+        return res.json(trabalho);
+    }
+    
     // Etapas (histórico de execução), da mais antiga para a mais recente
     const etapas = await pool.query(
       `SELECT et.id_etapa, et.id_tipo_etapa, te.nome_etapa, et.estado_etapa,

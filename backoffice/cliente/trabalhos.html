@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Trabalhos | LCD</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="cliente.css">
+    <link rel="stylesheet" href="trabalhos.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body>
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
+
+        <p class="menu-title">Portal do cliente</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html" class="menu-item">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item active">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="novo-trabalho.html" class="menu-item">
+                <i data-lucide="plus"></i>
+                Novo trabalho
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="bell"></i>
+                Notificações
+                <span class="notification-count" hidden>0</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+
+                <i data-lucide="circle-help"></i>
+
+                <h3>Precisa de ajuda?</h3>
+
+                <p>A nossa equipa responde.</p>
+
+                <a href="../../index.html#contactos">
+                    Contactar
+                </a>
+
+            </div>
+
+            <button type="button" class="logout-button" id="logout">
+
+                <i data-lucide="log-out"></i>
+
+                Terminar sessão
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <main class="main-content">
+
+
+        <!-- CABEÇALHO -->
+
+        <header class="topbar">
+
+            <div>
+
+                <p class="topbar-label">Portal do cliente</p>
+
+                <h1>Trabalhos</h1>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <button type="button"
+                        class="notification-button"
+                        aria-label="Notificações">
+
+                    <i data-lucide="bell"></i>
+
+                </button>
+
+                <div class="user-avatar" id="user-avatar">
+                    C
+                </div>
+
+                <div class="user-info">
+
+                    <strong id="client-name">Cliente</strong>
+
+                    <span>Cliente</span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PÁGINA DE TRABALHOS -->
+
+        <section class="works-page">
+
+
+            <!-- INTRODUÇÃO -->
+
+            <div class="works-heading">
+
+                <div>
+
+                    <h2>Os meus trabalhos</h2>
+
+                    <p>
+                        Consulte e acompanhe os seus trabalhos
+                        no laboratório.
+                    </p>
+
+                </div>
+
+                <a href="novo-trabalho.html" class="create-work-button">
+
+                    <i data-lucide="plus"></i>
+
+                    Novo trabalho
+
+                </a>
+
+            </div>
+
+
+            <!-- LISTAGEM -->
+
+            <div class="works-card">
+
+
+                <!-- PESQUISA E FILTROS -->
+
+                <div class="works-toolbar">
+
+                    <div class="search-box">
+
+                        <i data-lucide="search"></i>
+
+                        <input
+                            type="search"
+                            id="search-work"
+                            aria-label="Pesquisar trabalhos"
+                            placeholder="Pesquisar trabalho...">
+
+                    </div>
+
+                    <div class="works-filters">
+
+                        <select id="filter-status"
+                                aria-label="Filtrar por estado">
+
+                            <option value="">
+                                Todos os estados
+                            </option>
+
+                            <option value="pendente">
+                                A aguardar aceitação
+                            </option>
+
+                            <option value="disponivel">
+                                Aceite
+                            </option>
+
+                            <option value="encaminhado">
+                                Encaminhado
+                            </option>
+
+                            <option value="em_execucao">
+                                Em produção
+                            </option>
+
+                            <option value="standby">
+                                Em espera
+                            </option>
+
+                            <option value="finalizado">
+                                Concluído
+                            </option>
+
+                        </select>
+
+                        <select id="filter-nature"
+                                aria-label="Filtrar por natureza">
+
+                            <option value="">
+                                Todas as naturezas
+                            </option>
+
+                            <option value="fisico">
+                                Físico
+                            </option>
+
+                            <option value="digital">
+                                Digital
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TABELA -->
+
+                <div class="works-table-wrapper">
+
+                    <table class="works-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Referência</th>
+
+                                <th>Paciente</th>
+
+                                <th>Tipo de trabalho</th>
+
+                                <th>Natureza</th>
+
+                                <th>Estado</th>
+
+                                <th>Data limite</th>
+
+                                <th>Ações</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="works-list">
+
+                            <tr>
+
+                                <td colspan="7" class="empty-table">
+
+                                    A carregar trabalhos...
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- RODAPÉ DA TABELA -->
+
+                <div class="works-footer">
+
+                    <p id="works-count" role="status">
+                        A carregar trabalhos...
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="trabalhos.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>

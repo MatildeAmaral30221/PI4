@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Novo trabalho | LCD</title>
+
+    <link rel="stylesheet" href="cliente.css">
+    <link rel="stylesheet" href="../odontograma/odontograma.css">
+    <link rel="stylesheet" href="novo-trabalho.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
+
+        <p class="menu-title">Portal do cliente</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html" class="menu-item">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="novo-trabalho.html" class="menu-item active">
+                <i data-lucide="plus"></i>
+                Novo trabalho
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="bell"></i>
+                Notificações
+                <span class="notification-count" hidden>0</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <i data-lucide="circle-help"></i>
+                <h3>Precisa de ajuda?</h3>
+                <p>A nossa equipa responde.</p>
+                <a href="../../index.html#contactos">Contactar</a>
+            </div>
+
+            <button type="button" class="logout-button" id="logout">
+                <i data-lucide="log-out"></i>
+                Terminar sessão
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-content">
+
+        <!-- CABEÇALHO -->
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-label">Portal do cliente</p>
+                <h1>Novo trabalho</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <button type="button"
+                        class="notification-button"
+                        aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="user-avatar" id="user-avatar">C</div>
+
+                <div class="user-info">
+                    <strong id="client-name">Cliente</strong>
+                    <span>Cliente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTEÚDO DA PÁGINA -->
+        <section class="new-work-page">
+
+            <div class="page-intro">
+
+                <a href="dashboard.html" class="back-link">
+                    <i data-lucide="arrow-left"></i>
+                    Voltar ao Dashboard
+                </a>
+
+                <h2>Novo trabalho</h2>
+
+                <p>
+                    Preencha os dados abaixo para enviar
+                    um novo pedido ao laboratório.
+                </p>
+
+            </div>
+
+
+            <!-- FORMULÁRIO -->
+            <form id="new-work-form">
+
+
+                <!-- 1. DADOS DO PACIENTE -->
+                <section class="form-section">
+
+                    <div class="form-section-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="user-round"></i>
+                        </div>
+
+                        <div>
+                            <h3>Dados do paciente</h3>
+                            <p>Identificação do paciente e do médico responsável.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-field full-width">
+
+    <div class="field-heading">
+
+        <label for="medico">
+            Médico responsável <span>*</span>
+        </label>
+
+        <button type="button" id="adicionar-medico"
+                class="add-doctor-button">
+            <i data-lucide="plus"></i>
+            Adicionar médico
+        </button>
+
+    </div>
+
+    <select id="medico" name="id_medico" required>
+        <option value="">Selecionar médico</option>
+    </select>
+
+    <!-- Registo de um novo médico -->
+
+    <div id="novo-medico" class="doctor-panel" hidden>
+
+        <h4>Adicionar novo médico</h4>
+
+        <p>Preencha os dados do médico responsável.</p>
+
+        <div class="form-grid">
+
+            <div class="form-field full-width">
+                <label for="medico-nome">Nome completo *</label>
+
+                <input type="text"
+                       id="medico-nome"
+                       placeholder="Nome do médico">
+            </div>
+
+            <div class="form-field">
+                <label for="medico-email">Email</label>
+
+                <input type="email"
+                       id="medico-email"
+                       placeholder="Email do médico">
+            </div>
+
+            <div class="form-field">
+                <label for="medico-telefone">Telefone</label>
+
+                <input type="tel"
+                       id="medico-telefone"
+                       placeholder="Contacto telefónico">
+            </div>
+
+                </div>
+
+                <p id="medico-message" role="status" hidden></p>
+
+                <div class="doctor-actions">
+
+                    <button type="button"
+                            id="cancelar-medico"
+                            class="cancel-button">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            id="guardar-medico"
+                            class="submit-button">
+                        Guardar médico
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+                        <div class="form-field full-width">
+
+                            <label for="paciente">
+                                Nome do paciente <span>*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="paciente"
+                                   name="paciente"
+                                   placeholder="Nome completo do paciente"
+                                   required>
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="sexo">
+                                Sexo <span>*</span>
+                            </label>
+
+                            <select id="sexo" name="sexo" required>
+                                <option value="">Selecionar</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Feminino">Feminino</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="idade">
+                                Idade <span>*</span>
+                            </label>
+
+                            <input type="number"
+                                   id="idade"
+                                   name="idade"
+                                   min="0"
+                                   step="1"
+                                   placeholder="Idade do paciente"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 2. DADOS DO TRABALHO -->
+                <section class="form-section">
+
+                    <div class="form-section-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+
+                        <div>
+                            <h3>Dados do trabalho</h3>
+                            <p>Características e especificações do pedido.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+
+                            <label for="tipo-trabalho">
+                                Tipo de trabalho <span>*</span>
+                            </label>
+
+                            <select id="tipo-trabalho"
+                                    name="id_tipo_trabalho"
+                                    required>
+
+                                <option value="">
+                                    Selecionar tipo de trabalho
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="natureza">
+                                Natureza do trabalho <span>*</span>
+                            </label>
+
+                            <select id="natureza" name="natureza" required>
+
+                                <option value="">Selecionar natureza</option>
+                                <option value="fisico">Físico</option>
+                                <option value="digital">Digital</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-field full-width">
+
+                            <label>Materiais</label>
+
+                            <div id="materiais" class="materials-list">
+                                <p>Os materiais serão carregados da base de dados.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="cor">Cor</label>
+
+                            <input type="text"
+                                   id="cor"
+                                   name="cor"
+                                   placeholder="Ex.: A2">
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="data-consulta">
+                                Data da próxima consulta
+                            </label>
+
+                            <input type="date"
+                                   id="data-consulta"
+                                   name="data_proxima_consulta">
+
+                        </div>
+
+                        <div class="form-field full-width"
+                             id="campo-material-fisico"
+                             hidden>
+
+                            <label for="material-enviar">
+                                Material físico a enviar
+                            </label>
+
+                            <textarea id="material-enviar"
+                                      name="material_a_enviar"
+                                      rows="3"
+                                      placeholder="Descreva o material que será enviado ao laboratório."></textarea>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 3. ODONTOGRAMA -->
+                <section class="form-section">
+
+                    <div class="form-section-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="grid-2x2"></i>
+                        </div>
+
+                        <div>
+                            <h3>Odontograma</h3>
+                            <p>Selecione os dentes associados ao trabalho.</p>
+                        </div>
+
+                    </div>
+
+                    <div id="odontograma"></div>
+
+                    <button type="button"
+                            id="limpar-odontograma"
+                            class="secondary-button">
+
+                        <i data-lucide="eraser"></i>
+                        Limpar seleção
+
+                    </button>
+
+                </section>
+
+
+                <!-- 4. ANEXOS -->
+                <section class="form-section">
+
+                    <div class="form-section-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="paperclip"></i>
+                        </div>
+
+                        <div>
+                            <h3>Anexos</h3>
+                            <p>Adicione ficheiros relevantes para o trabalho.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <!-- FOTOGRAFIAS -->
+                        <div class="form-field full-width">
+
+                            <label>Fotografias</label>
+
+                            <label for="fotografias" class="upload-area">
+
+                                <i data-lucide="image-plus"></i>
+
+                                <strong>Adicionar fotografias</strong>
+
+                                <small>JPG, JPEG ou PNG</small>
+
+                                <input type="file"
+                                       id="fotografias"
+                                       accept="image/jpeg,image/png"
+                                       multiple
+                                       hidden>
+
+                            </label>
+
+                            <div id="lista-fotografias"
+                                 class="selected-files"></div>
+
+                        </div>
+
+
+                        <!-- FICHEIROS STL -->
+                        <div class="form-field full-width"
+                             id="campo-stl"
+                             hidden>
+
+                            <label>Ficheiros STL</label>
+
+                            <label for="ficheiros-stl" class="upload-area">
+
+                                <i data-lucide="file-up"></i>
+
+                                <strong>Adicionar ficheiros STL</strong>
+
+                                <small>Formato .stl</small>
+
+                                <input type="file"
+                                       id="ficheiros-stl"
+                                       accept=".stl"
+                                       multiple
+                                       hidden>
+
+                            </label>
+
+                            <div id="lista-stl"
+                                 class="selected-files"></div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 5. OBSERVAÇÕES -->
+                <section class="form-section">
+
+                    <div class="form-section-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="message-square"></i>
+                        </div>
+
+                        <div>
+                            <h3>Observações</h3>
+                            <p>Informações adicionais para o laboratório.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="observacoes">
+                            Notas e instruções
+                        </label>
+
+                        <textarea id="observacoes"
+                                  name="notas_iniciais"
+                                  rows="5"
+                                  placeholder="Indique informações ou instruções relevantes para a realização do trabalho."></textarea>
+
+                    </div>
+
+                </section>
+
+
+                <!-- MENSAGENS DO FORMULÁRIO -->
+                <p id="form-message" role="status" hidden></p>
+
+
+                <!-- BOTÕES FINAIS -->
+                <div class="form-actions">
+
+                    <p class="required-info">
+                        * Campos de preenchimento obrigatório
+                    </p>
+
+                    <div class="action-buttons">
+
+                        <a href="dashboard.html" class="cancel-button">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="submit-button"
+                                id="submit-work"
+                                disabled>
+
+                            <i data-lucide="check"></i>
+                            Criar trabalho
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="../odontograma/odontograma.js"></script>
+    <script src="novo-trabalho.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+</html>
