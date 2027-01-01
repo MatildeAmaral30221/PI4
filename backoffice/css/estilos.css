@@ -1092,3 +1092,19 @@ main.pagina { padding: 40px 48px; }
         grid-template-columns: 1fr;
     }
 }
+
+.acoes-conta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.botao-eliminar {
+    color: #b42318;
+    border-color: #e7b5b1;
+}
+
+.botao-eliminar:hover {
+    background-color: #fff1f0;
+}

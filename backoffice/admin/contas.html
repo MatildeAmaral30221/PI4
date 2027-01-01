@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-PT">
 
@@ -8,6 +9,45 @@
     <title>Gestão de Contas | Laboratório Catarina Domingos</title>
 
     <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        .acoes-conta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .botao-eliminar {
+            color: #b42318;
+            border-color: #e7b5b1;
+        }
+
+        .botao-eliminar:hover {
+            background-color: #fff1f0;
+        }
+
+        .seletor-perfil-conta {
+            min-width: 150px;
+            padding: 9px 12px;
+            border: 1px solid #d5d5d5;
+            border-radius: 7px;
+            background-color: #fff;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .botao-guardar {
+            background-color: #159447;
+            color: white;
+            border: 1px solid #159447;
+        }
+
+        .botao-guardar:hover {
+            background-color: #117a3a;
+        }
+    </style>
 </head>
 
 <body>
@@ -137,7 +177,6 @@
 
                 </article>
 
-
                 <article class="cartao-conta">
 
                     <span class="eyebrow">CONTAS ATIVAS</span>
@@ -225,13 +264,13 @@
 
 
 <script src="../js/api.js"></script>
+
 <script>
 
     // ============================================
-    // LIGAÇÃO À API (integração)
+    // LIGAÇÃO À API
     // ============================================
 
-    // Sessão: só o administrador pode estar nesta página
     const utilizador = utilizadorAtual();
 
     if (!obterToken() || !utilizador || utilizador.perfil !== "administrador") {
@@ -241,33 +280,69 @@
         document.getElementById("avatar").textContent = iniciais(utilizador.nome);
     }
 
+
     // Terminar sessão
+
     document.getElementById("botao-sair").addEventListener("click", () => {
         limparSessao();
         window.location.href = URL_LOGIN;
     });
 
-    // As contas vêm da base de dados (GET /utilizadores)
+
+    // Elementos da página
+
+    const listaContas = document.getElementById("lista-contas");
+    const pesquisa = document.getElementById("pesquisa");
+    const filtroPerfil = document.getElementById("filtro-perfil");
+
+
+    // As contas vêm da base de dados
+
     let contas = [];
 
+    // Identificador da conta que está a ser editada
+
+    let contaEmEdicao = null;
+
+
+    // ============================================
+    // CARREGAR CONTAS
+    // ============================================
+
     async function carregarContas() {
+
         try {
+
             contas = await pedidoApi("GET", "/utilizadores");
+
             atualizarResumo();
             apresentarContas();
+
         } catch (erro) {
+
             listaContas.innerHTML = `
                 <tr>
-                    <td colspan="5" class="vazio">${escaparHtml(erro.message)}</td>
+                    <td colspan="5" class="vazio">
+                        ${escaparHtml(erro.message)}
+                    </td>
                 </tr>
             `;
+
         }
+
     }
 
-    // Ativar / desativar uma conta (PATCH /utilizadores/:id/ativo)
-    //   200 = alterado · 400 = não pode desativar a própria conta · 404 = não existe
+
+    // ============================================
+    // ATIVAR / DESATIVAR CONTA
+    // ============================================
+
     async function alterarEstado(idUtilizador, ativar) {
+
         const conta = contas.find(c => c.id_utilizador === idUtilizador);
+
+        if (!conta) return;
+
         const pergunta = ativar
             ? `Ativar a conta de ${conta.nome}?`
             : `Desativar a conta de ${conta.nome}? Esta pessoa deixa de conseguir entrar.`;
@@ -275,20 +350,146 @@
         if (!confirm(pergunta)) return;
 
         try {
-            await pedidoApi("PATCH", `/utilizadores/${idUtilizador}/ativo`, { ativo: ativar });
+
+            await pedidoApi(
+                "PATCH",
+                `/utilizadores/${idUtilizador}/ativo`,
+                { ativo: ativar }
+            );
+
             await carregarContas();
+
         } catch (erro) {
             alert(erro.message);
         }
+
     }
 
 
-    const listaContas = document.getElementById("lista-contas");
-    const pesquisa = document.getElementById("pesquisa");
-    const filtroPerfil = document.getElementById("filtro-perfil");
+    // ============================================
+    // INICIAR EDIÇÃO DO PERFIL
+    // ============================================
+
+    function editarConta(idUtilizador) {
+
+        contaEmEdicao = idUtilizador;
+
+        apresentarContas();
+
+    }
 
 
-    // Evitar interpretar os dados como HTML
+    // ============================================
+    // GUARDAR NOVO PERFIL
+    // ============================================
+
+    async function guardarPerfil(idUtilizador) {
+
+        const seletor = document.getElementById(`perfil-${idUtilizador}`);
+
+        if (!seletor) return;
+
+        const conta = contas.find(c => c.id_utilizador === idUtilizador);
+
+        if (!conta) return;
+
+        const perfil = seletor.value;
+
+        if (perfil === conta.perfil) {
+            contaEmEdicao = null;
+            apresentarContas();
+            return;
+        }
+
+        if (
+            idUtilizador === utilizador.id_utilizador &&
+            perfil !== "administrador"
+        ) {
+            alert("Não podes retirar o perfil de administrador da tua própria conta.");
+            return;
+        }
+
+        if (!confirm(`Queres alterar o perfil de ${conta.nome} para ${nomePerfil(perfil)}?`)) {
+            return;
+        }
+
+        try {
+
+            await pedidoApi(
+                "PUT",
+                `/utilizadores/${idUtilizador}`,
+                { perfil: perfil }
+            );
+
+            contaEmEdicao = null;
+
+            alert("Perfil atualizado com sucesso.");
+
+            await carregarContas();
+
+        } catch (erro) {
+            alert(erro.message);
+        }
+
+    }
+
+
+    // ============================================
+    // CANCELAR EDIÇÃO
+    // ============================================
+
+    function cancelarEdicao() {
+
+        contaEmEdicao = null;
+
+        apresentarContas();
+
+    }
+
+
+    // ============================================
+    // ELIMINAR CONTA
+    // ============================================
+
+    async function eliminarConta(idUtilizador) {
+
+        const conta = contas.find(c => c.id_utilizador === idUtilizador);
+
+        if (!conta) return;
+
+        if (idUtilizador === utilizador.id_utilizador) {
+            alert("Não podes eliminar a tua própria conta.");
+            return;
+        }
+
+        const confirmar = confirm(
+            `Tens a certeza de que queres eliminar a conta de ${conta.nome}?\n\n` +
+            `Esta ação não pode ser desfeita.`
+        );
+
+        if (!confirmar) return;
+
+        try {
+
+            await pedidoApi(
+                "DELETE",
+                `/utilizadores/${idUtilizador}`
+            );
+
+            alert("Conta eliminada com sucesso.");
+
+            await carregarContas();
+
+        } catch (erro) {
+            alert(erro.message);
+        }
+
+    }
+
+
+    // ============================================
+    // EVITAR INTERPRETAR DADOS COMO HTML
+    // ============================================
 
     function escaparHtml(valor) {
 
@@ -303,7 +504,9 @@
     }
 
 
-    // Traduzir os perfis
+    // ============================================
+    // TRADUZIR PERFIS
+    // ============================================
 
     function nomePerfil(perfil) {
 
@@ -318,7 +521,9 @@
     }
 
 
-    // Atualizar os indicadores
+    // ============================================
+    // ATUALIZAR INDICADORES
+    // ============================================
 
     function atualizarResumo() {
 
@@ -331,7 +536,9 @@
     }
 
 
-    // Apresentar as contas na tabela
+    // ============================================
+    // APRESENTAR CONTAS NA TABELA
+    // ============================================
 
     function apresentarContas() {
 
@@ -340,8 +547,8 @@
 
         const filtradas = contas.filter(conta => {
 
-            const nome = conta.nome.toLowerCase();
-            const email = conta.email.toLowerCase();
+            const nome = String(conta.nome || "").toLowerCase();
+            const email = String(conta.email || "").toLowerCase();
 
             const correspondePesquisa =
                 nome.includes(texto) || email.includes(texto);
@@ -378,6 +585,89 @@
 
             const acao = conta.ativo ? "Desativar" : "Ativar";
 
+            const ePropriaConta =
+                conta.id_utilizador === utilizador.id_utilizador;
+
+            const emEdicao =
+                contaEmEdicao === conta.id_utilizador;
+
+
+            // Se a conta estiver em edição, mostrar o dropdown
+
+            const perfilHTML = emEdicao
+                ? `
+                    <select
+                        class="seletor-perfil-conta"
+                        id="perfil-${conta.id_utilizador}"
+                    >
+                        <option value="administrador"
+                            ${conta.perfil === "administrador" ? "selected" : ""}>
+                            Administrador
+                        </option>
+
+                        <option value="colaborador"
+                            ${conta.perfil === "colaborador" ? "selected" : ""}>
+                            Colaborador
+                        </option>
+
+                        <option value="cliente"
+                            ${conta.perfil === "cliente" ? "selected" : ""}>
+                            Cliente
+                        </option>
+                    </select>
+                `
+                : escaparHtml(nomePerfil(conta.perfil));
+
+
+            // Botões de ação
+
+            const botoesHTML = emEdicao
+                ? `
+                    <button
+                        class="botao-estado botao-guardar"
+                        type="button"
+                        onclick="guardarPerfil(${conta.id_utilizador})"
+                    >
+                        Guardar
+                    </button>
+
+                    <button
+                        class="botao-estado"
+                        type="button"
+                        onclick="cancelarEdicao()"
+                    >
+                        Cancelar
+                    </button>
+                `
+                : `
+                    <button
+                        class="botao-estado"
+                        type="button"
+                        onclick="editarConta(${conta.id_utilizador})"
+                    >
+                        Editar
+                    </button>
+
+                    <button
+                        class="botao-estado"
+                        type="button"
+                        onclick="alterarEstado(${conta.id_utilizador}, ${!conta.ativo})"
+                        ${ePropriaConta ? 'disabled title="Não pode desativar a sua própria conta"' : ''}
+                    >
+                        ${acao}
+                    </button>
+
+                    <button
+                        class="botao-estado botao-eliminar"
+                        type="button"
+                        onclick="eliminarConta(${conta.id_utilizador})"
+                        ${ePropriaConta ? 'disabled title="Não pode eliminar a sua própria conta"' : ''}
+                    >
+                        Eliminar
+                    </button>
+                `;
+
+
             return `
                 <tr>
 
@@ -397,16 +687,14 @@
 
                     <td>${escaparHtml(conta.email)}</td>
 
-                    <td>${escaparHtml(nomePerfil(conta.perfil))}</td>
+                    <td>${perfilHTML}</td>
 
                     <td>${estado}</td>
 
                     <td>
-                        <button class="botao-estado" type="button"
-                                onclick="alterarEstado(${conta.id_utilizador}, ${!conta.ativo})"
-                                ${conta.id_utilizador === utilizador.id_utilizador ? "disabled title=\"Não pode desativar a sua própria conta\"" : ""}>
-                            ${acao}
-                        </button>
+                        <div class="acoes-conta">
+                            ${botoesHTML}
+                        </div>
                     </td>
 
                 </tr>
@@ -417,14 +705,18 @@
     }
 
 
-    // Pesquisa e filtro
+    // ============================================
+    // PESQUISA E FILTRO
+    // ============================================
 
     pesquisa.addEventListener("input", apresentarContas);
 
     filtroPerfil.addEventListener("change", apresentarContas);
 
 
-    // Ir buscar as contas à base de dados
+    // ============================================
+    // CARREGAR CONTAS DA BASE DE DADOS
+    // ============================================
 
     carregarContas();
 

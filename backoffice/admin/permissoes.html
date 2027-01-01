@@ -159,6 +159,235 @@
             color: var(--texto);
         }
 
+        /* Células editáveis da matriz */
+        .matriz-toggle {
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            min-width: 42px;
+            min-height: 34px;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        .matriz-toggle.permitido {
+            color: var(--verde);
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .matriz-toggle.bloqueado {
+            color: var(--texto-suave);
+            font-size: 18px;
+        }
+
+        .matriz-toggle:hover {
+            background: #f3f1ec;
+        }
+
+        .matriz-toggle:focus-visible {
+            outline: 2px solid var(--verde);
+            outline-offset: 2px;
+        }
+
+        .aviso-matriz {
+            margin: 14px 0 0;
+            color: var(--texto-suave);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* Gestão individual */
+        .gestao-individual {
+            margin-top: 26px;
+        }
+
+        .descricao-gestao {
+            margin: 0 0 22px;
+            color: var(--texto-suave);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .controlo-colaborador {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 460px;
+        }
+
+        .controlo-colaborador label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--texto);
+        }
+
+        .controlo-colaborador select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--borda);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--texto);
+            font: inherit;
+        }
+
+        .detalhe-permissao {
+            margin-top: 22px;
+            border: 1px solid var(--borda);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .dados-colaborador {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding-bottom: 17px;
+        }
+
+        .avatar-colaborador {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #eee9df;
+            color: var(--texto);
+            font-weight: 700;
+        }
+
+        .dados-colaborador strong,
+        .dados-colaborador span,
+        .dados-colaborador small {
+            display: block;
+        }
+
+        .dados-colaborador span,
+        .dados-colaborador small {
+            margin-top: 3px;
+            color: var(--texto-suave);
+            font-size: 12px;
+        }
+
+        .linha-permissao {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 17px 0;
+            border-top: 1px solid var(--borda);
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .texto-permissao {
+            max-width: 620px;
+        }
+
+        .texto-permissao strong {
+            font-size: 14px;
+        }
+
+        .texto-permissao p {
+            margin: 5px 0 0;
+            color: var(--texto-suave);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .interruptor {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 27px;
+            flex: 0 0 auto;
+        }
+
+        .interruptor input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .trilho {
+            position: absolute;
+            inset: 0;
+            cursor: pointer;
+            border-radius: 20px;
+            background: #c9c9c9;
+            transition: .2s;
+        }
+
+        .trilho:before {
+            content: "";
+            position: absolute;
+            width: 21px;
+            height: 21px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: .2s;
+        }
+
+        .interruptor input:checked + .trilho {
+            background: var(--verde);
+        }
+
+        .interruptor input:checked + .trilho:before {
+            transform: translateX(21px);
+        }
+
+        .interruptor input:focus-visible + .trilho {
+            outline: 3px solid #9bb9a7;
+            outline-offset: 3px;
+        }
+
+        .acoes-permissao {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-top: 16px;
+        }
+
+        #guardar-permissao {
+            border: 0;
+            border-radius: 7px;
+            padding: 11px 17px;
+            background: var(--verde);
+            color: white;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #guardar-permissao:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        #estado-permissao,
+        .mensagem-permissoes {
+            color: var(--texto-suave);
+            font-size: 12px;
+        }
+
+        .mensagem-permissoes {
+            margin: 14px 0 0;
+        }
+
+        .mensagem-permissoes.erro,
+        #estado-permissao.erro {
+            color: #a33b32;
+        }
+
+        .mensagem-permissoes.sucesso,
+        #estado-permissao.sucesso {
+            color: #32734c;
+        }
+
         @media (max-width: 750px) {
             main.pagina {
                 padding: 25px 18px;
@@ -168,7 +397,19 @@
                 padding: 20px;
             }
         }
+
+        @media (max-width: 600px) {
+            .linha-permissao,
+            .acoes-permissao {
+                align-items: flex-start;
+            }
+
+            .acoes-permissao {
+                flex-direction: column;
+            }
+        }
     </style>
+
 </head>
 
 <body>
@@ -298,18 +539,13 @@
             </section>
 
 
-            <!-- TABELA DE PERMISSÕES -->
+            <!-- MATRIZ DE PERMISSÕES -->
 
             <section class="painel-permissoes">
 
                 <div class="titulo-tabela">
-
                     <h3>Matriz de permissões</h3>
-
                 </div>
-
-
-                <!-- LEGENDA -->
 
                 <div class="legenda">
 
@@ -325,25 +561,20 @@
 
                 </div>
 
-
                 <div class="tabela-permissoes-caixa">
 
                     <table class="tabela-permissoes">
 
                         <thead>
-
                             <tr>
                                 <th>Funcionalidade</th>
                                 <th>Administrador</th>
                                 <th>Colaborador</th>
                                 <th>Cliente</th>
                             </tr>
-
                         </thead>
 
                         <tbody>
-
-                            <!-- ADMINISTRAÇÃO -->
 
                             <tr class="categoria-permissao">
                                 <td colspan="4">Administração</td>
@@ -352,26 +583,23 @@
                             <tr>
                                 <td>Gestão de contas</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-nao">—</span></td>
-                                <td><span class="permissao-nao">—</span></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
                             </tr>
 
                             <tr>
                                 <td>Gestão de perfis e permissões</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-nao">—</span></td>
-                                <td><span class="permissao-nao">—</span></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
                             </tr>
 
                             <tr>
                                 <td>Gestão de materiais</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-nao">—</span></td>
-                                <td><span class="permissao-nao">—</span></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
                             </tr>
-
-
-                            <!-- TRABALHOS -->
 
                             <tr class="categoria-permissao">
                                 <td colspan="4">Trabalhos</td>
@@ -380,33 +608,30 @@
                             <tr>
                                 <td>Criar trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-nao">—</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
                             </tr>
 
                             <tr>
                                 <td>Consultar trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
                             </tr>
 
                             <tr>
                                 <td>Assumir trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-nao">—</span></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
                             </tr>
 
                             <tr>
-                                <td>Gerir todas as etapas</td>
+                                <td>Gerir todos os trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-nao">—</span></td>
-                                <td><span class="permissao-nao">—</span></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
                             </tr>
-
-
-                            <!-- INFORMAÇÃO -->
 
                             <tr class="categoria-permissao">
                                 <td colspan="4">Informação e acompanhamento</td>
@@ -415,36 +640,36 @@
                             <tr>
                                 <td>Adicionar notas</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-nao">—</span></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
                             </tr>
 
                             <tr>
-                                <td>Adicionar fotografias e ficheiros</td>
+                                <td>Consultar fotografias e ficheiros</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
                             </tr>
 
                             <tr>
                                 <td>Consultar notas e informação interna</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-nao">—</span></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+                                <td><button type="button" class="matriz-toggle bloqueado" aria-pressed="false">—</button></td>
                             </tr>
 
                             <tr>
                                 <td>Acompanhar estado dos trabalhos</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
                             </tr>
 
                             <tr>
                                 <td>Receber notificações</td>
                                 <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
-                                <td><span class="permissao-sim">✓</span></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
+                                <td><button type="button" class="matriz-toggle permitido" aria-pressed="true">✓</button></td>
                             </tr>
 
                         </tbody>
@@ -455,12 +680,119 @@
 
             </section>
 
+            <p class="aviso-matriz">
+                Podes clicar nos símbolos das colunas Colaborador e Cliente
+                para alterar a indicação visual. Estas alterações são apenas
+                demonstrativas: não são guardadas e não modificam os acessos
+                reais das contas.
+            </p>
+
+
+            <!-- GESTÃO INDIVIDUAL DA PERMISSÃO DE RECECIONISTA -->
+
+            <section class="painel-permissoes gestao-individual">
+
+                <div class="titulo-tabela">
+                    <h3>Permissão individual dos colaboradores</h3>
+                </div>
+
+                <p class="descricao-gestao">
+                    Seleciona um colaborador para consultar ou alterar a sua
+                    permissão de rececionista. Esta permissão permite receber
+                    e aceitar trabalhos criados pelos clientes.
+                </p>
+
+                <div class="controlo-colaborador">
+
+                    <label for="selecionar-colaborador">
+                        Colaborador
+                    </label>
+
+                    <select id="selecionar-colaborador">
+                        <option value="">A carregar colaboradores...</option>
+                    </select>
+
+                </div>
+
+                <div id="detalhe-permissao" class="detalhe-permissao" hidden>
+
+                    <div class="dados-colaborador">
+
+                        <div id="avatar-colaborador" class="avatar-colaborador">
+                            —
+                        </div>
+
+                        <div>
+                            <strong id="nome-colaborador">—</strong>
+                            <span id="funcao-colaborador">—</span>
+                            <small id="email-colaborador">—</small>
+                        </div>
+
+                    </div>
+
+                    <div class="linha-permissao">
+
+                        <div class="texto-permissao">
+                            <strong>Rececionista</strong>
+
+                            <p>
+                                Pode consultar trabalhos pendentes e aceitar
+                                pedidos de clientes, definindo a respetiva
+                                data limite.
+                            </p>
+                        </div>
+
+                        <label class="interruptor" for="interruptor-rececionista">
+
+                            <input
+                                type="checkbox"
+                                id="interruptor-rececionista"
+                            >
+
+                            <span class="trilho"></span>
+
+                        </label>
+
+                    </div>
+
+                    <div class="acoes-permissao">
+
+                        <span
+                            id="estado-permissao"
+                            role="status"
+                            aria-live="polite"
+                        ></span>
+
+                        <button
+                            type="button"
+                            id="guardar-permissao"
+                            disabled
+                        >
+                            Guardar alterações
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <p
+                    id="mensagem-permissoes"
+                    class="mensagem-permissoes"
+                    role="status"
+                    aria-live="polite"
+                >
+                    A carregar colaboradores...
+                </p>
+
+            </section>
+
 
             <!-- NOTA -->
 
             <div class="nota-permissoes">
 
                 <strong>Nota:</strong>
+
                 Esta matriz representa uma proposta visual
                 de organização dos acessos. As permissões
                 efetivas deverão respeitar as regras definidas
@@ -473,6 +805,354 @@
     </div>
 
 </div>
+
+
+<script src="../js/api.js"></script>
+
+<script>
+
+// =============================================
+// MATRIZ VISUAL DE PERMISSÕES
+// Estas alterações não são guardadas na base de dados.
+// =============================================
+
+document.querySelectorAll('.matriz-toggle').forEach((botao) => {
+
+    botao.addEventListener('click', () => {
+
+        const permitido =
+            botao.getAttribute('aria-pressed') !== 'true';
+
+        botao.setAttribute('aria-pressed', String(permitido));
+
+        botao.textContent = permitido ? '✓' : '—';
+
+        botao.classList.toggle('permitido', permitido);
+
+        botao.classList.toggle('bloqueado', !permitido);
+
+        botao.setAttribute(
+            'aria-label',
+            permitido
+                ? 'Acesso permitido; clicar para alternar'
+                : 'Sem acesso; clicar para alternar'
+        );
+
+    });
+
+});
+
+
+// =============================================
+// GESTÃO INDIVIDUAL DA PERMISSÃO DE RECECIONISTA
+// =============================================
+
+(function () {
+
+    const seletor =
+        document.getElementById('selecionar-colaborador');
+
+    const detalhe =
+        document.getElementById('detalhe-permissao');
+
+    const interruptor =
+        document.getElementById('interruptor-rececionista');
+
+    const guardar =
+        document.getElementById('guardar-permissao');
+
+    const mensagem =
+        document.getElementById('mensagem-permissoes');
+
+    const estado =
+        document.getElementById('estado-permissao');
+
+    const sair =
+        document.querySelector('.sair');
+
+    let colaboradores = [];
+
+    let colaboradorSelecionado = null;
+
+    let valorInicial = false;
+
+
+    function mostrarMensagem(texto, tipo) {
+
+        mensagem.textContent = texto;
+
+        mensagem.className =
+            'mensagem-permissoes' +
+            (tipo ? ' ' + tipo : '');
+
+    }
+
+
+    function mostrarEstado(texto, tipo) {
+
+        estado.textContent = texto || '';
+
+        estado.className = tipo || '';
+
+    }
+
+
+    function nomeSeguro(valor) {
+
+        return String(valor || '').trim();
+
+    }
+
+
+    function carregarDetalhe(id) {
+
+        colaboradorSelecionado = colaboradores.find(
+            c => String(c.id_colaborador) === String(id)
+        ) || null;
+
+        if (!colaboradorSelecionado) {
+
+            detalhe.hidden = true;
+
+            guardar.disabled = true;
+
+            return;
+
+        }
+
+        const c = colaboradorSelecionado;
+
+        document.getElementById('nome-colaborador').textContent =
+            c.nome || 'Sem nome';
+
+        document.getElementById('funcao-colaborador').textContent =
+            c.funcao || 'Função não indicada';
+
+        document.getElementById('email-colaborador').textContent =
+            c.email || '';
+
+        document.getElementById('avatar-colaborador').textContent =
+            (c.nome || '?')
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map(p => p[0])
+                .join('')
+                .toUpperCase();
+
+        valorInicial = c.permissao_recepcionista === true;
+
+        interruptor.checked = valorInicial;
+
+        guardar.disabled = true;
+
+        mostrarEstado('', '');
+
+        detalhe.hidden = false;
+
+    }
+
+
+    async function carregarColaboradores() {
+
+        try {
+
+            mostrarMensagem('A carregar colaboradores...', '');
+
+            const dados = await pedidoApi(
+                'GET',
+                '/colaboradores'
+            );
+
+            colaboradores = Array.isArray(dados) ? dados : [];
+
+            seletor.innerHTML = '';
+
+            if (!colaboradores.length) {
+
+                seletor.add(
+                    new Option(
+                        'Não existem colaboradores ativos',
+                        ''
+                    )
+                );
+
+                seletor.disabled = true;
+
+                mostrarMensagem(
+                    'Não foram encontrados colaboradores ativos.',
+                    ''
+                );
+
+                detalhe.hidden = true;
+
+                return;
+
+            }
+
+            seletor.disabled = false;
+
+            seletor.add(
+                new Option('Selecionar colaborador...', '')
+            );
+
+            colaboradores.forEach(c => {
+
+                seletor.add(
+                    new Option(
+                        nomeSeguro(c.nome) ||
+                        ('Colaborador #' + c.id_colaborador),
+                        c.id_colaborador
+                    )
+                );
+
+            });
+
+            mostrarMensagem(
+                'Seleciona um colaborador para consultar a sua permissão.',
+                ''
+            );
+
+        } catch (erro) {
+
+            mostrarMensagem(
+                erro.message ||
+                'Não foi possível carregar os colaboradores.',
+                'erro'
+            );
+
+            seletor.disabled = true;
+
+        }
+
+    }
+
+
+    seletor.addEventListener('change', () => {
+
+        carregarDetalhe(seletor.value);
+
+    });
+
+
+    interruptor.addEventListener('change', () => {
+
+        guardar.disabled =
+            interruptor.checked === valorInicial;
+
+        mostrarEstado(
+            guardar.disabled
+                ? 'Sem alterações por guardar.'
+                : 'Existem alterações por guardar.',
+            ''
+        );
+
+    });
+
+
+    guardar.addEventListener('click', async () => {
+
+        if (!colaboradorSelecionado) return;
+
+        guardar.disabled = true;
+
+        guardar.textContent = 'A guardar...';
+
+        mostrarEstado('', '');
+
+        try {
+
+            await pedidoApi(
+                'PUT',
+                '/colaboradores/' +
+                encodeURIComponent(
+                    colaboradorSelecionado.id_colaborador
+                ),
+                {
+                    permissao_recepcionista: interruptor.checked
+                }
+            );
+
+            colaboradorSelecionado.permissao_recepcionista =
+                interruptor.checked;
+
+            valorInicial = interruptor.checked;
+
+            const indice = colaboradores.findIndex(
+                c => String(c.id_colaborador) ===
+                String(colaboradorSelecionado.id_colaborador)
+            );
+
+            if (indice >= 0) {
+
+                colaboradores[indice].permissao_recepcionista =
+                    interruptor.checked;
+
+            }
+
+            mostrarEstado(
+                'Permissão guardada com sucesso.',
+                'sucesso'
+            );
+
+            mostrarMensagem(
+                'A alteração foi guardada. O colaborador terá de iniciar sessão novamente para atualizar a sua sessão.',
+                'sucesso'
+            );
+
+        } catch (erro) {
+
+            guardar.disabled =
+                interruptor.checked === valorInicial;
+
+            mostrarEstado(
+                erro.message ||
+                'Não foi possível guardar a permissão.',
+                'erro'
+            );
+
+        } finally {
+
+            guardar.textContent = 'Guardar alterações';
+
+        }
+
+    });
+
+
+    if (sair) {
+
+        sair.addEventListener('click', () => {
+
+            limparSessao();
+
+            window.location.href = URL_LOGIN;
+
+        });
+
+    }
+
+
+    const utilizador = utilizadorAtual();
+
+    if (
+        !obterToken() ||
+        !utilizador ||
+        utilizador.perfil !== 'administrador'
+    ) {
+
+        window.location.href = URL_LOGIN;
+
+        return;
+
+    }
+
+
+    carregarColaboradores();
+
+})();
+
+</script>
 
 </body>
 </html>
