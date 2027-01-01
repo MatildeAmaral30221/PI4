@@ -1300,41 +1300,60 @@
 
     }
 
-    // ============================================================
-    // ALTERAR PRAZO DO TRABALHO
-    // ============================================================
+// ALTERAR PRAZO DO TRABALHO
+document.getElementById('form-prazo')
+  .addEventListener('submit', async (evento) => {
+    evento.preventDefault();
 
-    document.getElementById('form-prazo')
-      .addEventListener('submit', (evento) => {
+    esconder('erro-prazo');
 
-        evento.preventDefault();
+    const novaData = document.getElementById('nova-data-limite').value;
 
-        esconder('erro-prazo');
+    if (!novaData) {
+      mostrar('erro-prazo', 'É necessário indicar uma nova data limite.');
+      return;
+    }
 
-        const novaData =
-          document.getElementById('nova-data-limite').value;
+    if (!trabalhoAtual || !trabalhoAtual.id_trabalho) {
+      mostrar('erro-prazo', 'Não foi possível identificar o trabalho.');
+      return;
+    }
 
-        const justificacao =
-          evento.target.justificacao.value.trim();
+    const dadosPrazo = {
+      data_limite: novaData
+    };
 
-        if (!novaData) {
-          mostrar('erro-prazo', 'É necessário indicar uma nova data limite.');
-          return;
-        }
+    const botaoGuardar = evento.target.querySelector('button[type="submit"]');
 
-        const dadosPrazo = {
-          data_limite: novaData,
-          justificacao: justificacao
-        };
+    botaoGuardar.disabled = true;
+    botaoGuardar.textContent = 'A guardar...';
 
-        console.log('Dados para alteração do prazo:', dadosPrazo);
+    try {
+      await pedidoApi(
+        'PATCH',
+        `/trabalhos/${trabalhoAtual.id_trabalho}/data-limite`,
+        dadosPrazo
+      );
 
-        mostrar(
-          'erro-prazo',
-          'A ligação para alterar o prazo será integrada pela responsável da API.'
-        );
+      trabalhoAtual.data_limite = novaData;
 
-      });
+      fecharJanelas();
+      desenharDetalhe();
+      await carregarLista();
+
+      mostrar('sucesso', 'O prazo do trabalho foi alterado com sucesso!');
+
+    } catch (erro) {
+      mostrar(
+        'erro-prazo',
+        erro.message || 'Não foi possível alterar o prazo.'
+      );
+
+    } finally {
+      botaoGuardar.disabled = false;
+      botaoGuardar.textContent = 'Guardar prazo';
+    }
+  });
 
     // ============================================================
     // INICIALIZAÇÃO
