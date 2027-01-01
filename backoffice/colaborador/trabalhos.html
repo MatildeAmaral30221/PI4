@@ -145,6 +145,8 @@
           </div>
 
           <div class="separadores" id="separadores">
+            <!-- Só aparece a quem tem a permissão de rececionista -->
+            <button data-estado="pendente" id="separador-pendentes" hidden>A aguardar aceitação</button>
             <button data-estado="disponivel" class="ativo">Por iniciar</button>
             <button data-estado="encaminhado">Encaminhados</button>
             <button data-estado="em_execucao">Em produção</button>
@@ -156,7 +158,7 @@
           <div class="tabela-caixa">
             <table class="tabela">
               <thead>
-                <tr><th>N.º</th><th>Paciente</th><th>Cliente</th><th>Tipo</th><th>Prazo</th><th>Estado</th><th></th></tr>
+                <tr><th>N.º</th><th>Paciente</th><th>Cliente</th><th>Tipo</th><th id="ordenar-prazo" style="cursor:pointer" title="Clique para ordenar por data limite">Prazo ↑</th><th>Estado</th><th></th></tr>
               </thead>
               <tbody id="lista">
                 <tr><td colspan="7" class="vazio">A carregar...</td></tr>
@@ -293,6 +295,25 @@
     </div>
   </div>
 
+  <!-- Janela: aceitar trabalho (rececionista) — a data limite é obrigatória -->
+  <div class="janela-fundo escondido" id="janela-aceitar">
+    <section class="janela">
+      <button class="fechar" data-fechar>×</button>
+      <span class="eyebrow">Aceitar trabalho</span>
+      <h2>Qual é a data limite?</h2>
+      <div class="alerta erro escondido" id="erro-aceitar"></div>
+      <form class="formulario" id="form-aceitar">
+        <label>Data limite para realização do trabalho
+          <input type="date" name="data_limite" id="aceitar-data" required>
+        </label>
+        <div class="acoes">
+          <button class="btn btn-primario" type="submit">Aceitar trabalho</button>
+          <button class="btn btn-secundario" type="button" data-fechar>Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
   <!-- Janela: assumir trabalho -->
   <div class="janela-fundo escondido" id="janela-assumir">
     <section class="janela">
@@ -396,9 +417,34 @@
       }
     }
 
+
+    // ============================================================
+    // ORDENAR POR DATA LIMITE (enunciado: "A listagem deverá permitir
+    // ordenar os trabalhos por data limite"). Clicar em "Prazo" troca a ordem.
+    // Os trabalhos sem data limite ficam sempre no fim.
+    // ============================================================
+    let ordemPrazo = 'asc';
+
+    function ordenarPorPrazo(lista) {
+      return [...lista].sort((a, b) => {
+        if (!a.data_limite && !b.data_limite) return 0;
+        if (!a.data_limite) return 1;
+        if (!b.data_limite) return -1;
+        const diferenca = new Date(a.data_limite) - new Date(b.data_limite);
+        return ordemPrazo === 'asc' ? diferenca : -diferenca;
+      });
+    }
+
+    document.getElementById('ordenar-prazo').addEventListener('click', () => {
+      ordemPrazo = ordemPrazo === 'asc' ? 'desc' : 'asc';
+      document.getElementById('ordenar-prazo').textContent =
+        ordemPrazo === 'asc' ? 'Prazo ↑' : 'Prazo ↓';
+      desenharLista();
+    });
+
     function desenharLista() {
       const termo = document.getElementById('pesquisa').value.trim().toLowerCase();
-      const visiveis = trabalhos.filter((t) =>
+      const visiveis = ordenarPorPrazo(trabalhos).filter((t) =>
         (!estadoFiltro || t.estado_trabalho === estadoFiltro) &&
         [String(t.id_trabalho), t.paciente, t.cliente, t.tipo_trabalho]
           .some((v) => String(v || '').toLowerCase().includes(termo))
@@ -526,6 +572,11 @@
       const emCurso = etapaEmCurso();
       const souResponsavel = emCurso && emCurso.id_colaborador_responsavel === utilizador.id_colaborador;
 
+      // Enunciado: os trabalhos criados pelos clientes são aceites pelo administrador
+      // ou por um colaborador com a permissão de rececionista
+      if (t.estado_trabalho === 'pendente' && utilizador.rececionista) {
+        acoes.push('<button class="btn btn-primario" id="botao-aceitar">Aceitar trabalho</button>');
+      }
       if (podeAssumir) {
         acoes.push(`<button class="btn btn-primario" id="botao-assumir">${
           t.estado_trabalho === 'standby' ? 'Retomar trabalho' : 'Assumir trabalho'}</button>`);
@@ -542,6 +593,34 @@
       if (botaoAssumir) botaoAssumir.addEventListener('click', abrirAssumir);
       const botaoTerminar = document.getElementById('botao-terminar');
       if (botaoTerminar) botaoTerminar.addEventListener('click', abrirTerminar);
+      const botaoAceitar = document.getElementById('botao-aceitar');
+      if (botaoAceitar) botaoAceitar.addEventListener('click', () => {
+        esconder('erro-aceitar');
+        document.getElementById('form-aceitar').reset();
+        document.getElementById('aceitar-data').min = new Date().toISOString().slice(0, 10);
+        abrirJanela('janela-aceitar');
+      });
+    }
+
+    // ACEITAR TRABALHO (rececionista): PATCH /trabalhos/:id/aceitar { data_limite }
+    document.getElementById('form-aceitar').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      try {
+        await pedidoApi('PATCH', `/trabalhos/${trabalhoAtual.id_trabalho}/aceitar`, {
+          data_limite: document.getElementById('aceitar-data').value
+        });
+        fecharJanelas();
+        await carregarLista();
+        await abrirDetalhe(trabalhoAtual.id_trabalho);
+        mostrar('sucesso', 'Trabalho aceite. Já está disponível para execução.');
+      } catch (erro) {
+        mostrar('erro-aceitar', erro.message);
+      }
+    });
+
+    // Rececionista: mostra o separador dos trabalhos por aceitar
+    if (utilizador && utilizador.rececionista) {
+      document.getElementById('separador-pendentes').hidden = false;
     }
 
     // =====================================================================

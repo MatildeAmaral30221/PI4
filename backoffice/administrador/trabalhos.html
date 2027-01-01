@@ -385,7 +385,7 @@
                   <th>Paciente</th>
                   <th>Cliente</th>
                   <th>Tipo</th>
-                  <th>Prazo</th>
+                  <th id="ordenar-prazo" style="cursor:pointer" title="Clique para ordenar por data limite">Prazo ↑</th>
                   <th>Estado</th>
                   <th></th>
                 </tr>
@@ -988,10 +988,35 @@
       }
     }
 
+
+    // ============================================================
+    // ORDENAR POR DATA LIMITE (enunciado: "A listagem deverá permitir
+    // ordenar os trabalhos por data limite"). Clicar em "Prazo" troca a ordem.
+    // Os trabalhos sem data limite ficam sempre no fim.
+    // ============================================================
+    let ordemPrazo = 'asc';
+
+    function ordenarPorPrazo(lista) {
+      return [...lista].sort((a, b) => {
+        if (!a.data_limite && !b.data_limite) return 0;
+        if (!a.data_limite) return 1;
+        if (!b.data_limite) return -1;
+        const diferenca = new Date(a.data_limite) - new Date(b.data_limite);
+        return ordemPrazo === 'asc' ? diferenca : -diferenca;
+      });
+    }
+
+    document.getElementById('ordenar-prazo').addEventListener('click', () => {
+      ordemPrazo = ordemPrazo === 'asc' ? 'desc' : 'asc';
+      document.getElementById('ordenar-prazo').textContent =
+        ordemPrazo === 'asc' ? 'Prazo ↑' : 'Prazo ↓';
+      desenharLista();
+    });
+
     function desenharLista() {
       const termo = document.getElementById('pesquisa').value.trim().toLowerCase();
 
-      const visiveis = trabalhos.filter((trabalho) => {
+      const visiveis = ordenarPorPrazo(trabalhos).filter((trabalho) => {
 
         const correspondeEstado =
           !estadoFiltro || trabalho.estado_trabalho === estadoFiltro;
