@@ -2,14 +2,23 @@ const bcrypt = require('bcryptjs');
 
 const TAMANHO_MIN_PASSWORD = 8;
 
-// Valida os dados de uma conta nova. Devolve uma lista de erros (vazia se estiver tudo bem).
 function validarConta({ nome, email, password }) {
   const erros = [];
-  if (!nome) erros.push('Indique o nome');
-  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) erros.push('Indique um email válido');
+
+  if (!nome || !nome.trim()) {
+    erros.push('Indique o nome');
+  } else if (!/^[\p{L}\p{M}\s.'’-]+$/u.test(nome.trim())) {
+    erros.push('O nome não pode conter números ou caracteres inválidos');
+  }
+
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    erros.push('Indique um email válido');
+  }
+
   if (!password || password.length < TAMANHO_MIN_PASSWORD) {
     erros.push(`A palavra-passe tem de ter pelo menos ${TAMANHO_MIN_PASSWORD} caracteres`);
   }
+
   return erros;
 }
 

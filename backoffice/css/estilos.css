@@ -601,3 +601,494 @@ main.pagina { padding: 40px 48px; }
 @media (max-width: 1000px) {
   .mensagens-grelha { grid-template-columns: 1fr; }
 }
+
+/* =====================================================================
+   Área do administrador: contas, perfis e permissões
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   Gestão de contas
+   --------------------------------------------------------------------- */
+
+.cabecalho-contas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.cabecalho-contas h2 {
+    font-size: 30px;
+    font-weight: 500;
+    margin: 8px 0;
+}
+
+.cabecalho-contas p {
+    color: var(--texto-suave);
+    margin: 0;
+}
+
+.resumo-contas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.cartao-conta {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 25px;
+}
+
+.cartao-conta h3 {
+    font-size: 32px;
+    margin: 12px 0 5px;
+    font-weight: 600;
+}
+
+.cartao-conta p {
+    color: var(--texto-suave);
+    font-size: 14px;
+    margin: 0;
+}
+
+.filtros-contas {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.filtros-contas input,
+.filtros-contas select {
+    padding: 13px 15px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+}
+
+.filtros-contas input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.filtros-contas select {
+    min-width: 190px;
+}
+
+.tabela-contas {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabela-contas th,
+.tabela-contas td {
+    text-align: left;
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--borda);
+    font-size: 14px;
+}
+
+.tabela-contas th {
+    color: var(--texto-suave);
+    font-weight: 600;
+    background: #fafaf8;
+}
+
+.estado-conta {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.estado-ativa {
+    background: var(--verde-claro);
+    color: var(--verde);
+}
+
+.estado-inativa {
+    background: var(--vermelho-claro);
+    color: var(--vermelho);
+}
+
+.botao-estado {
+    padding: 8px 12px;
+    border: 1px solid var(--borda);
+    background: white;
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+/* Botão de estado */
+
+.botao-estado:hover:not(:disabled) {
+    background: #f3ead9;
+}
+
+.botao-estado:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.identificacao-utilizador {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.iniciais-utilizador {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--dourado-claro);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.descricao-contas {
+    color: var(--texto-suave);
+    margin-bottom: 22px;
+}
+
+
+/* ---------------------------------------------------------------------
+   Gestão de perfis
+   --------------------------------------------------------------------- */
+
+.cabecalho-perfis {
+    margin-bottom: 30px;
+}
+
+.cabecalho-perfis h2 {
+    font-size: 30px;
+    font-weight: 500;
+    margin: 8px 0;
+}
+
+.cabecalho-perfis p {
+    color: var(--texto-suave);
+    margin: 0;
+}
+
+.introducao-perfis {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 22px 25px;
+    margin-bottom: 25px;
+}
+
+.introducao-perfis h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.introducao-perfis p {
+    color: var(--texto-suave);
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.grelha-perfis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.cartao-perfil {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+}
+
+.icone-perfil {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--dourado-claro);
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.cartao-perfil h3 {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 10px;
+}
+
+.cartao-perfil > p {
+    color: var(--texto-suave);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+    min-height: 66px;
+}
+
+.etiqueta-perfil {
+    display: inline-block;
+    width: fit-content;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: var(--dourado-claro);
+    color: var(--texto);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.lista-acessos {
+    border-top: 1px solid var(--borda);
+    padding-top: 18px;
+    margin-top: auto;
+}
+
+.lista-acessos h4 {
+    font-size: 13px;
+    margin: 0 0 14px;
+    font-weight: 600;
+}
+
+.lista-acessos ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lista-acessos li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: var(--texto-suave);
+    font-size: 13px;
+    margin-bottom: 11px;
+    line-height: 1.5;
+}
+
+.lista-acessos li span {
+    color: var(--verde);
+    font-weight: 600;
+}
+
+.nota-perfis {
+    margin-top: 25px;
+    padding: 18px 22px;
+    background: #fafaf8;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    color: var(--texto-suave);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.nota-perfis strong {
+    color: var(--texto);
+}
+
+
+/* ---------------------------------------------------------------------
+   Gestão de permissões
+   --------------------------------------------------------------------- */
+
+.cabecalho-permissoes {
+    margin-bottom: 30px;
+}
+
+.cabecalho-permissoes h2 {
+    font-size: 30px;
+    font-weight: 500;
+    margin: 8px 0;
+}
+
+.cabecalho-permissoes p {
+    color: var(--texto-suave);
+    margin: 0;
+}
+
+.introducao-permissoes {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 22px 25px;
+    margin-bottom: 25px;
+}
+
+.introducao-permissoes h3 {
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.introducao-permissoes p {
+    color: var(--texto-suave);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.painel-permissoes {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 25px;
+}
+
+.titulo-tabela {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.titulo-tabela h3 {
+    font-size: 18px;
+    margin: 0;
+}
+
+.legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.item-legenda {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--texto-suave);
+    font-size: 12px;
+}
+
+.marcador-legenda {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.marcador-sim {
+    background: var(--verde);
+}
+
+.marcador-nao {
+    background: var(--vermelho);
+}
+
+.tabela-permissoes-caixa {
+    overflow-x: auto;
+}
+
+.tabela-permissoes {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.tabela-permissoes th,
+.tabela-permissoes td {
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--borda);
+    text-align: center;
+    font-size: 13px;
+}
+
+.tabela-permissoes th {
+    background: #fafaf8;
+    color: var(--texto-suave);
+    font-weight: 600;
+}
+
+.tabela-permissoes th:first-child,
+.tabela-permissoes td:first-child {
+    text-align: left;
+    width: 40%;
+}
+
+.categoria-permissao td {
+    background: #f8f6f1;
+    color: var(--texto);
+    font-weight: 600;
+    text-align: left !important;
+    font-size: 13px;
+}
+
+.permissao-sim {
+    color: var(--verde);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.permissao-nao {
+    color: var(--texto-suave);
+    font-size: 16px;
+}
+
+.nota-permissoes {
+    margin-top: 25px;
+    padding: 18px 22px;
+    background: #fafaf8;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    color: var(--texto-suave);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.nota-permissoes strong {
+    color: var(--texto);
+}
+
+
+/* ---------------------------------------------------------------------
+   Responsividade das páginas de administração
+   --------------------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+    .grelha-perfis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 750px) {
+    main.pagina {
+        padding: 25px 18px;
+    }
+
+    .resumo-contas {
+        grid-template-columns: 1fr;
+    }
+
+    .tabela-caixa {
+        overflow-x: auto;
+    }
+
+    .topo {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 650px) {
+    .grelha-perfis {
+        grid-template-columns: 1fr;
+    }
+}
