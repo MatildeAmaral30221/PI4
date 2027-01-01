@@ -147,15 +147,15 @@ async function carregarTrabalhos() {
 // 6. ATUALIZAR CARTÕES DE ESTATÍSTICAS
 // =====================================
 
+
 function atualizarEstatisticas(trabalhos) {
 
     const emProducao = trabalhos.filter(trabalho =>
-        ['disponivel', 'encaminhado', 'em_execucao']
-            .includes(trabalho.estado_trabalho)
+        trabalho.estado_trabalho === 'em_execucao'
     ).length;
 
     const pendentes = trabalhos.filter(trabalho =>
-        ['pendente', 'standby']
+        ['pendente', 'disponivel', 'encaminhado', 'standby']
             .includes(trabalho.estado_trabalho)
     ).length;
 
@@ -174,7 +174,6 @@ function atualizarEstatisticas(trabalhos) {
 
     document.getElementById('concluidos').textContent =
         concluidos;
-
 }
 
 

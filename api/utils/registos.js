@@ -21,6 +21,7 @@ const TIPO_NOTIFICACAO = {
   TRABALHO_FINALIZADO: 'trabalho_finalizado',
   TRABALHO_STANDBY: 'trabalho_standby',
   TRABALHO_ENCAMINHADO: 'trabalho_encaminhado',
+  DATA_LIMITE_ALTERADA: 'data_limite_alterada',
   OUTRO: 'outro'
 };
 

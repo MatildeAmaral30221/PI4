@@ -104,40 +104,101 @@ router.post('/', exigirPerfil('administrador', 'colaborador'), async (req, res) 
 
 // PUT /trabalhos/:idTrabalho/notas/:idNota — editar (o autor ou o administrador)
 //   Body: { "conteudo": "Texto novo", "visibilidade": "cliente" }   (ambos opcionais)
+
 router.put('/:idNota', exigirPerfil('administrador', 'colaborador'), async (req, res) => {
   const { conteudo, visibilidade } = req.body;
+
   if (conteudo !== undefined && !String(conteudo).trim()) {
     return res.status(400).json({ erro: 'A nota não pode estar vazia' });
   }
-  if (visibilidade !== undefined && !Object.values(VISIBILIDADE).includes(visibilidade)) {
-    return res.status(400).json({ erro: 'A visibilidade deve ser "interna" ou "cliente"' });
+
+  if (
+    visibilidade !== undefined &&
+    !Object.values(VISIBILIDADE).includes(visibilidade)
+  ) {
+    return res.status(400).json({
+      erro: 'A visibilidade deve ser "interna" ou "cliente"'
+    });
   }
 
+  const ligacao = await pool.connect();
+
   try {
-    const { rows } = await pool.query(
-      'SELECT * FROM nota WHERE id_nota = $1 AND id_trabalho = $2',
+    await ligacao.query('BEGIN');
+
+    // Procurar e bloquear a nota durante a alteração.
+    const { rows } = await ligacao.query(
+      `SELECT *
+         FROM nota
+        WHERE id_nota = $1 AND id_trabalho = $2
+        FOR UPDATE`,
       [req.params.idNota, req.params.idTrabalho]
     );
+
     const nota = rows[0];
-    if (!nota) return res.status(404).json({ erro: 'Nota não encontrada' });
-    if (!podeAlterar(req.utilizador, nota)) {
-      return res.status(403).json({ erro: 'Só o autor pode editar esta nota' });
+
+    if (!nota) {
+      await ligacao.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Nota não encontrada' });
     }
 
-    const atualizada = await pool.query(
+    if (!podeAlterar(req.utilizador, nota)) {
+      await ligacao.query('ROLLBACK');
+      return res.status(403).json({
+        erro: 'Só o autor pode editar esta nota'
+      });
+    }
+
+    // Determinar a nova visibilidade.
+    const novaVisibilidade = visibilidade ?? nota.visibilidade;
+
+    // Atualizar a nota.
+    const atualizada = await ligacao.query(
       `UPDATE nota
           SET conteudo = COALESCE($1, conteudo),
-              visibilidade = COALESCE($2, visibilidade),
+              visibilidade = $2,
               data_edicao = CURRENT_TIMESTAMP
         WHERE id_nota = $3
         RETURNING *`,
-      [conteudo !== undefined ? String(conteudo).trim() : null, visibilidade || null, nota.id_nota]
+      [
+        conteudo !== undefined ? String(conteudo).trim() : null,
+        novaVisibilidade,
+        nota.id_nota
+      ]
     );
+
+    // Notificar apenas quando passa de interna para cliente.
+    if (
+      nota.visibilidade !== VISIBILIDADE.CLIENTE &&
+      novaVisibilidade === VISIBILIDADE.CLIENTE
+    ) {
+      await notificar(ligacao, {
+        idUtilizador: await utilizadorDoCliente(
+          ligacao,
+          req.params.idTrabalho
+        ),
+        idTrabalho: req.params.idTrabalho,
+        tipo: TIPO_NOTIFICACAO.NOTA_CLIENTE,
+        mensagem: `Uma nota do laboratório foi disponibilizada no trabalho n.º ${req.params.idTrabalho}.`
+      });
+    }
+
+    await ligacao.query('COMMIT');
+
     res.json(atualizada.rows[0]);
+
   } catch (erro) {
+    await ligacao.query('ROLLBACK');
+
+    console.error('Erro ao editar nota:', erro);
+
     res.status(500).json({ erro: erro.message });
+
+  } finally {
+    ligacao.release();
   }
 });
+
 
 // DELETE /trabalhos/:idTrabalho/notas/:idNota — eliminar (o autor ou o administrador)
 router.delete('/:idNota', exigirPerfil('administrador', 'colaborador'), async (req, res) => {

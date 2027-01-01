@@ -157,7 +157,7 @@ const PASTA_BACKOFFICE = new URL('../', document.currentScript.src).href;
 
 // Página inicial de cada perfil depois de iniciar sessão
 const AREA_DO_PERFIL = {
-    administrador: 'dashboard/dashboard.html',
+    administrador: 'administrador/dashboard.html',
     colaborador: 'colaborador/dashboard.html',
     cliente: 'cliente/dashboard.html'
 };
@@ -418,7 +418,7 @@ if (registerForm) {
     return;
 
     }
-    
+
     if (password !== confirmarPassword) {
       registerMessage.textContent = 'As palavras-passe não coincidem.';
       return;
