@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detalhes do trabalho | LCD</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="cliente.css">
+    <link rel="stylesheet" href="../odontograma/odontograma.css">
+    <link rel="stylesheet" href="detalhes-trabalho.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body>
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
+
+        <p class="menu-title">Portal do cliente</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html" class="menu-item">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item active">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="novo-trabalho.html" class="menu-item">
+                <i data-lucide="plus"></i>
+                Novo trabalho
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="bell"></i>
+                Notificações
+                <span class="notification-count" hidden>0</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+
+                <i data-lucide="circle-help"></i>
+
+                <h3>Precisa de ajuda?</h3>
+
+                <p>A nossa equipa responde.</p>
+
+                <a href="../../index.html#contactos">
+                    Contactar
+                </a>
+
+            </div>
+
+            <button type="button" class="logout-button" id="logout">
+                <i data-lucide="log-out"></i>
+                Terminar sessão
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <main class="main-content">
+
+        <!-- CABEÇALHO -->
+
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-label">Portal do cliente</p>
+                <h1>Detalhes do trabalho</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <button type="button"
+                        class="notification-button"
+                        aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="user-avatar" id="user-avatar">C</div>
+
+                <div class="user-info">
+                    <strong id="client-name">Cliente</strong>
+                    <span>Cliente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <section class="details-page">
+
+            <!-- VOLTAR À LISTAGEM -->
+
+            <a href="trabalhos.html" class="back-link">
+                <i data-lucide="arrow-left"></i>
+                Voltar aos trabalhos
+            </a>
+
+            <p id="details-message" role="status">
+                A carregar trabalho...
+            </p>
+
+
+            <div id="work-details" hidden>
+
+                <!-- IDENTIFICAÇÃO DO TRABALHO -->
+
+                <div class="details-heading">
+
+                    <div>
+
+                        <p class="work-label">Detalhes do trabalho</p>
+
+                        <h2 id="work-reference">Trabalho</h2>
+
+                        <p id="work-type">—</p>
+
+                    </div>
+
+                    <span class="status-badge" id="work-status">
+                        —
+                    </span>
+
+                </div>
+
+
+                <!-- RESUMO DO TRABALHO -->
+
+                <div class="summary-grid">
+
+                    <div class="summary-card">
+
+                        <div class="summary-icon">
+                            <i data-lucide="calendar-plus"></i>
+                        </div>
+
+                        <div>
+                            <p>Data de criação</p>
+                            <strong id="creation-date">—</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="summary-card">
+
+                        <div class="summary-icon">
+                            <i data-lucide="calendar-check"></i>
+                        </div>
+
+                        <div>
+                            <p>Data de aceitação</p>
+                            <strong id="acceptance-date">—</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="summary-card" id="deadline-card">
+
+                        <div class="summary-icon">
+                            <i data-lucide="clock"></i>
+                        </div>
+
+                        <div>
+                            <p>Data limite</p>
+                            <strong id="deadline-date">—</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DADOS DO PACIENTE -->
+
+                <section class="details-card">
+
+                    <div class="details-card-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="user-round"></i>
+                        </div>
+
+                        <div>
+                            <h3>Dados do paciente</h3>
+                            <p>Informações associadas ao pedido.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="information-grid">
+
+                        <div class="information-item">
+                            <span>Nome do paciente</span>
+                            <strong id="patient-name">—</strong>
+                        </div>
+
+                        <div class="information-item">
+                            <span>Médico responsável</span>
+                            <strong id="doctor-name">—</strong>
+                        </div>
+
+                        <div class="information-item">
+                            <span>Sexo</span>
+                            <strong id="patient-sex">—</strong>
+                        </div>
+
+                        <div class="information-item">
+                            <span>Idade</span>
+                            <strong id="patient-age">—</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- DADOS DO TRABALHO -->
+
+                <section class="details-card">
+
+                    <div class="details-card-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+
+                        <div>
+                            <h3>Dados do trabalho</h3>
+                            <p>Características e especificações.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="information-grid">
+
+                        <div class="information-item">
+                            <span>Tipo de trabalho</span>
+                            <strong id="detail-work-type">—</strong>
+                        </div>
+
+                        <div class="information-item">
+                            <span>Natureza</span>
+                            <strong id="work-nature">—</strong>
+                        </div>
+
+                        <div class="information-item">
+                            <span>Cor</span>
+                            <strong id="work-color">—</strong>
+                        </div>
+
+                        <div class="information-item">
+                            <span>Data da próxima consulta</span>
+                            <strong id="appointment-date">—</strong>
+                        </div>
+
+                        <div class="information-item full-width">
+                            <span>Materiais</span>
+                            <div id="work-materials" class="materials-tags">
+                                —
+                            </div>
+                        </div>
+
+                        <div class="information-item full-width"
+                             id="physical-material-section" hidden>
+
+                            <span>Material físico a enviar</span>
+
+                            <p id="physical-material">—</p>
+
+                        </div>
+
+                        <div class="information-item full-width">
+
+                            <span>Observações iniciais</span>
+
+                            <p id="initial-notes">—</p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ODONTOGRAMA -->
+
+                <section class="details-card">
+
+                    <div class="details-card-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="scan"></i>
+                        </div>
+
+                        <div>
+                            <h3>Odontograma</h3>
+                            <p>Consulte os dentes associados ao trabalho.</p>
+                        </div>
+
+                    </div>
+
+                    <div id="odontograma"></div>
+
+                    <div class="selected-teeth">
+
+                        <span>Dentes selecionados:</span>
+
+                        <strong id="selected-teeth-list">—</strong>
+
+                    </div>
+
+                </section>
+
+
+                <!-- FOTOGRAFIAS -->
+
+                <section class="details-card">
+
+                    <div class="details-card-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="images"></i>
+                        </div>
+
+                        <div>
+                            <h3>Fotografias</h3>
+                            <p>Imagens associadas ao trabalho.</p>
+                        </div>
+
+                    </div>
+
+                    <div id="photos-list" class="photos-grid">
+
+                        <p class="empty-content">
+                            A carregar fotografias...
+                        </p>
+
+                    </div>
+
+                    <div class="attachment-actions">
+
+                        <label for="add-photos" class="attachment-button">
+
+                            <i data-lucide="image-plus"></i>
+
+                            Adicionar fotografias
+
+                        </label>
+
+                        <input type="file"
+                               id="add-photos"
+                               accept="image/jpeg,image/png,image/webp"
+                               multiple
+                               disabled
+                               hidden>
+
+                    </div>
+
+                    <p id="photos-message" role="status" hidden></p>
+
+                </section>
+
+
+                <!-- FICHEIROS -->
+
+                <section class="details-card">
+
+                    <div class="details-card-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="folder-open"></i>
+                        </div>
+
+                        <div>
+                            <h3>Ficheiros</h3>
+                            <p>Documentos e modelos 3D associados ao trabalho.</p>
+                        </div>
+
+                    </div>
+
+                    <div id="files-list" class="files-list">
+
+                        <p class="empty-content">
+                            A carregar ficheiros...
+                        </p>
+
+                    </div>
+
+                    <div class="attachment-actions">
+
+                        <label for="add-files" class="attachment-button">
+
+                            <i data-lucide="file-plus"></i>
+
+                            Adicionar ficheiros
+
+                        </label>
+
+                        <input type="file"
+                               id="add-files"
+                               accept=".stl,.ply,.obj,.pdf"
+                               multiple
+                               disabled
+                               hidden>
+
+                    </div>
+
+                    <p id="files-message" role="status" hidden></p>
+
+                </section>
+
+
+                <!-- NOTAS DO LABORATÓRIO -->
+
+                <section class="details-card">
+
+                    <div class="details-card-header">
+
+                        <div class="section-icon">
+                            <i data-lucide="message-square-text"></i>
+                        </div>
+
+                        <div>
+                            <h3>Notas do laboratório</h3>
+                            <p>Informações disponibilizadas pelo laboratório.</p>
+                        </div>
+
+                    </div>
+
+                    <div id="notes-list" class="notes-list">
+
+                        <p class="empty-content">
+                            A carregar notas...
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="../odontograma/odontograma.js"></script>
+
+    <script src="detalhes-trabalho.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>
