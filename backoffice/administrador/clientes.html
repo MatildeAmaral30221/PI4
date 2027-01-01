@@ -425,11 +425,25 @@
                     >
                   </label>
 
+                  <!-- INTEGRAÇÃO: cada cliente tem uma conta para entrar na plataforma.
+                       O email acima é o email de acesso; a palavra-passe só se pede ao criar. -->
+                  <label id="campo-password">Palavra-passe de acesso
+                    <input
+                      type="password"
+                      id="form-password"
+                      name="password"
+                      minlength="8"
+                      autocomplete="new-password"
+                    >
+                  </label>
+
                 </div>
 
               </div>
 
-              <div class="formulario-seccao">
+              <!-- INTEGRAÇÃO: a base de dados não guarda morada, responsável
+                   nem observações; ficam escondidos -->
+              <div class="formulario-seccao" hidden>
 
                 <h3>Morada</h3>
 
@@ -464,7 +478,7 @@
 
               </div>
 
-              <div class="formulario-seccao">
+              <div class="formulario-seccao" hidden>
 
                 <h3>Contacto responsável</h3>
 
@@ -503,7 +517,7 @@
                     </select>
                   </label>
 
-                  <label class="campo-completo">Observações
+                  <label class="campo-completo" hidden>Observações
                     <textarea
                       id="form-observacoes"
                       name="observacoes"
@@ -695,13 +709,20 @@
     // CARREGAR CLIENTES
     // ============================================================
 
+    // INTEGRAÇÃO: a API usa "nome_entidade" e "ativo" (true/false);
+    // a página usa "nome" e "estado" ("ativo"/"inativo")
+    function adaptarCliente(c) {
+      return { ...c, nome: c.nome_entidade, estado: c.ativo === false ? 'inativo' : 'ativo' };
+    }
+
     async function carregarClientes() {
 
       esconder('erro');
 
       try {
 
-        clientes = await pedidoApi('GET', '/clientes');
+        // ?todos=true: também os inativos (para o separador "Inativos")
+        clientes = (await pedidoApi('GET', '/clientes?todos=true')).map(adaptarCliente);
 
         desenharClientes();
         atualizarIndicadores();
@@ -888,6 +909,10 @@
         preencherFormulario(cliente);
       }
 
+      // A palavra-passe só se pede ao criar (a conta de acesso é criada nessa altura)
+      document.getElementById('campo-password').hidden = modo === 'editar';
+      document.getElementById('form-password').required = modo !== 'editar';
+
       mostrarVista('vista-formulario');
 
     }
@@ -981,12 +1006,51 @@
           return;
         }
 
-        console.log('Dados do cliente preparados:', dadosCliente);
+        // INTEGRAÇÃO
+        //   Criar:  POST /clientes  (cria o cliente e a conta de acesso)
+        //   Editar: PUT /clientes/:id
+        const botao = evento.target.querySelector('[type="submit"]');
+        botao.disabled = true;
 
-        mostrar(
-          'erro',
-          'A ligação para guardar e editar clientes será integrada com a API.'
-        );
+        try {
+          let guardado;
+
+          if (modoFormulario === 'editar' && clienteAtual) {
+            guardado = await pedidoApi('PUT', `/clientes/${clienteAtual.id_cliente}`, {
+              nome_entidade: dadosCliente.nome,
+              nif: dadosCliente.nif,
+              email: dadosCliente.email,
+              telefone: dadosCliente.telefone,
+              ativo: dadosCliente.estado === 'ativo'
+            });
+          } else {
+            guardado = await pedidoApi('POST', '/clientes', {
+              nome_entidade: dadosCliente.nome,
+              nif: dadosCliente.nif,
+              email: dadosCliente.email,
+              telefone: dadosCliente.telefone,
+              // conta de acesso: o mesmo email e a palavra-passe escrita
+              email_login: dadosCliente.email,
+              password: document.getElementById('form-password').value
+            });
+          }
+
+          await carregarClientes();
+          await abrirDetalhe(guardado.id_cliente);
+
+          mostrar('sucesso', modoFormulario === 'editar'
+            ? 'Cliente atualizado.'
+            : 'Cliente adicionado. Já pode entrar na plataforma com o email e a palavra-passe indicados.');
+
+        } catch (erro) {
+          const detalhes = erro.detalhes && erro.detalhes.length
+            ? ` ${erro.detalhes.join(' · ')}`
+            : '';
+          mostrar('erro', erro.message + detalhes);
+          window.scrollTo({ top: 0 });
+        } finally {
+          botao.disabled = false;
+        }
 
       });
 
@@ -1002,7 +1066,7 @@
 
       try {
 
-        clienteAtual = await pedidoApi('GET', `/clientes/${id}`);
+        clienteAtual = adaptarCliente(await pedidoApi('GET', `/clientes/${id}`));
 
         desenharDetalhe();
 
@@ -1048,17 +1112,8 @@
 
         ['Contacto telefónico', cliente.telefone],
 
-        ['Morada', cliente.morada],
-
-        ['Código postal', cliente.codigo_postal],
-
-        ['Localidade', cliente.localidade],
-
-        ['Responsável', cliente.responsavel],
-
-        ['Contacto do responsável', cliente.telefone_responsavel],
-
-        ['Observações', cliente.observacoes]
+        // INTEGRAÇÃO: email com que o cliente entra na plataforma
+        ['Email de acesso', cliente.email_login]
 
       ];
 
@@ -1111,16 +1166,16 @@
 
       if (!confirm(mensagem)) return;
 
-      const dados = {
-        estado: novoEstado
-      };
-
-      console.log('Alteração do estado do cliente:', dados);
-
-      mostrar(
-        'erro',
-        'A alteração do estado será ligada à API.'
-      );
+      // INTEGRAÇÃO: PUT /clientes/:id { ativo } — também ativa/desativa a conta de acesso
+      pedidoApi('PUT', `/clientes/${clienteAtual.id_cliente}`, {
+        ativo: novoEstado === 'ativo'
+      })
+        .then(async () => {
+          await carregarClientes();
+          await abrirDetalhe(clienteAtual.id_cliente);
+          mostrar('sucesso', novoEstado === 'ativo' ? 'Cliente ativado.' : 'Cliente desativado.');
+        })
+        .catch((erro) => mostrar('erro', erro.message));
 
     }
 

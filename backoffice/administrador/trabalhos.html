@@ -401,15 +401,27 @@
 
                 <div class="grelha-formulario">
 
+                  <!-- INTEGRAÇÃO: listas vindas da API (a API precisa do id) -->
                   <label>Cliente
-                    <input type="text" name="cliente" id="form-cliente" required>
+                    <select name="id_cliente" id="form-cliente" required>
+                      <option value="">A carregar...</option>
+                    </select>
                   </label>
 
                   <label>Médico responsável
-                    <input type="text" name="medico" id="form-medico" required>
+                    <select name="id_medico" id="form-medico" required>
+                      <option value="">Escolha primeiro o cliente</option>
+                    </select>
                   </label>
 
-                  <label>Paciente
+                  <!-- INTEGRAÇÃO: escolher um paciente que já existe ou criar um novo -->
+                  <label id="campo-paciente-existente">Paciente
+                    <select id="form-paciente-existente">
+                      <option value="">+ Novo paciente</option>
+                    </select>
+                  </label>
+
+                  <label>Nome do paciente
                     <input type="text" name="paciente" id="form-paciente" required>
                   </label>
 
@@ -436,8 +448,9 @@
                 <div class="grelha-formulario">
 
                   <label>Tipo de trabalho
-                    <input type="text" name="tipo_trabalho" id="form-tipo"
-                           placeholder="Ex.: Coroa, prótese, reparação..." required>
+                    <select name="id_tipo_trabalho" id="form-tipo" required>
+                      <option value="">A carregar...</option>
+                    </select>
                   </label>
 
                   <label>Natureza do trabalho
@@ -449,7 +462,9 @@
                   </label>
 
                   <label>Material
-                    <input type="text" name="material" id="form-material">
+                    <select name="id_material" id="form-material">
+                      <option value="">A carregar...</option>
+                    </select>
                   </label>
 
                   <label>Cor
@@ -968,12 +983,99 @@
         abrirFormulario('criar');
       });
 
-    function abrirFormulario(modo, trabalho = null) {
+    // ============================================================
+    // INTEGRAÇÃO: listas do formulário vindas da API
+    //   GET /clientes, /tipos-trabalho, /materiais e /medicos?id_cliente=
+    // ============================================================
+
+    let listasCarregadas = false;
+    let listaPacientes = [];
+
+    // Paciente existente: preenche e bloqueia nome, sexo e idade
+    // Novo paciente: campos livres para escrever
+    function escolherPaciente(idPaciente) {
+      const p = listaPacientes.find((x) => String(x.id_paciente) === String(idPaciente));
+      ['form-paciente', 'form-sexo', 'form-idade'].forEach((id) => {
+        document.getElementById(id).disabled = Boolean(p);
+      });
+      document.getElementById('form-paciente').value = p ? p.nome : '';
+      document.getElementById('form-sexo').value = p ? (p.sexo || '') : '';
+      document.getElementById('form-idade').value = p ? (p.idade ?? '') : '';
+    }
+
+    document.getElementById('form-paciente-existente')
+      .addEventListener('change', (evento) => escolherPaciente(evento.target.value));
+
+    function preencherLista(id, itens, campoId, campoNome, textoVazio) {
+      const lista = document.getElementById(id);
+      lista.innerHTML = `<option value="">${textoVazio}</option>` +
+        itens.map((item) =>
+          `<option value="${item[campoId]}">${escaparHtml(item[campoNome])}</option>`
+        ).join('');
+    }
+
+    async function carregarListasFormulario() {
+      if (listasCarregadas) return;
+      const [clientes, tipos, materiais, pacientes] = await Promise.all([
+        pedidoApi('GET', '/clientes'),
+        pedidoApi('GET', '/tipos-trabalho'),
+        pedidoApi('GET', '/materiais'),
+        pedidoApi('GET', '/pacientes')
+      ]);
+      listaPacientes = pacientes;
+      document.getElementById('form-paciente-existente').innerHTML =
+        '<option value="">+ Novo paciente</option>' +
+        pacientes.map((p) =>
+          `<option value="${p.id_paciente}">${escaparHtml(p.nome)} · ${escaparHtml(p.sexo || '')} · ${p.idade ?? '—'} anos</option>`
+        ).join('');
+      preencherLista('form-cliente', clientes, 'id_cliente', 'nome_entidade', 'Selecionar cliente');
+      preencherLista('form-tipo', tipos, 'id_tipo_trabalho', 'nome', 'Selecionar tipo de trabalho');
+      preencherLista('form-material', materiais, 'id_material', 'nome', 'Sem material');
+      listasCarregadas = true;
+    }
+
+    // Médicos associados ao cliente escolhido
+    async function carregarMedicos(idCliente, idMedicoEscolhido = '') {
+      const lista = document.getElementById('form-medico');
+      if (!idCliente) {
+        lista.innerHTML = '<option value="">Escolha primeiro o cliente</option>';
+        return;
+      }
+      const medicos = await pedidoApi('GET', `/medicos?id_cliente=${idCliente}`);
+      preencherLista('form-medico', medicos, 'id_medico', 'nome',
+        medicos.length ? 'Selecionar médico' : 'Este cliente não tem médicos associados');
+      lista.value = idMedicoEscolhido ? String(idMedicoEscolhido) : '';
+    }
+
+    document.getElementById('form-cliente')
+      .addEventListener('change', (evento) => {
+        carregarMedicos(evento.target.value).catch((erro) => mostrar('erro', erro.message));
+      });
+
+    async function abrirFormulario(modo, trabalho = null) {
 
       modoFormulario = modo;
       trabalhoAtual = trabalho;
 
+      esconder('erro');
+      esconder('sucesso');
+
       document.getElementById('form-trabalho').reset();
+
+      try {
+        await carregarListasFormulario();
+      } catch (erro) {
+        mostrar('erro', `Não foi possível carregar as listas: ${erro.message}`);
+      }
+
+      // Ao editar, o cliente e o médico não se mudam (cria-se outro trabalho)
+      document.getElementById('form-cliente').disabled = modo === 'editar';
+      document.getElementById('form-medico').disabled = modo === 'editar';
+
+      // Ao editar, os dados do paciente do trabalho editam-se diretamente
+      document.getElementById('campo-paciente-existente').hidden = modo === 'editar';
+      document.getElementById('form-paciente-existente').value = '';
+      escolherPaciente('');
 
       document.getElementById('titulo-formulario').textContent =
         modo === 'editar' ? 'Editar trabalho' : 'Criar novo trabalho';
@@ -989,11 +1091,12 @@
 
     function preencherFormulario(trabalho) {
 
+      // INTEGRAÇÃO: as listas usam os ids
       document.getElementById('form-cliente').value =
-        trabalho.cliente || '';
+        trabalho.id_cliente ? String(trabalho.id_cliente) : '';
 
-      document.getElementById('form-medico').value =
-        trabalho.medico || '';
+      carregarMedicos(trabalho.id_cliente, trabalho.id_medico)
+        .catch((erro) => mostrar('erro', erro.message));
 
       document.getElementById('form-paciente').value =
         trabalho.paciente || '';
@@ -1005,21 +1108,21 @@
         trabalho.paciente_idade ?? '';
 
       document.getElementById('form-tipo').value =
-        trabalho.tipo_trabalho || '';
+        trabalho.id_tipo_trabalho ? String(trabalho.id_tipo_trabalho) : '';
 
       document.getElementById('form-natureza').value =
         trabalho.natureza || '';
 
       document.getElementById('form-material').value =
-        (trabalho.materiais || [])
-          .map((material) => material.nome)
-          .join(', ');
+        trabalho.materiais && trabalho.materiais[0]
+          ? String(trabalho.materiais[0].id_material)
+          : '';
 
       document.getElementById('form-cor').value =
         trabalho.cor || '';
 
       document.getElementById('form-material-enviado').value =
-        trabalho.material_enviado || '';
+        trabalho.material_a_enviar || '';
 
       document.getElementById('form-data-limite').value =
         trabalho.data_limite
@@ -1053,36 +1156,110 @@
         esconder('erro');
         esconder('sucesso');
 
-        const dadosFormulario = {
+        // INTEGRAÇÃO: dados no formato que a API espera
+        const valor = (id) => document.getElementById(id).value.trim();
+        const idMaterial = valor('form-material');
 
-          cliente: document.getElementById('form-cliente').value,
-          medico: document.getElementById('form-medico').value,
-          paciente: document.getElementById('form-paciente').value,
-          paciente_sexo: document.getElementById('form-sexo').value,
-          paciente_idade: document.getElementById('form-idade').value,
-
-          tipo_trabalho: document.getElementById('form-tipo').value,
-          natureza: document.getElementById('form-natureza').value,
-
-          material: document.getElementById('form-material').value,
-          cor: document.getElementById('form-cor').value,
-          material_enviado: document.getElementById('form-material-enviado').value,
-
-          data_proxima_consulta: document.getElementById('form-consulta').value,
-          data_limite: document.getElementById('form-data-limite').value,
-
-          notas_iniciais: document.getElementById('form-notas').value,
-
-          dentes: dentesSelecionados.map(Number)
-
+        const dados = {
+          paciente: {
+            nome: valor('form-paciente'),
+            sexo: valor('form-sexo'),
+            idade: Number(valor('form-idade'))
+          },
+          id_tipo_trabalho: Number(valor('form-tipo')),
+          natureza: valor('form-natureza'),
+          material_a_enviar: valor('form-material-enviado'),
+          cor: valor('form-cor'),
+          data_proxima_consulta: valor('form-consulta') || null,
+          notas_iniciais: valor('form-notas'),
+          dentes: dentesSelecionados.map(String),
+          materiais: idMaterial ? [Number(idMaterial)] : []
         };
+        const dataLimite = valor('form-data-limite');
 
-        console.log('Dados do trabalho preparados:', dadosFormulario);
+        if (!dados.dentes.length) {
+          mostrar('erro', 'Selecione pelo menos um dente no odontograma.');
+          window.scrollTo({ top: 0 });
+          return;
+        }
 
-        mostrar(
-          'erro',
-          'A ligação para guardar o trabalho ainda precisa de ser integrada.'
-        );
+        const botao = evento.target.querySelector('[type="submit"]');
+        botao.disabled = true;
+
+        try {
+          let idTrabalho;
+
+          if (modoFormulario === 'editar' && trabalhoAtual) {
+            // PUT /trabalhos/:id — editar
+            idTrabalho = trabalhoAtual.id_trabalho;
+            await pedidoApi('PUT', `/trabalhos/${idTrabalho}`, {
+              ...dados,
+              data_limite: dataLimite || undefined
+            });
+          } else {
+            // POST /trabalhos — criar (em nome do cliente escolhido)
+            const idPacienteExistente = valor('form-paciente-existente');
+            const corpoCriar = {
+              ...dados,
+              id_cliente: Number(valor('form-cliente')),
+              id_medico: Number(valor('form-medico'))
+            };
+            if (idPacienteExistente) {
+              // Paciente que já existe: envia só o número dele
+              delete corpoCriar.paciente;
+              corpoCriar.id_paciente = Number(idPacienteExistente);
+            }
+            const criado = await pedidoApi('POST', '/trabalhos', corpoCriar);
+            idTrabalho = criado.id_trabalho;
+
+            // Criado pelo laboratório: fica logo aceite com a data limite
+            // PATCH /trabalhos/:id/aceitar
+            if (dataLimite) {
+              await pedidoApi('PATCH', `/trabalhos/${idTrabalho}/aceitar`, {
+                data_limite: dataLimite
+              });
+            }
+          }
+
+          // Ficheiros: imagens → fotografias; STL/PDF → ficheiros
+          const ficheiros = Array.from(document.getElementById('form-ficheiros').files);
+          const visibilidade = valor('form-visibilidade') || 'interna';
+          const falhados = [];
+
+          for (const ficheiro of ficheiros) {
+            const formulario = new FormData();
+            formulario.append('ficheiro', ficheiro);
+            formulario.append('visibilidade', visibilidade);
+            const eImagem = ficheiro.type.startsWith('image/');
+            try {
+              await pedidoApi('POST',
+                `/trabalhos/${idTrabalho}/${eImagem ? 'fotografias' : 'ficheiros'}`,
+                formulario);
+            } catch (erro) {
+              falhados.push(`${ficheiro.name} (${erro.message})`);
+            }
+          }
+
+          await carregarLista();
+          await abrirDetalhe(idTrabalho);
+
+          mostrar('sucesso', modoFormulario === 'editar'
+            ? 'Trabalho atualizado.'
+            : `Trabalho #${idTrabalho} criado.`);
+
+          if (falhados.length) {
+            mostrar('erro', `Não foi possível enviar: ${falhados.join(', ')}`);
+          }
+
+        } catch (erro) {
+          const detalhes = erro.detalhes && erro.detalhes.length
+            ? ` ${erro.detalhes.join(' · ')}`
+            : '';
+          mostrar('erro', erro.message + detalhes);
+          window.scrollTo({ top: 0 });
+        } finally {
+          botao.disabled = false;
+        }
 
       });      
 
@@ -1308,6 +1485,17 @@
           ` : ''}
 
       `;
+
+      // EDITAR TRABALHO (integração)
+
+      const botaoEditar =
+        document.getElementById('botao-editar-trabalho');
+
+      if (botaoEditar) {
+        botaoEditar.addEventListener('click', () => {
+          abrirFormulario('editar', trabalhoAtual);
+        });
+      }
 
       // ACEITAR TRABALHO
 
