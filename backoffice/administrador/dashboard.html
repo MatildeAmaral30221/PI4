@@ -1,192 +1,329 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Painel | Laboratório Catarina Domingos</title>
+    <title>Painel do Administrador | LCD</title>
 
-    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../cliente/cliente.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+
+/* =========================================
+   DASHBOARD DO ADMINISTRADOR
+   ========================================= */
+
+body.dashboard-admin .sidebar {
+    width: 270px;
+    min-width: 270px;
+    height: 100vh;
+    max-height: 100vh;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Logótipo */
+body.dashboard-admin .sidebar-logo {
+    height: 65px;
+    min-height: 65px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+body.dashboard-admin .sidebar-logo img {
+    width: 190px;
+    max-width: 100%;
+    height: 65px;
+    object-fit: contain;
+}
+
+/* Título do menu */
+body.dashboard-admin .menu-title {
+    margin: 6px 0 8px;
+    flex-shrink: 0;
+    font-size: 10px;
+}
+
+/* Menu */
+body.dashboard-admin .sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+    min-height: 0;
+}
+
+body.dashboard-admin .menu-item {
+    min-height: 40px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+body.dashboard-admin .menu-item i {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+/* Ajuda */
+body.dashboard-admin .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 8px;
+    flex-shrink: 0;
+}
+
+body.dashboard-admin .help-card {
+    padding: 12px;
+    margin-bottom: 8px;
+}
+
+body.dashboard-admin .help-card h3 {
+    font-size: 13px;
+}
+
+body.dashboard-admin .help-card p {
+    font-size: 11px;
+}
+
+body.dashboard-admin .help-card a {
+    font-size: 13px;
+}
+
+/* Terminar sessão */
+body.dashboard-admin .logout-button {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+/* Remover scroll da barra lateral */
+body.dashboard-admin .sidebar {
+    scrollbar-width: none;
+}
+
+body.dashboard-admin .sidebar::-webkit-scrollbar {
+    display: none;
+}
+</style>
 </head>
 
 <body>
 
-<div class="portal">
-
     <!-- MENU LATERAL -->
-    
-<aside class="sidebar">
+    <aside class="sidebar">
 
-    <!-- Logótipo -->
-    <div class="logo">
-        <img src="../../imagens/logo%20final_transparentev2.png" alt="Logótipo">
-    </div>
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
 
-    <!-- Área administrativa -->
-    <div class="area">Área administrativa</div>
+        <p class="menu-title">Área administrativa</p>
 
-    <!-- Navegação -->
-    <nav>
-    <a href="dashboard.html" class="ativo">
-        <span>⌂</span> Painel
-    </a>
+        <nav class="sidebar-menu">
 
-    <a href="trabalhos.html">
-        <span>▤</span> Trabalhos
-    </a>
+            <a href="dashboard.html" class="menu-item active">
+                <i data-lucide="house"></i>
+                Painel
+            </a>
 
-    <a href="notas.html">
-        <span>▧</span> Notas
-    </a>
+            <a href="trabalhos.html" class="menu-item">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
 
-    <a href="#">
-        <span>♙</span> Clientes
-    </a>
+            <a href="notas.html" class="menu-item">
+                <i data-lucide="notebook-text"></i>
+                Notas
+            </a>
 
-    <a href="#">
-        <span>♧</span> Pacientes
-    </a>
+            <a href="clientes.html" class="menu-item">
+                <i data-lucide="users"></i>
+                Clientes
+            </a>
 
-    <a href="contas.html">
-        <span>♙</span> Contas
-    </a>
+            <a href="pacientes.html" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Pacientes
+            </a>
 
-    <a href="perfis.html">
-        <span>♧</span> Perfis
-    </a>
+            <a href="contas.html" class="menu-item">
+                <i data-lucide="user-cog"></i>
+                Contas
+            </a>
 
-    <a href="permissoes.html">
-        <span>♙</span> Permissões
-    </a>
-</nav>
+            <a href="perfis.html" class="menu-item">
+                <i data-lucide="contact-round"></i>
+                Perfis
+            </a>
 
-    <button class="sair" id="botao-sair">Terminar sessão</button>
+            <a href="permissoes.html" class="menu-item">
+                <i data-lucide="shield-check"></i>
+                Permissões
+            </a>
 
-</aside>
+        </nav>
 
+        <div class="sidebar-bottom">
 
-
-    <!-- CONTEÚDO PRINCIPAL -->
-    <div class="conteudo-principal">
-
-        <!-- CABEÇALHO -->
-        <header class="topo">
-
-            <div>
-                <small>Laboratório Catarina Domingos</small>
-                <h1>Painel</h1>
+            <div class="help-card">
+                <i data-lucide="circle-help"></i>
+                <h3>Precisa de ajuda?</h3>
+                <p>A nossa equipa responde.</p>
+                <a href="../../index.html#contactos">Contactar</a>
             </div>
 
-            <div class="utilizador">
-                <div class="avatar" id="avatar">A</div>
+            <button class="logout-button" id="logout">
+                <i data-lucide="log-out"></i>
+                Terminar sessão
+            </button>
 
-                <div class="nome">
-                    <b id="nome-utilizador">Administrador</b>
+        </div>
+
+    </aside>
+
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-content">
+
+        <!-- CABEÇALHO -->
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-label">Laboratório Catarina Domingos</p>
+                <h1>Visão geral</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <button class="notification-button"
+                        aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="user-avatar" id="user-avatar">A</div>
+
+                <div class="user-info">
+                    <strong id="admin-name">Administrador</strong>
                     <span>Área administrativa</span>
                 </div>
+
             </div>
 
         </header>
 
 
-        <main class="pagina dashboard">
+        <!-- DASHBOARD -->
+        <section class="dashboard">
 
-            <!-- BOAS-VINDAS -->
-            <section class="boas-vindas">
-                <span class="eyebrow">Visão geral</span>
+            <div class="welcome-section">
 
-                <h2>Bem-vindo ao painel.</h2>
+                <div>
+                    <p class="welcome-label" id="welcome-name">
+                        Olá, administrador
+                    </p>
 
-                <p>
-                    Acompanhe os trabalhos e mantenha
-                    toda a atividade do laboratório num só lugar.
-                </p>
-            </section>
+                    <h2>Bem-vindo ao painel administrativo</h2>
+
+                    <p class="welcome-description">
+                        Acompanhe os trabalhos, os clientes e toda
+                        a atividade do laboratório num só lugar.
+                    </p>
+                </div>
+
+                <button class="new-work-button"
+                        onclick="window.location.href='trabalhos.html'">
+                    <i data-lucide="plus"></i>
+                    Consultar trabalhos
+                </button>
+
+            </div>
 
 
-            <!-- INDICADORES -->
-            <section class="indicadores">
+            <!-- CARTÕES DE ESTATÍSTICAS -->
+            <div class="stats-grid">
 
-                <article class="cartao-indicador">
-                    <div class="indicador-topo">
-                        <div>
-                            <h3 id="total-trabalhos">0</h3>
-                            <p>Trabalhos</p>
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <strong id="total-trabalhos">0</strong>
+                        <div class="stat-icon">
+                            <i data-lucide="box"></i>
                         </div>
-                        <span class="icone-indicador">▣</span>
                     </div>
-                    <small>Total registado</small>
+                    <p>Total de trabalhos</p>
+                    <small>Todos os trabalhos registados</small>
                 </article>
 
-                <article class="cartao-indicador">
-                    <div class="indicador-topo">
-                        <div>
-                            <h3 id="trabalhos-curso">0</h3>
-                            <p>Em curso</p>
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <strong id="em-producao">0</strong>
+                        <div class="stat-icon">
+                            <i data-lucide="clock"></i>
                         </div>
-                        <span class="icone-indicador">◷</span>
                     </div>
-                    <small>Em produção ou controlo</small>
+                    <p>Em produção</p>
+                    <small>Trabalhos em execução</small>
                 </article>
 
-                <article class="cartao-indicador">
-                    <div class="indicador-topo">
-                        <div>
-                            <h3 id="trabalhos-concluidos">0</h3>
-                            <p>Concluídos</p>
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <strong id="pendentes">0</strong>
+                        <div class="stat-icon">
+                            <i data-lucide="bell"></i>
                         </div>
-                        <span class="icone-indicador">✓</span>
                     </div>
-                    <small>Trabalhos finalizados</small>
-                </article>
-
-                <article class="cartao-indicador">
-                    <div class="indicador-topo">
-                        <div>
-                            <h3 id="total-clientes">0</h3>
-                            <p>Clientes</p>
-                        </div>
-                        <span class="icone-indicador">♙</span>
-                    </div>
-                    <small>Clientes registados</small>
-                </article>
-
-                <article class="cartao-indicador">
-                    <div class="indicador-topo">
-                        <div>
-                            <h3 id="total-pendentes">0</h3>
-                            <p>Por resolver</p>
-                        </div>
-                        <span class="icone-indicador">!</span>
-                    </div>
+                    <p>A aguardar ação</p>
                     <small>Trabalhos pendentes</small>
                 </article>
 
-            </section>
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <strong id="concluidos">0</strong>
+                        <div class="stat-icon">
+                            <i data-lucide="circle-check"></i>
+                        </div>
+                    </div>
+                    <p>Concluídos</p>
+                    <small>Trabalhos finalizados</small>
+                </article>
+
+            </div>
 
 
-            <!-- TRABALHOS E ATIVIDADE -->
-            <section class="dashboard-conteudo">
+            <!-- TRABALHOS RECENTES E ATIVIDADE -->
+            <div class="dashboard-grid">
 
-                <!-- TRABALHOS RECENTES -->
-                <div class="painel painel-trabalhos">
+                <section class="panel">
 
-                    <div class="painel-cabecalho">
+                    <div class="panel-header">
                         <div>
-                            <h2>Trabalhos recentes</h2>
-                            <p>Atualizações dos trabalhos do laboratório.</p>
+                            <h3>Trabalhos recentes</h3>
+                            <p>Últimos trabalhos registados no laboratório.</p>
                         </div>
 
-                        <a href="trabalhos.html" class="ver-todos">
-                            Ver todos →
+                        <a href="trabalhos.html" class="view-all">
+                            Ver todos
+                            <i data-lucide="arrow-right"></i>
                         </a>
                     </div>
 
-                    <div class="tabela-caixa">
+                    <div class="table-container">
 
-                        <table class="tabela">
-
+                        <table>
                             <thead>
                                 <tr>
                                     <th>Referência</th>
@@ -197,10 +334,10 @@
                                 </tr>
                             </thead>
 
-                            <tbody id="trabalhos-recentes">
+                            <tbody id="recent-works">
                                 <tr>
-                                    <td colspan="5" class="vazio">
-                                        Ainda não existem trabalhos registados.
+                                    <td colspan="5" class="empty-state">
+                                        A carregar trabalhos...
                                     </td>
                                 </tr>
                             </tbody>
@@ -209,125 +346,243 @@
 
                     </div>
 
-                </div>
+                </section>
 
 
-                <!-- ATIVIDADE -->
-                <div class="painel painel-atividade">
+                <!-- ATIVIDADE RECENTE -->
+                <section class="panel">
 
-                    <div class="painel-cabecalho">
+                    <div class="panel-header">
                         <div>
-                            <h2>Atividade</h2>
-                            <p>Últimas atualizações.</p>
+                            <h3>Atividade</h3>
+                            <p>Últimas atualizações do laboratório.</p>
                         </div>
                     </div>
 
-                    <div id="atividade">
-                    <div class="atividade-vazia">
-                        <span class="atividade-simbolo">◷</span>
+                    <div class="activity-list" id="activity-list">
 
-                        <div>
-                            <b>Sem atividade recente</b>
-                            <p>As atualizações aparecerão aqui.</p>
+                        <p class="empty-state">
+                            A carregar atualizações...
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- API -->
+    <script src="../../js/api.js"></script>
+
+    <script>
+
+        // ============================================
+        // DADOS DO UTILIZADOR
+        // ============================================
+
+        const utilizador = utilizadorAtual();
+
+        if (utilizador) {
+
+            const nome = utilizador.nome || 'Administrador';
+
+            document.getElementById('admin-name').textContent = nome;
+
+            document.getElementById('user-avatar').textContent =
+                iniciais(nome);
+
+            document.getElementById('welcome-name').textContent =
+                `Olá, ${nome}`;
+
+        }
+
+
+        // ============================================
+        // TERMINAR SESSÃO
+        // ============================================
+
+        document.getElementById('logout').addEventListener('click', () => {
+
+            limparSessao();
+
+            window.location.href = URL_LOGIN;
+
+        });
+
+
+        // ============================================
+        // CARREGAR INDICADORES E TRABALHOS RECENTES
+        // ============================================
+
+        async function carregarIndicadores() {
+
+            try {
+
+                const trabalhos = await pedidoApi('GET', '/trabalhos');
+
+                const contar = (...estados) =>
+                    trabalhos.filter(t =>
+                        estados.includes(t.estado_trabalho)
+                    ).length;
+
+
+                document.getElementById('total-trabalhos').textContent =
+                    trabalhos.length;
+
+                document.getElementById('em-producao').textContent =
+                    contar('disponivel', 'encaminhado', 'em_execucao');
+
+                document.getElementById('pendentes').textContent =
+                    contar('pendente');
+
+                document.getElementById('concluidos').textContent =
+                    contar('finalizado');
+
+
+                const recentes = [...trabalhos]
+                    .sort((a, b) =>
+                        new Date(b.data_criacao || 0) -
+                        new Date(a.data_criacao || 0)
+                    )
+                    .slice(0, 5);
+
+
+                if (recentes.length > 0) {
+
+                    document.getElementById('recent-works').innerHTML =
+
+                        recentes.map(t => `
+
+                            <tr>
+                                <td><strong>#${t.id_trabalho}</strong></td>
+
+                                <td>${escaparHtml(t.paciente || '—')}</td>
+
+                                <td>${escaparHtml(t.tipo_trabalho || '—')}</td>
+
+                                <td>${formatarData(t.data_limite)}</td>
+
+                                <td>${etiquetaEstado(t.estado_trabalho)}</td>
+                            </tr>
+
+                        `).join('');
+
+                } else {
+
+                    document.getElementById('recent-works').innerHTML = `
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                Ainda não existem trabalhos registados.
+                            </td>
+                        </tr>
+                    `;
+
+                }
+
+            } catch (erro) {
+
+                console.error('Erro ao carregar trabalhos:', erro);
+
+                document.getElementById('recent-works').innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            Não foi possível carregar os trabalhos.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+        }
+
+
+        // ============================================
+        // CARREGAR ATIVIDADE
+        // ============================================
+
+        async function carregarAtividade() {
+
+            try {
+
+                const registos = await pedidoApi(
+                    'GET',
+                    '/atividade?limite=6'
+                );
+
+                if (!registos.length) {
+
+                    document.getElementById('activity-list').innerHTML = `
+                        <p class="empty-state">
+                            Ainda não existem atualizações.
+                        </p>
+                    `;
+
+                    return;
+
+                }
+
+
+                document.getElementById('activity-list').innerHTML =
+
+                    registos.map(r => `
+
+                        <div class="activity-item">
+
+                            <i data-lucide="activity"></i>
+
+                            <div>
+                                <strong>
+                                    Trabalho #${r.id_trabalho}
+                                    · ${escaparHtml(r.descricao || r.acao || 'Atualização')}
+                                </strong>
+
+                                <p>
+                                    ${escaparHtml(r.utilizador || 'Sistema')}
+                                    · ${formatarDataHora(r.data_registo)}
+                                </p>
+                            </div>
+
                         </div>
-                    </div>
-                    </div>
 
-                </div>
+                    `).join('');
 
-            </section>
+                lucide.createIcons();
 
-        </main>
+            } catch (erro) {
 
-    </div>
+                console.error('Erro ao carregar atividade:', erro);
 
-</div>
+                document.getElementById('activity-list').innerHTML = `
+                    <p class="empty-state">
+                        Não foi possível carregar as atualizações.
+                    </p>
+                `;
 
-<script src="../js/api.js"></script>
-<script>
-    // ============================================
-    // LIGAÇÃO À API (integração)
-    // ============================================
+            }
 
-    // 1. Sessão: só o administrador pode estar nesta página
-    const utilizador = utilizadorAtual();
+        }
 
-    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
-        window.location.href = URL_LOGIN;
-    } else {
-        document.getElementById('nome-utilizador').textContent = utilizador.nome;
-        document.getElementById('avatar').textContent = iniciais(utilizador.nome);
-    }
 
-    // 2. Terminar sessão
-    document.getElementById('botao-sair').addEventListener('click', () => {
-        limparSessao();
-        window.location.href = URL_LOGIN;
+        // ============================================
+        // INICIALIZAÇÃO
+        // ============================================
+
+        carregarIndicadores();
+
+        carregarAtividade();
+
+        lucide.createIcons();
+
+    </script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        lucide.createIcons();
     });
-
-    // 3. Indicadores e trabalhos recentes (GET /trabalhos e GET /clientes)
-    async function carregarIndicadores() {
-        try {
-            const trabalhos = await pedidoApi('GET', '/trabalhos');
-            const clientes = await pedidoApi('GET', '/clientes');
-
-            // Conta quantos trabalhos estão em cada estado
-            const contar = (...estados) =>
-                trabalhos.filter((t) => estados.includes(t.estado_trabalho)).length;
-
-            document.getElementById('total-trabalhos').textContent = trabalhos.length;
-            document.getElementById('trabalhos-curso').textContent =
-                contar('disponivel', 'encaminhado', 'em_execucao', 'standby');
-            document.getElementById('trabalhos-concluidos').textContent = contar('finalizado');
-            document.getElementById('total-clientes').textContent = clientes.length;
-            document.getElementById('total-pendentes').textContent = contar('pendente');
-
-            // Os 5 trabalhos criados mais recentemente
-            const recentes = [...trabalhos]
-                .sort((a, b) => new Date(b.data_criacao) - new Date(a.data_criacao))
-                .slice(0, 5);
-
-            if (!recentes.length) return;
-
-            document.getElementById('trabalhos-recentes').innerHTML = recentes.map((t) => `
-                <tr>
-                    <td><b>#${t.id_trabalho}</b></td>
-                    <td>${escaparHtml(t.paciente || '—')}</td>
-                    <td>${escaparHtml(t.tipo_trabalho || '—')}</td>
-                    <td>${formatarData(t.data_limite)}${t.prazo_proximo ? ' ⚠' : ''}</td>
-                    <td>${etiquetaEstado(t.estado_trabalho)}</td>
-                </tr>
-            `).join('');
-        } catch (erro) {
-            document.getElementById('trabalhos-recentes').innerHTML = `
-                <tr><td colspan="5" class="vazio">${escaparHtml(erro.message)}</td></tr>`;
-        }
-    }
-
-    // 4. Atividade: últimos registos do histórico (GET /atividade)
-    async function carregarAtividade() {
-        try {
-            const registos = await pedidoApi('GET', '/atividade?limite=6');
-            if (!registos.length) return;
-
-            document.getElementById('atividade').innerHTML = registos.map((r) => `
-                <div class="atividade-vazia">
-                    <span class="atividade-simbolo">◷</span>
-                    <div>
-                        <b>Trabalho #${r.id_trabalho} · ${escaparHtml(r.descricao || r.acao)}</b>
-                        <p>${escaparHtml(r.utilizador || 'Sistema')} · ${formatarDataHora(r.data_registo)}</p>
-                    </div>
-                </div>
-            `).join('');
-        } catch (erro) {
-            // Se falhar, fica a mensagem "Sem atividade recente"
-            console.error(erro);
-        }
-    }
-
-    carregarIndicadores();
-    carregarAtividade();
-</script>
-
-</body>
+   </script>
+  </body>
 </html>
