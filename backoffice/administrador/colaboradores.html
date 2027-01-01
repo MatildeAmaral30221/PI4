@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colaboradores | Área do Administrador</title>
+
+  <link rel="stylesheet" href="../cliente/cliente.css">
+  <link rel="stylesheet" href="../css/estilos.css">
+
+  <style>
+    .indicadores-colaboradores {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .indicador-colaborador {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 18px;
+    }
+
+    .indicador-colaborador small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 8px;
+    }
+
+    .indicador-colaborador strong {
+      font-size: 25px;
+    }
+
+    .voltar {
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .grelha-formulario {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grelha-formulario .campo-completo {
+      grid-column: 1 / -1;
+    }
+
+    .formulario-seccao {
+      border-top: 1px solid var(--borda);
+      padding-top: 20px;
+      margin-top: 24px;
+    }
+
+    .formulario-seccao:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .formulario-seccao h3 {
+      margin-bottom: 16px;
+    }
+
+    .acoes-formulario {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .estado-colaborador {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .estado-ativo {
+      background: #e7f3e9;
+      color: #28743a;
+    }
+
+    .estado-inativo {
+      background: #f1eeee;
+      color: #777;
+    }
+
+    .dados-colaborador {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .dados-colaborador > div {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .dados-colaborador small {
+      display: block;
+      color: var(--texto-suave);
+      margin-bottom: 5px;
+    }
+
+    .dados-colaborador b {
+      overflow-wrap: anywhere;
+    }
+
+    .acoes-detalhe {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .indicadores-colaboradores {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .grelha-formulario,
+      .dados-colaborador {
+        grid-template-columns: 1fr;
+      }
+
+      .grelha-formulario .campo-completo {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .indicadores-colaboradores {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* FILTROS / SEPARADORES */
+.separadores {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.separadores button {
+  appearance: none;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #222;
+  border-radius: 999px;
+  padding: 12px 21px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 400;
+  font-family: inherit;
+  line-height: 1.2;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.separadores button:hover {
+  background: #f3f3f3;
+}
+
+.separadores button.ativo {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.separadores button.ativo:hover {
+  background: #222;
+}
+  </style>
+</head>
+
+<body class="dashboard-admin">
+
+  <div class="portal">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+      <div class="sidebar-logo">
+        <img src="../../imagens/logo final_transparentev2.png"
+             alt="Laboratório Catarina Domingos">
+      </div>
+
+      <p class="menu-title">Área administrativa</p>
+
+      <nav class="sidebar-menu">
+
+        <a href="dashboard.html" class="menu-item">
+          <i data-lucide="house"></i>
+          Dashboard
+        </a>
+
+        <a href="clientes.html" class="menu-item">
+          <i data-lucide="users"></i>
+          Clientes
+        </a>
+
+        <a href="colaboradores.html" class="menu-item active">
+          <i data-lucide="users-round"></i>
+          Colaboradores
+        </a>
+
+        <a href="pacientes.html" class="menu-item">
+          <i data-lucide="user-round"></i>
+          Pacientes
+        </a>
+
+        <a href="trabalhos.html" class="menu-item">
+          <i data-lucide="file-text"></i>
+          Trabalhos
+        </a>
+
+        <a href="materiais.html" class="menu-item">
+          <i data-lucide="boxes"></i>
+          Materiais
+        </a>
+
+        <a href="notas.html" class="menu-item">
+          <i data-lucide="notebook-text"></i>
+          Notas
+        </a>
+
+        <a href="perfis.html" class="menu-item">
+          <i data-lucide="contact-round"></i>
+          Perfis
+        </a>
+
+        <a href="contas.html" class="menu-item">
+          <i data-lucide="user-cog"></i>
+          Contas
+        </a>
+
+        <a href="permissoes.html" class="menu-item">
+          <i data-lucide="shield-check"></i>
+          Permissões
+        </a>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="help-card">
+          <i data-lucide="circle-help"></i>
+          <h3>Precisa de ajuda?</h3>
+          <p>A nossa equipa responde.</p>
+          <a href="../../index.html#contactos">Contactar</a>
+        </div>
+
+        <button class="logout-button" id="botao-sair">
+          <i data-lucide="log-out"></i>
+          Terminar sessão
+        </button>
+
+      </div>
+
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="conteudo-principal">
+
+      <header class="topo">
+
+        <div>
+          <small>Laboratório Catarina Domingos</small>
+          <h1>Colaboradores</h1>
+        </div>
+
+        <div class="utilizador">
+          <div class="avatar" id="avatar">A</div>
+
+          <div class="nome">
+            <b id="nome-utilizador">Administrador</b>
+            <span>Administrador</span>
+          </div>
+        </div>
+
+      </header>
+
+      <main class="pagina">
+
+        <div class="alerta sucesso escondido" id="sucesso"></div>
+        <div class="alerta erro escondido" id="erro"></div>
+
+        <!-- LISTAGEM DE COLABORADORES -->
+        <section id="vista-lista">
+
+          <div class="ferramentas">
+
+            <div class="pesquisa">
+              <input
+                type="search"
+                id="pesquisa"
+                placeholder="Pesquisar por nome, email ou função..."
+              >
+            </div>
+
+            <button class="btn btn-primario" id="botao-novo-colaborador">
+              + Adicionar colaborador
+            </button>
+
+          </div>
+
+          <div class="indicadores-colaboradores">
+
+            <div class="indicador-colaborador">
+              <small>Total de colaboradores</small>
+              <strong id="total-colaboradores">0</strong>
+            </div>
+
+            <div class="indicador-colaborador">
+              <small>Colaboradores ativos</small>
+              <strong id="colaboradores-ativos">0</strong>
+            </div>
+
+            <div class="indicador-colaborador">
+              <small>Colaboradores inativos</small>
+              <strong id="colaboradores-inativos">0</strong>
+            </div>
+
+          </div>
+
+          <div class="separadores" id="separadores">
+            <button data-estado="" class="ativo">Todos</button>
+            <button data-estado="ativo">Ativos</button>
+            <button data-estado="inativo">Inativos</button>
+          </div>
+
+          <div class="tabela-caixa">
+
+            <table class="tabela">
+
+              <thead>
+                <tr>
+                  <th>Colaborador</th>
+                  <th>Função</th>
+                  <th>Email</th>
+                  <th>Contacto</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+
+              <tbody id="lista-colaboradores">
+                <tr>
+                  <td colspan="6" class="vazio">
+                    A carregar colaboradores...
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </section>
+
+        <!-- FORMULÁRIO DE COLABORADOR -->
+        <section id="vista-formulario" class="escondido">
+
+          <button class="voltar" id="botao-voltar-formulario">
+            ← Voltar aos colaboradores
+          </button>
+
+          <div class="painel">
+
+            <span class="eyebrow">Gestão de colaboradores</span>
+
+            <h2 id="titulo-formulario">Adicionar colaborador</h2>
+
+            <form class="formulario" id="form-colaborador">
+
+              <div class="formulario-seccao">
+
+                <h3>Identificação do colaborador</h3>
+
+                <div class="grelha-formulario">
+
+                  <label>Nome completo
+                    <input
+                      type="text"
+                      id="form-nome"
+                      name="nome"
+                      required
+                    >
+                  </label>
+
+                  <label>NIF
+                    <input
+                      type="text"
+                      id="form-nif"
+                      name="nif"
+                      maxlength="9"
+                      inputmode="numeric"
+                    >
+                  </label>
+
+                  <label>Email
+                    <input
+                      type="email"
+                      id="form-email"
+                      name="email"
+                      required
+                    >
+                  </label>
+
+                  <label>Contacto telefónico
+                    <input
+                      type="tel"
+                      id="form-telefone"
+                      name="telefone"
+                    >
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Informação profissional</h3>
+
+                <div class="grelha-formulario">
+
+                  <label>Função
+                    <input
+                      type="text"
+                      id="form-funcao"
+                      name="funcao"
+                      placeholder="Ex.: Técnico de prótese dentária"
+                      required
+                    >
+                  </label>
+
+                  <label>Perfil
+                    <select id="form-perfil" name="perfil">
+                      <option value="">Selecionar perfil</option>
+                    </select>
+                  </label>
+
+                  <label>Estado
+                    <select id="form-estado" name="estado">
+                      <option value="ativo">Ativo</option>
+                      <option value="inativo">Inativo</option>
+                    </select>
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Morada</h3>
+
+                <div class="grelha-formulario">
+
+                  <label class="campo-completo">Morada
+                    <input
+                      type="text"
+                      id="form-morada"
+                      name="morada"
+                    >
+                  </label>
+
+                  <label>Código postal
+                    <input
+                      type="text"
+                      id="form-codigo-postal"
+                      name="codigo_postal"
+                      placeholder="0000-000"
+                    >
+                  </label>
+
+                  <label>Localidade
+                    <input
+                      type="text"
+                      id="form-localidade"
+                      name="localidade"
+                    >
+                  </label>
+
+                </div>
+
+              </div>
+
+              <div class="formulario-seccao">
+
+                <h3>Observações</h3>
+
+                <label>Informação adicional
+                  <textarea
+                    id="form-observacoes"
+                    name="observacoes"
+                    rows="4"
+                  ></textarea>
+                </label>
+
+              </div>
+
+              <div class="acoes-formulario">
+
+                <button class="btn btn-primario" type="submit">
+                  Guardar colaborador
+                </button>
+
+                <button
+                  class="btn btn-secundario"
+                  type="button"
+                  id="botao-cancelar-formulario"
+                >
+                  Cancelar
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </section>
+                <!-- DETALHES DO COLABORADOR -->
+        <section id="vista-detalhe" class="escondido">
+
+          <button class="voltar" id="botao-voltar">
+            ← Voltar aos colaboradores
+          </button>
+
+          <div class="painel">
+
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap">
+
+              <div>
+                <span class="eyebrow">Ficha de colaborador</span>
+                <h2 id="detalhe-nome">Colaborador</h2>
+              </div>
+
+              <div id="detalhe-estado"></div>
+
+            </div>
+
+            <div class="dados-colaborador" id="detalhe-dados"></div>
+
+            <div class="acoes-detalhe" id="detalhe-acoes"></div>
+
+          </div>
+
+          <!-- TRABALHOS DO COLABORADOR -->
+          <div class="painel">
+
+            <span class="eyebrow">Atividade</span>
+            <h3>Trabalhos atribuídos</h3>
+
+            <div class="tabela-caixa">
+
+              <table class="tabela">
+
+                <thead>
+                  <tr>
+                    <th>N.º</th>
+                    <th>Paciente</th>
+                    <th>Tipo de trabalho</th>
+                    <th>Prazo</th>
+                    <th>Estado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+
+                <tbody id="lista-trabalhos-colaborador">
+                  <tr>
+                    <td colspan="6" class="vazio">
+                      A carregar trabalhos...
+                    </td>
+                  </tr>
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <script src="../js/api.js"></script>
+
+  <script>
+
+    // ============================================================
+    // SESSÃO
+    // ============================================================
+
+    const utilizador = utilizadorAtual();
+
+    if (!obterToken() || !utilizador) {
+      window.location.href = URL_LOGIN;
+    }
+
+    document.getElementById('nome-utilizador').textContent =
+      utilizador ? utilizador.nome : 'Administrador';
+
+    document.getElementById('avatar').textContent =
+      utilizador ? iniciais(utilizador.nome) : 'A';
+
+    document.getElementById('botao-sair').addEventListener('click', () => {
+      limparSessao();
+      window.location.href = URL_LOGIN;
+    });
+
+
+    // ============================================================
+    // VARIÁVEIS
+    // ============================================================
+
+    let colaboradores = [];
+    let trabalhos = [];
+    let colaboradorAtual = null;
+    let estadoFiltro = '';
+    let modoFormulario = 'criar';
+
+
+    // ============================================================
+    // MENSAGENS
+    // ============================================================
+
+    function mostrar(id, mensagem) {
+      const elemento = document.getElementById(id);
+      elemento.textContent = mensagem;
+      elemento.classList.remove('escondido');
+    }
+
+    function esconder(id) {
+      document.getElementById(id).classList.add('escondido');
+    }
+
+
+    // ============================================================
+    // NAVEGAÇÃO ENTRE VISTAS
+    // ============================================================
+
+    function mostrarVista(vista) {
+
+      document.getElementById('vista-lista').classList.add('escondido');
+      document.getElementById('vista-formulario').classList.add('escondido');
+      document.getElementById('vista-detalhe').classList.add('escondido');
+
+      document.getElementById(vista).classList.remove('escondido');
+
+      esconder('erro');
+      esconder('sucesso');
+
+      window.scrollTo({ top: 0 });
+
+    }
+
+    function voltarALista() {
+
+      colaboradorAtual = null;
+
+      mostrarVista('vista-lista');
+
+      carregarColaboradores();
+
+    }
+
+    document.getElementById('botao-voltar')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-voltar-formulario')
+      .addEventListener('click', voltarALista);
+
+    document.getElementById('botao-cancelar-formulario')
+      .addEventListener('click', voltarALista);
+
+
+    // ============================================================
+    // CARREGAR COLABORADORES
+    // ============================================================
+
+    async function carregarColaboradores() {
+
+      esconder('erro');
+
+      try {
+
+        colaboradores = await pedidoApi('GET', '/colaboradores');
+
+        desenharColaboradores();
+
+        atualizarIndicadores();
+
+      } catch (erro) {
+
+        document.getElementById('lista-colaboradores').innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não foi possível carregar os colaboradores.
+            </td>
+          </tr>
+        `;
+
+        mostrar('erro', erro.message);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // LISTAGEM DE COLABORADORES
+    // ============================================================
+
+    function desenharColaboradores() {
+
+      const termo = document.getElementById('pesquisa')
+        .value.trim().toLowerCase();
+
+      const filtrados = colaboradores.filter((colaborador) => {
+
+        const estado = colaborador.estado || 'ativo';
+
+        const correspondeEstado =
+          !estadoFiltro || estado === estadoFiltro;
+
+        const correspondePesquisa = [
+          colaborador.nome,
+          colaborador.email,
+          colaborador.funcao,
+          colaborador.telefone
+        ].some((valor) =>
+          String(valor || '').toLowerCase().includes(termo)
+        );
+
+        return correspondeEstado && correspondePesquisa;
+
+      });
+
+      const lista = document.getElementById('lista-colaboradores');
+
+      if (!filtrados.length) {
+
+        lista.innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não existem colaboradores para apresentar.
+            </td>
+          </tr>
+        `;
+
+        return;
+
+      }
+
+      lista.innerHTML = filtrados.map((colaborador) => {
+
+        const estado = colaborador.estado || 'ativo';
+
+        return `
+          <tr class="clicavel" data-id="${colaborador.id_colaborador}">
+
+            <td>
+              <b>${escaparHtml(colaborador.nome || '—')}</b>
+            </td>
+
+            <td>${escaparHtml(colaborador.funcao || '—')}</td>
+
+            <td>${escaparHtml(colaborador.email || '—')}</td>
+
+            <td>${escaparHtml(colaborador.telefone || '—')}</td>
+
+            <td>
+              <span class="estado-colaborador estado-${estado}">
+                ${estado === 'ativo' ? 'Ativo' : 'Inativo'}
+              </span>
+            </td>
+
+            <td class="seta">›</td>
+
+          </tr>
+        `;
+
+      }).join('');
+
+      lista.querySelectorAll('tr[data-id]').forEach((linha) => {
+
+        linha.addEventListener('click', () => {
+          abrirDetalhe(Number(linha.dataset.id));
+        });
+
+      });
+
+    }
+
+
+    // ============================================================
+    // INDICADORES
+    // ============================================================
+
+    function atualizarIndicadores() {
+
+      const ativos = colaboradores.filter((colaborador) =>
+        (colaborador.estado || 'ativo') === 'ativo'
+      ).length;
+
+      const inativos = colaboradores.filter((colaborador) =>
+        colaborador.estado === 'inativo'
+      ).length;
+
+      document.getElementById('total-colaboradores').textContent =
+        colaboradores.length;
+
+      document.getElementById('colaboradores-ativos').textContent =
+        ativos;
+
+      document.getElementById('colaboradores-inativos').textContent =
+        inativos;
+
+    }
+
+
+    // ============================================================
+    // PESQUISA E FILTROS
+    // ============================================================
+
+    document.getElementById('pesquisa')
+      .addEventListener('input', desenharColaboradores);
+
+    document.querySelectorAll('#separadores button')
+      .forEach((botao) => {
+
+        botao.addEventListener('click', () => {
+
+          document.querySelectorAll('#separadores button')
+            .forEach((elemento) => {
+              elemento.classList.remove('ativo');
+            });
+
+          botao.classList.add('ativo');
+
+          estadoFiltro = botao.dataset.estado;
+
+          desenharColaboradores();
+
+        });
+
+      });
+
+
+    // ============================================================
+    // ABRIR FORMULÁRIO
+    // ============================================================
+
+    document.getElementById('botao-novo-colaborador')
+      .addEventListener('click', () => {
+        abrirFormulario('criar');
+      });
+
+    function abrirFormulario(modo, colaborador = null) {
+
+      modoFormulario = modo;
+
+      colaboradorAtual = colaborador;
+
+      document.getElementById('form-colaborador').reset();
+
+      document.getElementById('titulo-formulario').textContent =
+        modo === 'editar'
+          ? 'Editar colaborador'
+          : 'Adicionar colaborador';
+
+      if (modo === 'editar' && colaborador) {
+        preencherFormulario(colaborador);
+      }
+
+      mostrarVista('vista-formulario');
+
+    }
+
+
+    // ============================================================
+    // PREENCHER FORMULÁRIO
+    // ============================================================
+
+    function preencherFormulario(colaborador) {
+
+      document.getElementById('form-nome').value =
+        colaborador.nome || '';
+
+      document.getElementById('form-nif').value =
+        colaborador.nif || '';
+
+      document.getElementById('form-email').value =
+        colaborador.email || '';
+
+      document.getElementById('form-telefone').value =
+        colaborador.telefone || '';
+
+      document.getElementById('form-funcao').value =
+        colaborador.funcao || '';
+
+      document.getElementById('form-perfil').value =
+        colaborador.id_perfil || '';
+
+      document.getElementById('form-estado').value =
+        colaborador.estado || 'ativo';
+
+      document.getElementById('form-morada').value =
+        colaborador.morada || '';
+
+      document.getElementById('form-codigo-postal').value =
+        colaborador.codigo_postal || '';
+
+      document.getElementById('form-localidade').value =
+        colaborador.localidade || '';
+
+      document.getElementById('form-observacoes').value =
+        colaborador.observacoes || '';
+
+    }
+
+
+    // ============================================================
+    // CARREGAR PERFIS PARA O FORMULÁRIO
+    // ============================================================
+
+    async function carregarPerfis() {
+
+      const seletor = document.getElementById('form-perfil');
+
+      try {
+
+        const perfis = await pedidoApi('GET', '/perfis');
+
+        seletor.innerHTML = `
+          <option value="">Selecionar perfil</option>
+          ${perfis.map((perfil) => `
+            <option value="${perfil.id_perfil}">
+              ${escaparHtml(perfil.nome || perfil.nome_perfil || 'Perfil')}
+            </option>
+          `).join('')}
+        `;
+
+        if (colaboradorAtual && modoFormulario === 'editar') {
+          seletor.value = colaboradorAtual.id_perfil || '';
+        }
+
+      } catch (erro) {
+
+        console.error('Não foi possível carregar os perfis:', erro);
+
+      }
+
+    }
+        // ============================================================
+    // GUARDAR COLABORADOR
+    // ============================================================
+
+    document.getElementById('form-colaborador')
+      .addEventListener('submit', async (evento) => {
+
+        evento.preventDefault();
+
+        esconder('erro');
+        esconder('sucesso');
+
+        const dadosColaborador = {
+
+          nome: document.getElementById('form-nome').value.trim(),
+
+          nif: document.getElementById('form-nif').value.trim(),
+
+          email: document.getElementById('form-email').value.trim(),
+
+          telefone: document.getElementById('form-telefone').value.trim(),
+
+          funcao: document.getElementById('form-funcao').value.trim(),
+
+          id_perfil: document.getElementById('form-perfil').value || null,
+
+          estado: document.getElementById('form-estado').value,
+
+          morada: document.getElementById('form-morada').value.trim(),
+
+          codigo_postal: document.getElementById('form-codigo-postal').value.trim(),
+
+          localidade: document.getElementById('form-localidade').value.trim(),
+
+          observacoes: document.getElementById('form-observacoes').value.trim()
+
+        };
+
+        if (!dadosColaborador.nome) {
+          mostrar('erro', 'É necessário indicar o nome do colaborador.');
+          return;
+        }
+
+        if (!dadosColaborador.email) {
+          mostrar('erro', 'É necessário indicar o email do colaborador.');
+          return;
+        }
+
+        if (dadosColaborador.nif &&
+            !/^\d{9}$/.test(dadosColaborador.nif)) {
+
+          mostrar('erro', 'O NIF deve conter exatamente 9 algarismos.');
+
+          return;
+
+        }
+
+        console.log('Dados do colaborador preparados:', dadosColaborador);
+
+        mostrar(
+          'erro',
+          'A ligação para guardar e editar colaboradores será integrada com a API.'
+        );
+
+      });
+
+
+    // ============================================================
+    // CONSULTAR DETALHES DO COLABORADOR
+    // ============================================================
+
+    async function abrirDetalhe(id) {
+
+      esconder('erro');
+      esconder('sucesso');
+
+      try {
+
+        colaboradorAtual = await pedidoApi(
+          'GET',
+          `/colaboradores/${id}`
+        );
+
+        desenharDetalhe();
+
+        await carregarTrabalhosColaborador(id);
+
+        mostrarVista('vista-detalhe');
+
+      } catch (erro) {
+
+        mostrar('erro', erro.message);
+
+      }
+
+    }
+
+
+    // ============================================================
+    // APRESENTAR DETALHES DO COLABORADOR
+    // ============================================================
+
+    function desenharDetalhe() {
+
+      const colaborador = colaboradorAtual;
+
+      document.getElementById('detalhe-nome').textContent =
+        colaborador.nome || 'Colaborador';
+
+      const estado = colaborador.estado || 'ativo';
+
+      document.getElementById('detalhe-estado').innerHTML = `
+        <span class="estado-colaborador estado-${estado}">
+          ${estado === 'ativo' ? 'Ativo' : 'Inativo'}
+        </span>
+      `;
+
+      const campos = [
+
+        ['Nome completo', colaborador.nome],
+
+        ['NIF', colaborador.nif],
+
+        ['Email', colaborador.email],
+
+        ['Contacto telefónico', colaborador.telefone],
+
+        ['Função', colaborador.funcao],
+
+        ['Perfil', colaborador.nome_perfil || colaborador.perfil],
+
+        ['Morada', colaborador.morada],
+
+        ['Código postal', colaborador.codigo_postal],
+
+        ['Localidade', colaborador.localidade],
+
+        ['Observações', colaborador.observacoes]
+
+      ];
+
+      document.getElementById('detalhe-dados').innerHTML =
+        campos.map(([nome, valor]) => `
+          <div>
+            <small>${escaparHtml(nome)}</small>
+            <b>${escaparHtml(valor || '—')}</b>
+          </div>
+        `).join('');
+
+      document.getElementById('detalhe-acoes').innerHTML = `
+
+        <button class="btn btn-primario" id="botao-editar-colaborador">
+          Editar colaborador
+        </button>
+
+        <button class="btn btn-secundario" id="botao-alterar-estado">
+          ${estado === 'ativo' ? 'Desativar colaborador' : 'Ativar colaborador'}
+        </button>
+
+      `;
+
+      document.getElementById('botao-editar-colaborador')
+        .addEventListener('click', () => {
+
+          abrirFormulario('editar', colaboradorAtual);
+
+          carregarPerfis();
+
+        });
+
+      document.getElementById('botao-alterar-estado')
+        .addEventListener('click', alterarEstadoColaborador);
+
+    }
+
+
+    // ============================================================
+    // ALTERAR ESTADO DO COLABORADOR
+    // ============================================================
+
+    function alterarEstadoColaborador() {
+
+      const estadoAtual = colaboradorAtual.estado || 'ativo';
+
+      const novoEstado =
+        estadoAtual === 'ativo' ? 'inativo' : 'ativo';
+
+      const mensagem =
+        novoEstado === 'inativo'
+          ? 'Tens a certeza de que pretendes desativar este colaborador?'
+          : 'Tens a certeza de que pretendes ativar este colaborador?';
+
+      if (!confirm(mensagem)) return;
+
+      const dados = {
+        estado: novoEstado
+      };
+
+      console.log('Alteração do estado do colaborador:', dados);
+
+      mostrar(
+        'erro',
+        'A alteração do estado será ligada à API.'
+      );
+
+    }
+
+
+    // ============================================================
+    // TRABALHOS ATRIBUÍDOS AO COLABORADOR
+    // ============================================================
+
+    async function carregarTrabalhosColaborador(idColaborador) {
+
+      const lista =
+        document.getElementById('lista-trabalhos-colaborador');
+
+      lista.innerHTML = `
+        <tr>
+          <td colspan="6" class="vazio">
+            A carregar trabalhos...
+          </td>
+        </tr>
+      `;
+
+      try {
+
+        trabalhos = await pedidoApi('GET', '/trabalhos');
+
+        const trabalhosColaborador = trabalhos.filter((trabalho) => {
+
+          return (trabalho.etapas || []).some((etapa) => {
+
+            return (
+              Number(etapa.id_colaborador_responsavel) ===
+              Number(idColaborador)
+            );
+
+          });
+
+        });
+
+        if (!trabalhosColaborador.length) {
+
+          lista.innerHTML = `
+            <tr>
+              <td colspan="6" class="vazio">
+                Este colaborador ainda não tem trabalhos atribuídos.
+              </td>
+            </tr>
+          `;
+
+          return;
+
+        }
+
+        lista.innerHTML = trabalhosColaborador.map((trabalho) => `
+
+          <tr class="clicavel" data-id="${trabalho.id_trabalho}">
+
+            <td>
+              <b>#${trabalho.id_trabalho}</b>
+            </td>
+
+            <td>${escaparHtml(trabalho.paciente || '—')}</td>
+
+            <td>${escaparHtml(trabalho.tipo_trabalho || '—')}</td>
+
+            <td>${formatarData(trabalho.data_limite)}</td>
+
+            <td>${etiquetaEstado(trabalho.estado_trabalho)}</td>
+
+            <td class="seta">›</td>
+
+          </tr>
+
+        `).join('');
+
+        lista.querySelectorAll('tr[data-id]').forEach((linha) => {
+
+          linha.addEventListener('click', () => {
+
+            window.location.href =
+              `trabalhos.html?id=${linha.dataset.id}`;
+
+          });
+
+        });
+
+      } catch (erro) {
+
+        lista.innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Não foi possível carregar os trabalhos atribuídos.
+            </td>
+          </tr>
+        `;
+
+      }
+
+    }
+
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+
+    async function inicializarPagina() {
+
+      await carregarColaboradores();
+
+    }
+
+    document.getElementById('botao-novo-colaborador')
+      .addEventListener('click', () => {
+
+        abrirFormulario('criar');
+
+        carregarPerfis();
+
+      });
+
+    inicializarPagina();
+
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+</body>
+</html>
