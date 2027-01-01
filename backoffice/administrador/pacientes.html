@@ -601,7 +601,8 @@
 
     const utilizador = utilizadorAtual();
 
-    if (!obterToken() || !utilizador) {
+    // Só o administrador pode estar nesta página
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
       window.location.href = URL_LOGIN;
     }
 
@@ -1199,14 +1200,29 @@
           Editar paciente
         </button>
 
+        <button class="btn btn-secundario" id="botao-eliminar-paciente">
+          Eliminar paciente
+        </button>
+
 
       `;
 
       document.getElementById('botao-editar-paciente')
         .addEventListener('click', () => {
-
           abrirFormulario('editar', pacienteAtual);
+        });
 
+      // INTEGRAÇÃO: DELETE /pacientes/:id (não é possível se tiver trabalhos)
+      document.getElementById('botao-eliminar-paciente')
+        .addEventListener('click', async () => {
+          if (!confirm('Tens a certeza de que pretendes eliminar este paciente?')) return;
+          try {
+            await pedidoApi('DELETE', `/pacientes/${pacienteAtual.id_paciente}`);
+            voltarALista();
+            mostrar('sucesso', 'Paciente eliminado.');
+          } catch (erro) {
+            mostrar('erro', erro.message);
+          }
         });
 
 

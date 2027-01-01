@@ -629,7 +629,8 @@
 
     const utilizador = utilizadorAtual();
 
-    if (!obterToken() || !utilizador) {
+    // Só o administrador pode estar nesta página
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
       window.location.href = URL_LOGIN;
     }
 

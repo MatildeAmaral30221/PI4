@@ -81,6 +81,23 @@
       color: var(--texto-suave);
     }
 
+    /* INTEGRAÇÃO: janelas de etapas e listas de notas/ficheiros */
+    .opcoes-fecho { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .opcoes-fecho label {
+      border: 1px solid var(--borda); border-radius: 8px; padding: 14px; cursor: pointer;
+      display: flex; gap: 8px; align-items: center; font-weight: 600; margin: 0;
+    }
+    .opcoes-fecho input { width: auto; margin: 0; }
+    .opcoes-fecho label:has(input:checked) { border-color: var(--preto); background: #fafaf7; }
+    .lista-simples { list-style: none; margin: 0 0 18px; padding: 0; }
+    .lista-simples li { padding: 14px 0; border-bottom: 1px solid var(--borda); display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+    .lista-simples li:last-child { border-bottom: 0; }
+    .lista-simples small { color: var(--texto-suave); font-size: 12px; display: block; margin-top: 4px; }
+    .lista-simples .acoes-linha { display: flex; gap: 8px; flex-shrink: 0; }
+    .lista-simples .acoes-linha button { background: none; border: 0; cursor: pointer; font-weight: 600; font-size: 13px; padding: 0; }
+    .etiqueta-vis { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--cinza-claro); margin-left: 6px; }
+    .etiqueta-vis.cliente { background: var(--verde-claro); color: var(--verde); }
+
     .caixa-standby {
       background: var(--vermelho-claro);
       color: var(--vermelho);
@@ -672,6 +689,48 @@
 
           </div>
 
+
+          <!-- INTEGRAÇÃO: NOTAS DO TRABALHO (internas ou visíveis ao cliente) -->
+          <div class="painel">
+            <span class="eyebrow">Notas</span>
+            <h3>Notas do trabalho</h3>
+            <ul class="lista-simples" id="lista-notas-trabalho"></ul>
+            <form class="formulario" id="form-nota-trabalho">
+              <label>Nova nota
+                <textarea id="nota-conteudo" rows="3" required placeholder="Escreve aqui a nota..."></textarea>
+              </label>
+              <label>Visibilidade
+                <select id="nota-visibilidade">
+                  <option value="interna">Apenas informação interna</option>
+                  <option value="cliente">Visível ao cliente</option>
+                </select>
+              </label>
+              <div class="acoes">
+                <button class="btn btn-primario" type="submit">Adicionar nota</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- INTEGRAÇÃO: FICHEIROS DO TRABALHO (STL, PLY, OBJ, PDF) -->
+          <div class="painel">
+            <span class="eyebrow">Ficheiros</span>
+            <h3>Ficheiros do trabalho</h3>
+            <ul class="lista-simples" id="lista-ficheiros-trabalho"></ul>
+            <form class="formulario" id="form-ficheiro-trabalho">
+              <label>Adicionar ficheiro (STL, PLY, OBJ ou PDF, até 10 MB)
+                <input type="file" id="ficheiro-input" accept=".stl,.ply,.obj,.pdf" multiple required>
+              </label>
+              <label>Visibilidade
+                <select id="ficheiro-visibilidade">
+                  <option value="interna">Apenas informação interna</option>
+                  <option value="cliente">Visível ao cliente</option>
+                </select>
+              </label>
+              <div class="acoes">
+                <button class="btn btn-primario" type="submit">Enviar ficheiros</button>
+              </div>
+            </form>
+          </div>
         </section>
 
       </main>
@@ -722,6 +781,53 @@
 
   </div>
 
+  <!-- INTEGRAÇÃO: o administrador tem as mesmas funcionalidades dos colaboradores -->
+  <div class="janela-fundo escondido" id="janela-assumir">
+    <section class="janela">
+      <button class="fechar" data-fechar>×</button>
+      <span class="eyebrow">Assumir trabalho</span>
+      <h2>Que etapa vai executar?</h2>
+      <div class="alerta erro escondido" id="erro-assumir"></div>
+      <form class="formulario" id="form-assumir">
+        <label>Etapa
+          <select name="id_tipo_etapa" id="select-etapa" required></select>
+        </label>
+        <label>Observações<textarea name="observacoes" rows="3" placeholder="Opcional"></textarea></label>
+        <div class="acoes">
+          <button class="btn btn-primario" type="submit">Assumir e iniciar etapa</button>
+          <button class="btn btn-secundario" type="button" data-fechar>Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="janela-fundo escondido" id="janela-terminar">
+    <section class="janela">
+      <button class="fechar" data-fechar>×</button>
+      <span class="eyebrow">Terminar etapa</span>
+      <h2>O que acontece ao trabalho?</h2>
+      <div class="alerta erro escondido" id="erro-terminar"></div>
+      <form class="formulario" id="form-terminar">
+        <div class="opcoes-fecho">
+          <label><input type="radio" name="acao" value="encaminhar" checked> Encaminhar</label>
+          <label><input type="radio" name="acao" value="finalizar"> Finalizar</label>
+          <label><input type="radio" name="acao" value="standby"> Standby</label>
+        </div>
+        <label id="campo-destino">Encaminhar para
+          <select name="id_colaborador_destino" id="select-colaborador"></select>
+        </label>
+        <label class="escondido" id="campo-justificacao">Justificação do standby
+          <textarea name="justificacao" rows="3" placeholder="Ex.: à espera do material enviado pela clínica"></textarea>
+        </label>
+        <label>Observações<textarea name="observacoes" rows="3" placeholder="Opcional"></textarea></label>
+        <div class="acoes">
+          <button class="btn btn-primario" type="submit">Confirmar</button>
+          <button class="btn btn-secundario" type="button" data-fechar>Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
   <script src="../js/api.js"></script>
   <script src="../odontograma/odontograma.js"></script>
   <script src="../fotografias/fotografias.js"></script>
@@ -732,7 +838,8 @@
 
     const utilizador = utilizadorAtual();
 
-    if (!obterToken() || !utilizador) {
+    // Só o administrador pode estar nesta página
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
       window.location.href = URL_LOGIN;
     }
 
@@ -1068,9 +1175,8 @@
         mostrar('erro', `Não foi possível carregar as listas: ${erro.message}`);
       }
 
-      // Ao editar, o cliente e o médico não se mudam (cria-se outro trabalho)
-      document.getElementById('form-cliente').disabled = modo === 'editar';
-      document.getElementById('form-medico').disabled = modo === 'editar';
+      // Enunciado: o administrador pode alterar qualquer informação do trabalho,
+      // incluindo o cliente e o médico
 
       // Ao editar, os dados do paciente do trabalho editam-se diretamente
       document.getElementById('campo-paciente-existente').hidden = modo === 'editar';
@@ -1194,6 +1300,8 @@
             idTrabalho = trabalhoAtual.id_trabalho;
             await pedidoApi('PUT', `/trabalhos/${idTrabalho}`, {
               ...dados,
+              id_cliente: Number(valor('form-cliente')) || undefined,
+              id_medico: Number(valor('form-medico')) || undefined,
               data_limite: dataLimite || undefined
             });
           } else {
@@ -1374,7 +1482,7 @@
         ['Materiais', materiais],
         ['Cor', trabalho.cor],
         ['Data da próxima consulta', formatarPrazo(trabalho.data_proxima_consulta)],
-        ['Material enviado', trabalho.material_enviado],
+        ['Material enviado', trabalho.material_a_enviar],
         ['Notas iniciais', trabalho.notas_iniciais]
       ];
 
@@ -1466,7 +1574,24 @@
 
       // AÇÕES DISPONÍVEIS PARA O ADMINISTRADOR
 
+      // INTEGRAÇÃO: etapas (o administrador pode executar como um colaborador)
+      const etapaEmCurso = etapas.find((e) => e.estado_etapa === 'em_curso');
+      const podeAssumir = !etapaEmCurso &&
+        ['disponivel', 'standby', 'encaminhado'].includes(trabalho.estado_trabalho);
+
       document.getElementById('detalhe-acoes').innerHTML = `
+          ${podeAssumir ? `
+              <button class="btn btn-primario" id="botao-assumir">
+                  Assumir trabalho
+              </button>
+          ` : ''}
+
+          ${etapaEmCurso ? `
+              <button class="btn btn-primario" id="botao-terminar">
+                  Terminar etapa
+              </button>
+          ` : ''}
+
 
           ${trabalho.estado_trabalho === 'pendente' ? `
               <button class="btn btn-primario" id="botao-aceitar-trabalho">
@@ -1485,6 +1610,18 @@
           ` : ''}
 
       `;
+
+      // ASSUMIR E TERMINAR ETAPA (integração)
+
+      const botaoAssumir = document.getElementById('botao-assumir');
+      if (botaoAssumir) botaoAssumir.addEventListener('click', abrirAssumir);
+
+      const botaoTerminar = document.getElementById('botao-terminar');
+      if (botaoTerminar) botaoTerminar.addEventListener('click', abrirTerminar);
+
+      // Notas e ficheiros deste trabalho
+      carregarNotasTrabalho();
+      carregarFicheirosTrabalho();
 
       // EDITAR TRABALHO (integração)
 
@@ -1615,6 +1752,230 @@
       };
 
     }
+
+    // ============================================================
+    // INTEGRAÇÃO: ASSUMIR ETAPA
+    //   GET  /trabalhos/:id/etapas/proxima  (próxima etapa obrigatória)
+    //   POST /trabalhos/:id/etapas/assumir
+    // ============================================================
+
+    async function abrirAssumir() {
+      esconder('erro-assumir');
+      document.getElementById('form-assumir').reset();
+      const select = document.getElementById('select-etapa');
+      select.innerHTML = '<option value="">A carregar...</option>';
+      abrirJanela('janela-assumir');
+      try {
+        const { proxima, operacoes } = await pedidoApi('GET',
+          `/trabalhos/${trabalhoAtual.id_trabalho}/etapas/proxima`);
+        select.innerHTML = proxima
+          ? `<option value="${proxima.id_tipo_etapa}">${escaparHtml(proxima.nome_etapa)} (etapa ${proxima.ordem} de ${operacoes.length})</option>`
+          : '<option value="">Todas as etapas já foram concluídas</option>';
+      } catch (erro) {
+        mostrar('erro-assumir', erro.message);
+      }
+    }
+
+    document.getElementById('form-assumir').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const f = evento.target;
+      try {
+        await pedidoApi('POST', `/trabalhos/${trabalhoAtual.id_trabalho}/etapas/assumir`, {
+          id_tipo_etapa: Number(f.id_tipo_etapa.value),
+          observacoes: f.observacoes.value.trim() || undefined
+        });
+        fecharJanelas();
+        await abrirDetalhe(trabalhoAtual.id_trabalho);
+        mostrar('sucesso', 'Trabalho assumido. A etapa foi iniciada.');
+      } catch (erro) {
+        mostrar('erro-assumir', erro.message);
+      }
+    });
+
+    // ============================================================
+    // INTEGRAÇÃO: TERMINAR ETAPA (encaminhar, finalizar ou standby)
+    //   POST /trabalhos/:id/etapas/terminar
+    // ============================================================
+
+    function atualizarCamposFecho() {
+      const acao = document.querySelector('#form-terminar input[name="acao"]:checked').value;
+      document.getElementById('campo-destino').classList.toggle('escondido', acao !== 'encaminhar');
+      document.getElementById('campo-justificacao').classList.toggle('escondido', acao !== 'standby');
+    }
+    document.querySelectorAll('#form-terminar input[name="acao"]').forEach((r) =>
+      r.addEventListener('change', atualizarCamposFecho)
+    );
+
+    async function abrirTerminar() {
+      esconder('erro-terminar');
+      document.getElementById('form-terminar').reset();
+      atualizarCamposFecho();
+      const select = document.getElementById('select-colaborador');
+      select.innerHTML = '<option value="">A carregar...</option>';
+      abrirJanela('janela-terminar');
+      try {
+        const emCurso = (trabalhoAtual.etapas || []).find((e) => e.estado_etapa === 'em_curso');
+        const colaboradores = await pedidoApi('GET', '/colaboradores');
+        select.innerHTML = '<option value="">Selecione o colaborador</option>' +
+          colaboradores
+            .filter((c) => !emCurso || c.id_colaborador !== emCurso.id_colaborador_responsavel)
+            .map((c) => `<option value="${c.id_colaborador}">${escaparHtml(c.nome)}${c.funcao ? ' · ' + escaparHtml(c.funcao) : ''}</option>`)
+            .join('');
+      } catch (erro) {
+        mostrar('erro-terminar', erro.message);
+      }
+    }
+
+    document.getElementById('form-terminar').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const f = evento.target;
+      const acao = f.acao.value;
+      const corpo = { acao, observacoes: f.observacoes.value.trim() || undefined };
+      if (acao === 'encaminhar') {
+        if (!f.id_colaborador_destino.value) return mostrar('erro-terminar', 'Escolha o colaborador para quem encaminhar.');
+        corpo.id_colaborador_destino = Number(f.id_colaborador_destino.value);
+      }
+      if (acao === 'standby') {
+        if (!f.justificacao.value.trim()) return mostrar('erro-terminar', 'A justificação do standby é obrigatória.');
+        corpo.justificacao = f.justificacao.value.trim();
+      }
+      try {
+        await pedidoApi('POST', `/trabalhos/${trabalhoAtual.id_trabalho}/etapas/terminar`, corpo);
+        fecharJanelas();
+        await carregarLista();
+        await abrirDetalhe(trabalhoAtual.id_trabalho);
+        mostrar('sucesso', {
+          encaminhar: 'Etapa terminada. O trabalho foi encaminhado.',
+          finalizar: 'Etapa terminada. O trabalho foi finalizado.',
+          standby: 'Etapa terminada. O trabalho ficou em espera.'
+        }[acao]);
+      } catch (erro) {
+        mostrar('erro-terminar', erro.message);
+      }
+    });
+
+    // ============================================================
+    // INTEGRAÇÃO: NOTAS DO TRABALHO
+    //   GET/POST /trabalhos/:id/notas · PUT/DELETE /trabalhos/:id/notas/:idNota
+    // ============================================================
+
+    async function carregarNotasTrabalho() {
+      const lista = document.getElementById('lista-notas-trabalho');
+      const id = trabalhoAtual.id_trabalho;
+      try {
+        const notas = await pedidoApi('GET', `/trabalhos/${id}/notas`);
+        lista.innerHTML = notas.length
+          ? notas.map((n) => `
+              <li>
+                <div>
+                  ${escaparHtml(n.conteudo)}
+                  <span class="etiqueta-vis ${n.visibilidade}">${n.visibilidade === 'cliente' ? 'Cliente' : 'Interna'}</span>
+                  <small>${escaparHtml(n.autor || 'Laboratório')} · ${formatarDataHora(n.data_criacao)}${n.data_edicao ? ' · editada' : ''}</small>
+                </div>
+                <div class="acoes-linha">
+                  <button type="button" data-editar-nota="${n.id_nota}">Editar</button>
+                  <button type="button" data-apagar-nota="${n.id_nota}">Eliminar</button>
+                </div>
+              </li>`).join('')
+          : '<li><small>Ainda não há notas neste trabalho.</small></li>';
+
+        lista.querySelectorAll('[data-editar-nota]').forEach((b) => b.addEventListener('click', async () => {
+          const nota = notas.find((n) => String(n.id_nota) === b.dataset.editarNota);
+          const texto = prompt('Editar nota:', nota.conteudo);
+          if (texto === null || !texto.trim()) return;
+          try {
+            await pedidoApi('PUT', `/trabalhos/${id}/notas/${nota.id_nota}`, { conteudo: texto.trim() });
+            carregarNotasTrabalho();
+          } catch (erro) { mostrar('erro', erro.message); }
+        }));
+
+        lista.querySelectorAll('[data-apagar-nota]').forEach((b) => b.addEventListener('click', async () => {
+          if (!confirm('Eliminar esta nota?')) return;
+          try {
+            await pedidoApi('DELETE', `/trabalhos/${id}/notas/${b.dataset.apagarNota}`);
+            carregarNotasTrabalho();
+          } catch (erro) { mostrar('erro', erro.message); }
+        }));
+      } catch (erro) {
+        lista.innerHTML = `<li><small>${escaparHtml(erro.message)}</small></li>`;
+      }
+    }
+
+    document.getElementById('form-nota-trabalho').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const conteudo = document.getElementById('nota-conteudo').value.trim();
+      if (!conteudo) return;
+      try {
+        await pedidoApi('POST', `/trabalhos/${trabalhoAtual.id_trabalho}/notas`, {
+          conteudo,
+          visibilidade: document.getElementById('nota-visibilidade').value
+        });
+        evento.target.reset();
+        carregarNotasTrabalho();
+      } catch (erro) {
+        mostrar('erro', erro.message);
+        window.scrollTo({ top: 0 });
+      }
+    });
+
+    // ============================================================
+    // INTEGRAÇÃO: FICHEIROS DO TRABALHO (STL para trabalhos digitais)
+    //   GET/POST /trabalhos/:id/ficheiros · DELETE /trabalhos/:id/ficheiros/:idFicheiro
+    // ============================================================
+
+    async function carregarFicheirosTrabalho() {
+      const lista = document.getElementById('lista-ficheiros-trabalho');
+      const id = trabalhoAtual.id_trabalho;
+      try {
+        const ficheiros = await pedidoApi('GET', `/trabalhos/${id}/ficheiros`);
+        lista.innerHTML = ficheiros.length
+          ? ficheiros.map((f) => `
+              <li>
+                <div>
+                  <a href="${escaparHtml(f.caminho_ficheiro)}" target="_blank" rel="noopener">${escaparHtml(f.nome_ficheiro)}</a>
+                  <span class="etiqueta-vis ${f.visibilidade}">${f.visibilidade === 'cliente' ? 'Cliente' : 'Interna'}</span>
+                  <small>${escaparHtml((f.tipo_ficheiro || '').toUpperCase())} · ${escaparHtml(f.autor || '')} · ${formatarDataHora(f.data_upload)}</small>
+                </div>
+                <div class="acoes-linha">
+                  <button type="button" data-apagar-ficheiro="${f.id_ficheiro}">Eliminar</button>
+                </div>
+              </li>`).join('')
+          : '<li><small>Ainda não há ficheiros neste trabalho.</small></li>';
+
+        lista.querySelectorAll('[data-apagar-ficheiro]').forEach((b) => b.addEventListener('click', async () => {
+          if (!confirm('Eliminar este ficheiro?')) return;
+          try {
+            await pedidoApi('DELETE', `/trabalhos/${id}/ficheiros/${b.dataset.apagarFicheiro}`);
+            carregarFicheirosTrabalho();
+          } catch (erro) { mostrar('erro', erro.message); }
+        }));
+      } catch (erro) {
+        lista.innerHTML = `<li><small>${escaparHtml(erro.message)}</small></li>`;
+      }
+    }
+
+    document.getElementById('form-ficheiro-trabalho').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const ficheiros = Array.from(document.getElementById('ficheiro-input').files);
+      const visibilidade = document.getElementById('ficheiro-visibilidade').value;
+      const botao = evento.target.querySelector('[type="submit"]');
+      botao.disabled = true;
+      botao.textContent = 'A enviar...';
+      for (const ficheiro of ficheiros) {
+        const dados = new FormData();
+        dados.append('ficheiro', ficheiro);
+        dados.append('visibilidade', visibilidade);
+        try {
+          await pedidoApi('POST', `/trabalhos/${trabalhoAtual.id_trabalho}/ficheiros`, dados);
+        } catch (erro) {
+          mostrar('erro', `${ficheiro.name}: ${erro.message}`);
+        }
+      }
+      botao.disabled = false;
+      botao.textContent = 'Enviar ficheiros';
+      evento.target.reset();
+      carregarFicheirosTrabalho();
+    });
 
     // ============================================================
     // INICIALIZAÇÃO

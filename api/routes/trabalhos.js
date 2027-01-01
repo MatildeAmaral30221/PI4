@@ -464,9 +464,10 @@ if (dataAnterior !== data_limite) {
 });
 
 // PUT /trabalhos/:id — editar um trabalho (só administrador)
-//   Não muda o cliente nem o médico (para isso cria-se um trabalho novo).
+//   Enunciado: o administrador pode "alterar qualquer informação de um trabalho".
 //   Body (todos opcionais, só se altera o que for enviado):
 //   {
+//     "id_cliente": 2, "id_medico": 8,   (o médico tem de estar associado ao cliente)
 //     "paciente": { "nome": "Ana", "sexo": "Feminino", "idade": 45 },
 //     "id_tipo_trabalho": 1, "natureza": "fisico", "material_a_enviar": "...",
 //     "cor": "A2", "data_proxima_consulta": "2027-01-10", "notas_iniciais": "...",
@@ -494,7 +495,7 @@ router.put('/:id', exigirPerfil('administrador'), async (req, res) => {
     await ligacao.query('BEGIN');
 
     const atual = await ligacao.query(
-      `SELECT t.*, e.id_paciente
+      `SELECT t.*, e.id_paciente, e.id_cliente, e.id_medico
          FROM trabalho t
          JOIN encomenda e ON e.id_encomenda = t.id_encomenda
         WHERE t.id_trabalho = $1
@@ -504,6 +505,21 @@ router.put('/:id', exigirPerfil('administrador'), async (req, res) => {
     const t = atual.rows[0];
     if (!t) throw new ErroValidacao('404');
     if (t.estado_trabalho === ESTADO_TRABALHO.FINALIZADO) throw new ErroValidacao('409');
+
+    // 0. Cliente e médico (ficam na encomenda)
+    if (b.id_cliente || b.id_medico) {
+      const idCliente = b.id_cliente || t.id_cliente;
+      const idMedico = b.id_medico || t.id_medico;
+      const assoc = await ligacao.query(
+        'SELECT 1 FROM cliente_medico WHERE id_cliente = $1 AND id_medico = $2',
+        [idCliente, idMedico]
+      );
+      if (!assoc.rows.length) throw new ErroValidacao('O médico indicado não está associado a este cliente');
+      await ligacao.query(
+        'UPDATE encomenda SET id_cliente = $1, id_medico = $2 WHERE id_encomenda = $3',
+        [idCliente, idMedico, t.id_encomenda]
+      );
+    }
 
     // 1. Paciente
     if (b.paciente && t.id_paciente) {

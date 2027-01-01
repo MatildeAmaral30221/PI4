@@ -464,9 +464,14 @@
       select.innerHTML = '<option value="">A carregar...</option>';
       abrirJanela('janela-assumir');
       try {
-        const tipos = await pedidoApi('GET', '/tipos-etapa');
-        select.innerHTML = '<option value="">Selecione a etapa</option>' +
-          tipos.map((tp) => `<option value="${tp.id_tipo_etapa}">${escaparHtml(tp.nome_etapa)}</option>`).join('');
+        // As etapas seguem a ordem definida para o tipo de trabalho:
+        // a API diz qual é a próxima (GET /trabalhos/:id/etapas/proxima)
+        const { proxima, operacoes } = await pedidoApi('GET', `/trabalhos/${trabalhoAtual.id_trabalho}/etapas/proxima`);
+        if (!proxima) {
+          select.innerHTML = '<option value="">Todas as etapas já foram concluídas</option>';
+          return;
+        }
+        select.innerHTML = `<option value="${proxima.id_tipo_etapa}">${escaparHtml(proxima.nome_etapa)} (etapa ${proxima.ordem} de ${operacoes.length})</option>`;
       } catch (erro) {
         mostrar('erro-assumir', erro.message);
       }

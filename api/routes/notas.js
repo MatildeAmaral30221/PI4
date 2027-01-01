@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const { verificarToken, exigirPerfil } = require('../middleware/auth');
 const { obterTrabalhoAcessivel } = require('../utils/acessoTrabalho');
+const { idColaboradorDoAdmin } = require('../utils/colaboradorAdmin');
 const { VISIBILIDADE } = require('../config/estados');
 const { ACAO, TIPO_NOTIFICACAO, registarHistorico, notificar, utilizadorDoCliente } = require('../utils/registos');
 
@@ -67,21 +68,7 @@ router.post('/', exigirPerfil('administrador', 'colaborador'), async (req, res) 
     // Autor da nota: a base de dados exige um colaborador (id_colaborador).
     // INTEGRAÇÃO: o administrador também trabalha no laboratório; se a conta dele
     // ainda não tem registo de colaborador, cria-se um (só da primeira vez).
-    let idAutor = req.utilizador.id_colaborador || null;
-    if (!idAutor && req.utilizador.perfil === 'administrador') {
-      const existente = await ligacao.query(
-        'SELECT id_colaborador FROM colaborador WHERE id_utilizador = $1',
-        [req.utilizador.id_utilizador]
-      );
-      idAutor = existente.rows[0]
-        ? existente.rows[0].id_colaborador
-        : (await ligacao.query(
-            `INSERT INTO colaborador (id_utilizador, funcao, permissao_recepcionista, ativo)
-             VALUES ($1, 'Administração', true, true)
-             RETURNING id_colaborador`,
-            [req.utilizador.id_utilizador]
-          )).rows[0].id_colaborador;
-    }
+    const idAutor = await idColaboradorDoAdmin(req.utilizador, ligacao);
 
     const { rows } = await ligacao.query(
       `INSERT INTO nota (id_trabalho, id_colaborador, conteudo, visibilidade)

@@ -346,7 +346,7 @@
                   <th>Colaborador</th>
                   <th>Função</th>
                   <th>Email</th>
-                  <th>Contacto</th>
+                  <th>Perfil</th>
                   <th>Estado</th>
                   <th></th>
                 </tr>
@@ -625,7 +625,8 @@
 
     const utilizador = utilizadorAtual();
 
-    if (!obterToken() || !utilizador) {
+    // Só o administrador pode estar nesta página
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
       window.location.href = URL_LOGIN;
     }
 
@@ -810,7 +811,8 @@
 
             <td>${escaparHtml(colaborador.email || '—')}</td>
 
-            <td>${escaparHtml(colaborador.telefone || '—')}</td>
+            <!-- INTEGRAÇÃO: o telefone não existe na base de dados; mostra-se o perfil -->
+            <td>${escaparHtml(colaborador.perfil || '—')}</td>
 
             <td>
               <span class="estado-colaborador estado-${estado}">

@@ -525,7 +525,8 @@
 
     const utilizador = utilizadorAtual();
 
-    if (!obterToken() || !utilizador) {
+    // Só o administrador pode estar nesta página
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
       window.location.href = URL_LOGIN;
     }
 
@@ -1100,13 +1101,27 @@
           Editar nota
         </button>
 
+        <button class="btn btn-secundario" id="botao-eliminar-nota">
+          Eliminar nota
+        </button>
       `;
 
       document.getElementById('botao-editar-nota')
         .addEventListener('click', () => {
-
           abrirFormulario('editar', notaAtual);
+        });
 
+      // INTEGRAÇÃO: DELETE /trabalhos/:id/notas/:idNota
+      document.getElementById('botao-eliminar-nota')
+        .addEventListener('click', async () => {
+          if (!confirm('Tens a certeza de que pretendes eliminar esta nota?')) return;
+          try {
+            await pedidoApi('DELETE', `/trabalhos/${notaAtual.id_trabalho}/notas/${notaAtual.id_nota}`);
+            voltarALista();
+            mostrar('sucesso', 'Nota eliminada.');
+          } catch (erro) {
+            mostrar('erro', erro.message);
+          }
         });
 
     }
