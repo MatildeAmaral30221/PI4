@@ -90,13 +90,14 @@ const URL_LOGIN = new URL('../index.html', BASE_BACKOFFICE).href;
 
 // ---------- Estados: valores da API -> texto e cor no ecrã ----------
 
+// Nomes e cores dos estados — iguais aos do Portal do Cliente (integração)
 const ESTADOS_TRABALHO = {
-  pendente:    { texto: 'Pendente',     cor: 'ambar' },
-  disponivel:  { texto: 'Por iniciar',  cor: 'dourado' },
-  encaminhado: { texto: 'Encaminhado',  cor: 'azul' },
-  em_execucao: { texto: 'Em produção',  cor: 'azul' },
-  standby:     { texto: 'Em espera',    cor: 'vermelho' },
-  finalizado:  { texto: 'Concluído',    cor: 'verde' }
+  pendente:    { texto: 'A aguardar aceitação', cor: 'dourado' },
+  disponivel:  { texto: 'Aceite',               cor: 'verde' },
+  encaminhado: { texto: 'Encaminhado',          cor: 'roxo' },
+  em_execucao: { texto: 'Em produção',          cor: 'azul' },
+  standby:     { texto: 'Em espera',            cor: 'ambar' },
+  finalizado:  { texto: 'Concluído',            cor: 'verde' }
 };
 
 // Devolve o HTML de uma etiqueta de estado

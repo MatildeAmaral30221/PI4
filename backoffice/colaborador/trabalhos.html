@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trabalhos | Área do colaborador</title>
-  <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="../cliente/cliente.css">
+<link rel="stylesheet" href="../css/estilos.css">
   <link rel="stylesheet" href="../odontograma/odontograma.css">
   <link rel="stylesheet" href="../fotografias/fotografias.css">
+  <link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
+  <link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
   <style>
     /* Estilos só desta página */
     .separadores { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -41,6 +44,15 @@
     .opcoes-fecho input { width: auto; margin: 0; }
     .opcoes-fecho label:has(input:checked) { border-color: var(--preto); background: #fafaf7; }
     .voltar { background: none; border: 0; cursor: pointer; padding: 0; margin-bottom: 18px; font-size: 14px; }
+    /* Notas e ficheiros do trabalho */
+    .lista-simples { list-style: none; margin: 0 0 18px; padding: 0; }
+    .lista-simples li { padding: 14px 0; border-bottom: 1px solid var(--borda); display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+    .lista-simples li:last-child { border-bottom: 0; }
+    .lista-simples small { color: var(--texto-suave); font-size: 12px; display: block; margin-top: 4px; }
+    .lista-simples .acoes-linha { display: flex; gap: 10px; flex-shrink: 0; }
+    .lista-simples .acoes-linha button { background: none; border: 0; cursor: pointer; font-weight: 600; font-size: 13px; padding: 0; }
+    .etiqueta-vis { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #eeeeea; margin-left: 6px; }
+    .etiqueta-vis.cliente { background: #e7f2eb; color: #347548; }
   </style>
 </head>
 <body>
@@ -50,21 +62,55 @@
     <!-- Menu lateral: área do colaborador -->
     <aside class="sidebar">
 
-      <div class="logo">
-        <span>LCD</span>
-      </div>
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
 
-      <div class="area">Área do colaborador</div>
+        <p class="menu-title">Área do colaborador</p>
 
-      <nav>
-        <a href="dashboard.html">Painel</a>
-        <a href="trabalhos.html" class="ativo">Trabalhos</a>
-        <a href="mensagens.html">Mensagens</a>
-        <a href="notificacoes.html">Notificações</a>
-        <a href="perfil.html">Perfil</a>
-      </nav>
+        <nav class="sidebar-menu">
 
-      <button class="sair" id="botao-sair">Terminar sessão</button>
+            <a href="dashboard.html" class="menu-item">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item active">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="mensagens.html" class="menu-item">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="notificacoes.html" class="menu-item">
+                <i data-lucide="bell"></i>
+                Notificações
+            </a>
+
+            <a href="perfil.html" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <i data-lucide="circle-help"></i>
+                <h3>Precisa de ajuda?</h3>
+                <p>Fale com o administrador do laboratório.</p>
+                <a href="../../index.html#contactos">Contactar</a>
+            </div>
+
+            <button class="logout-button" id="botao-sair">
+                <i data-lucide="log-out"></i>
+                Terminar sessão
+            </button>
+        </div>
 
     </aside>
 
@@ -198,6 +244,48 @@
               </section>
 
             </div>
+          </div>
+
+          <!-- NOTAS DO TRABALHO: o responsável cria, edita e elimina as suas; os outros consultam -->
+          <div class="painel">
+            <span class="eyebrow">Notas</span>
+            <h3>Notas do trabalho</h3>
+            <ul class="lista-simples" id="lista-notas-trabalho"></ul>
+            <form class="formulario" id="form-nota-trabalho">
+              <label>Nova nota
+                <textarea id="nota-conteudo" rows="3" required placeholder="Escreve aqui a nota..."></textarea>
+              </label>
+              <label>Visibilidade
+                <select id="nota-visibilidade">
+                  <option value="interna">Apenas informação interna</option>
+                  <option value="cliente">Visível ao cliente</option>
+                </select>
+              </label>
+              <div class="acoes">
+                <button class="btn btn-primario" type="submit">Adicionar nota</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- FICHEIROS DO TRABALHO (STL dos trabalhos digitais, PDF...) -->
+          <div class="painel">
+            <span class="eyebrow">Ficheiros</span>
+            <h3>Ficheiros do trabalho</h3>
+            <ul class="lista-simples" id="lista-ficheiros-trabalho"></ul>
+            <form class="formulario" id="form-ficheiro-trabalho">
+              <label>Adicionar ficheiro (STL, PLY, OBJ ou PDF, até 10 MB)
+                <input type="file" id="ficheiro-input" accept=".stl,.ply,.obj,.pdf" multiple required>
+              </label>
+              <label>Visibilidade
+                <select id="ficheiro-visibilidade">
+                  <option value="interna">Apenas informação interna</option>
+                  <option value="cliente">Visível ao cliente</option>
+                </select>
+              </label>
+              <div class="acoes">
+                <button class="btn btn-primario" type="submit">Enviar ficheiros</button>
+              </div>
+            </form>
           </div>
         </section>
 
@@ -361,6 +449,8 @@
         trabalhoAtual = await pedidoApi('GET', `/trabalhos/${id}`);
         desenharDetalhe();
         if (window.Fotografias) Fotografias.abrirTrabalho(trabalhoAtual.id_trabalho); // carrega as fotografias deste trabalho
+        carregarNotasTrabalho();
+        carregarFicheirosTrabalho();
         document.getElementById('vista-lista').classList.add('escondido');
         document.getElementById('vista-detalhe').classList.remove('escondido');
         window.scrollTo({ top: 0 });
@@ -554,11 +644,142 @@
       }
     });
 
+    // =====================================================================
+    // NOTAS DO TRABALHO
+    //   Enunciado: o colaborador responsável pode criar, editar e eliminar
+    //   as suas notas; os restantes colaboradores podem consultá-las.
+    //   GET/POST /trabalhos/:id/notas · PUT/DELETE /trabalhos/:id/notas/:idNota
+    // =====================================================================
+    async function carregarNotasTrabalho() {
+      const lista = document.getElementById('lista-notas-trabalho');
+      const id = trabalhoAtual.id_trabalho;
+      try {
+        const notas = await pedidoApi('GET', `/trabalhos/${id}/notas`);
+        lista.innerHTML = notas.length
+          ? notas.map((n) => {
+              const minha = n.id_colaborador === utilizador.id_colaborador;
+              return `
+              <li>
+                <div>
+                  ${escaparHtml(n.conteudo)}
+                  <span class="etiqueta-vis ${n.visibilidade}">${n.visibilidade === 'cliente' ? 'Cliente' : 'Interna'}</span>
+                  <small>${escaparHtml(n.autor || 'Laboratório')} · ${formatarDataHora(n.data_criacao)}${n.data_edicao ? ' · editada' : ''}</small>
+                </div>
+                ${minha ? `
+                <div class="acoes-linha">
+                  <button type="button" data-editar-nota="${n.id_nota}">Editar</button>
+                  <button type="button" data-apagar-nota="${n.id_nota}">Eliminar</button>
+                </div>` : ''}
+              </li>`;
+            }).join('')
+          : '<li><small>Ainda não há notas neste trabalho.</small></li>';
+
+        lista.querySelectorAll('[data-editar-nota]').forEach((b) => b.addEventListener('click', async () => {
+          const nota = notas.find((n) => String(n.id_nota) === b.dataset.editarNota);
+          const texto = prompt('Editar nota:', nota.conteudo);
+          if (texto === null || !texto.trim()) return;
+          try {
+            await pedidoApi('PUT', `/trabalhos/${id}/notas/${nota.id_nota}`, { conteudo: texto.trim() });
+            carregarNotasTrabalho();
+          } catch (erro) { mostrar('erro', erro.message); }
+        }));
+
+        lista.querySelectorAll('[data-apagar-nota]').forEach((b) => b.addEventListener('click', async () => {
+          if (!confirm('Eliminar esta nota?')) return;
+          try {
+            await pedidoApi('DELETE', `/trabalhos/${id}/notas/${b.dataset.apagarNota}`);
+            carregarNotasTrabalho();
+          } catch (erro) { mostrar('erro', erro.message); }
+        }));
+      } catch (erro) {
+        lista.innerHTML = `<li><small>${escaparHtml(erro.message)}</small></li>`;
+      }
+    }
+
+    document.getElementById('form-nota-trabalho').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const conteudo = document.getElementById('nota-conteudo').value.trim();
+      if (!conteudo) return;
+      try {
+        await pedidoApi('POST', `/trabalhos/${trabalhoAtual.id_trabalho}/notas`, {
+          conteudo,
+          visibilidade: document.getElementById('nota-visibilidade').value
+        });
+        evento.target.reset();
+        carregarNotasTrabalho();
+      } catch (erro) {
+        mostrar('erro', erro.message);
+        window.scrollTo({ top: 0 });
+      }
+    });
+
+    // =====================================================================
+    // FICHEIROS DO TRABALHO (STL para trabalhos digitais)
+    //   GET/POST /trabalhos/:id/ficheiros · DELETE /trabalhos/:id/ficheiros/:idFicheiro
+    // =====================================================================
+    async function carregarFicheirosTrabalho() {
+      const lista = document.getElementById('lista-ficheiros-trabalho');
+      const id = trabalhoAtual.id_trabalho;
+      try {
+        const ficheiros = await pedidoApi('GET', `/trabalhos/${id}/ficheiros`);
+        lista.innerHTML = ficheiros.length
+          ? ficheiros.map((f) => `
+              <li>
+                <div>
+                  <a href="${escaparHtml(f.caminho_ficheiro)}" target="_blank" rel="noopener">${escaparHtml(f.nome_ficheiro)}</a>
+                  <span class="etiqueta-vis ${f.visibilidade}">${f.visibilidade === 'cliente' ? 'Cliente' : 'Interna'}</span>
+                  <small>${escaparHtml((f.tipo_ficheiro || '').toUpperCase())} · ${escaparHtml(f.autor || '')} · ${formatarDataHora(f.data_upload)}</small>
+                </div>
+                ${f.id_utilizador === utilizador.id_utilizador ? `
+                <div class="acoes-linha">
+                  <button type="button" data-apagar-ficheiro="${f.id_ficheiro}">Eliminar</button>
+                </div>` : ''}
+              </li>`).join('')
+          : '<li><small>Ainda não há ficheiros neste trabalho.</small></li>';
+
+        lista.querySelectorAll('[data-apagar-ficheiro]').forEach((b) => b.addEventListener('click', async () => {
+          if (!confirm('Eliminar este ficheiro?')) return;
+          try {
+            await pedidoApi('DELETE', `/trabalhos/${id}/ficheiros/${b.dataset.apagarFicheiro}`);
+            carregarFicheirosTrabalho();
+          } catch (erro) { mostrar('erro', erro.message); }
+        }));
+      } catch (erro) {
+        lista.innerHTML = `<li><small>${escaparHtml(erro.message)}</small></li>`;
+      }
+    }
+
+    document.getElementById('form-ficheiro-trabalho').addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const ficheiros = Array.from(document.getElementById('ficheiro-input').files);
+      const visibilidade = document.getElementById('ficheiro-visibilidade').value;
+      const botao = evento.target.querySelector('[type="submit"]');
+      botao.disabled = true;
+      botao.textContent = 'A enviar...';
+      for (const ficheiro of ficheiros) {
+        const dados = new FormData();
+        dados.append('ficheiro', ficheiro);
+        dados.append('visibilidade', visibilidade);
+        try {
+          await pedidoApi('POST', `/trabalhos/${trabalhoAtual.id_trabalho}/ficheiros`, dados);
+        } catch (erro) {
+          mostrar('erro', `${ficheiro.name}: ${erro.message}`);
+        }
+      }
+      botao.disabled = false;
+      botao.textContent = 'Enviar ficheiros';
+      evento.target.reset();
+      carregarFicheirosTrabalho();
+    });
+
     carregarLista();
 
     // Se a página foi aberta com ?id=... (por exemplo a partir do dashboard), abre logo esse trabalho
     const idInicial = new URLSearchParams(window.location.search).get('id');
     if (idInicial) abrirDetalhe(Number(idInicial));
   </script>
+  <!-- Ícones do menu (os mesmos das áreas do administrador e do cliente) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
 </body>
 </html>
