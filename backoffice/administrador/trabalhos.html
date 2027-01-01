@@ -348,7 +348,7 @@
 
           </div>
 
-          <div class="separadores" id="separadores">
+                    <div class="separadores" id="separadores">
             <button data-estado="" class="ativo">Todos</button>
             <button data-estado="pendente">Pendentes</button>
             <button data-estado="disponivel">Por iniciar</button>
@@ -473,7 +473,7 @@
                   </label>
 
                   <label>Data limite do trabalho
-                    <input type="date" name="data_limite" id="form-prazo" required>
+                    <input type="date" name="data_limite" id="form-data-limite" required>
                   </label>
 
                 </div>
@@ -532,7 +532,8 @@
 
           </div>
         </section>
-                <!-- DETALHE DO TRABALHO -->
+
+        <!-- DETALHE DO TRABALHO -->
         <section id="vista-detalhe" class="escondido">
 
           <button class="voltar" id="botao-voltar">
@@ -699,6 +700,10 @@
       </form>
 
     </section>
+
+  </div>
+
+      </section>
 
   </div>
 
@@ -953,7 +958,8 @@
       });
 
     });
-        // ============================================================
+
+    // ============================================================
     // CRIAR E EDITAR TRABALHOS
     // ============================================================
 
@@ -1015,7 +1021,7 @@
       document.getElementById('form-material-enviado').value =
         trabalho.material_enviado || '';
 
-      document.getElementById('form-prazo').value =
+      document.getElementById('form-data-limite').value =
         trabalho.data_limite
           ? String(trabalho.data_limite).slice(0, 10)
           : '';
@@ -1035,36 +1041,50 @@
       );
     }
 
+        // ============================================================
+    // GUARDAR FORMULÁRIO DO TRABALHO
+    // ============================================================
+
     document.getElementById('form-trabalho')
-      .addEventListener('submit', (evento) => {
+      .addEventListener('submit', async (evento) => {
 
         evento.preventDefault();
 
+        esconder('erro');
+        esconder('sucesso');
+
         const dadosFormulario = {
+
           cliente: document.getElementById('form-cliente').value,
           medico: document.getElementById('form-medico').value,
           paciente: document.getElementById('form-paciente').value,
           paciente_sexo: document.getElementById('form-sexo').value,
-          paciente_idade: Number(document.getElementById('form-idade').value),
+          paciente_idade: document.getElementById('form-idade').value,
+
           tipo_trabalho: document.getElementById('form-tipo').value,
           natureza: document.getElementById('form-natureza').value,
+
           material: document.getElementById('form-material').value,
           cor: document.getElementById('form-cor').value,
           material_enviado: document.getElementById('form-material-enviado').value,
+
           data_proxima_consulta: document.getElementById('form-consulta').value,
-          data_limite: document.getElementById('form-prazo').value,
+          data_limite: document.getElementById('form-data-limite').value,
+
           notas_iniciais: document.getElementById('form-notas').value,
+
           dentes: dentesSelecionados.map(Number)
+
         };
 
         console.log('Dados do trabalho preparados:', dadosFormulario);
 
         mostrar(
           'erro',
-          'A ligação para guardar o trabalho será integrada pela responsável da API.'
+          'A ligação para guardar o trabalho ainda precisa de ser integrada.'
         );
 
-      });
+      });      
 
     // ============================================================
     // ODONTOGRAMA VISUAL
@@ -1267,27 +1287,69 @@
             `).join('')
           : '<li><small>Ainda nenhuma etapa foi iniciada.</small></li>';
 
-      // Ações disponíveis para o Administrador
+      // AÇÕES DISPONÍVEIS PARA O ADMINISTRADOR
 
       document.getElementById('detalhe-acoes').innerHTML = `
-        <button class="btn btn-primario" id="botao-editar-trabalho">
-          Editar trabalho
-        </button>
 
-        <button class="btn btn-secundario" id="botao-alterar-prazo">
-          Alterar prazo
-        </button>
+          ${trabalho.estado_trabalho === 'pendente' ? `
+              <button class="btn btn-primario" id="botao-aceitar-trabalho">
+                  Aceitar trabalho
+              </button>
+          ` : ''}
+
+          <button class="btn btn-primario" id="botao-editar-trabalho">
+              Editar trabalho
+          </button>
+
+          ${trabalho.estado_trabalho !== 'pendente' ? `
+              <button class="btn btn-secundario" id="botao-alterar-prazo">
+                  Alterar prazo
+              </button>
+          ` : ''}
+
       `;
 
-      document.getElementById('botao-editar-trabalho')
-        .addEventListener('click', () => {
-          abrirFormulario('editar', trabalhoAtual);
+      // ACEITAR TRABALHO
+
+      const botaoAceitar =
+        document.getElementById('botao-aceitar-trabalho');
+
+      if (botaoAceitar) {
+
+        botaoAceitar.addEventListener('click', () => {
+
+          const formulario = document.getElementById('form-prazo');
+
+          formulario.reset();
+          formulario.dataset.acao = 'aceitar';
+
+          document.querySelector('#janela-prazo h2').textContent =
+            'Aceitar trabalho e definir prazo';
+
+          document.getElementById('nova-data-limite').value = '';
+
+          abrirJanela('janela-prazo');
+
         });
 
-      document.getElementById('botao-alterar-prazo')
-        .addEventListener('click', () => {
+      }
 
-          document.getElementById('form-prazo').reset();
+      // ALTERAR PRAZO
+
+      const botaoAlterarPrazo =
+        document.getElementById('botao-alterar-prazo');
+
+      if (botaoAlterarPrazo) {
+
+        botaoAlterarPrazo.addEventListener('click', () => {
+
+          const formulario = document.getElementById('form-prazo');
+
+          formulario.reset();
+          formulario.dataset.acao = 'alterar';
+
+          document.querySelector('#janela-prazo h2').textContent =
+            'Alterar prazo do trabalho';
 
           document.getElementById('nova-data-limite').value =
             trabalho.data_limite
@@ -1298,43 +1360,73 @@
 
         });
 
-    }
+      }
 
-    // ============================================================
-    // ALTERAR PRAZO DO TRABALHO
-    // ============================================================
+      // ACEITAR TRABALHO / ALTERAR PRAZO
 
-    document.getElementById('form-prazo')
-      .addEventListener('submit', (evento) => {
+      const formularioPrazo = document.getElementById('form-prazo');
+
+      formularioPrazo.onsubmit = async (evento) => {
 
         evento.preventDefault();
 
         esconder('erro-prazo');
 
+        const formulario = evento.target;
+        const acao = formulario.dataset.acao;
+
         const novaData =
           document.getElementById('nova-data-limite').value;
 
-        const justificacao =
-          evento.target.justificacao.value.trim();
-
         if (!novaData) {
-          mostrar('erro-prazo', 'É necessário indicar uma nova data limite.');
+          mostrar('erro-prazo', 'É necessário indicar uma data limite.');
           return;
         }
 
-        const dadosPrazo = {
-          data_limite: novaData,
-          justificacao: justificacao
-        };
+        if (!['aceitar', 'alterar'].includes(acao) || !trabalhoAtual) {
+          mostrar('erro-prazo', 'Não foi possível identificar o trabalho.');
+          return;
+        }
 
-        console.log('Dados para alteração do prazo:', dadosPrazo);
+        const idTrabalho = trabalhoAtual.id_trabalho;
 
-        mostrar(
-          'erro-prazo',
-          'A ligação para alterar o prazo será integrada pela responsável da API.'
-        );
+        const caminho = acao === 'aceitar'
+          ? `/trabalhos/${idTrabalho}/aceitar`
+          : `/trabalhos/${idTrabalho}/data-limite`;
 
-      });
+        const botao = formulario.querySelector('[type="submit"]');
+
+        botao.disabled = true;
+
+        try {
+
+          const resposta = await pedidoApi('PATCH', caminho, {
+            data_limite: novaData
+          });
+
+          fecharJanelas();
+
+          formulario.dataset.acao = '';
+
+          await carregarLista();
+
+          await abrirDetalhe(idTrabalho);
+
+          mostrar('sucesso', resposta.mensagem);
+
+        } catch (erro) {
+
+          mostrar('erro-prazo', erro.message);
+
+        } finally {
+
+          botao.disabled = false;
+
+        }
+
+      };
+
+    }
 
     // ============================================================
     // INICIALIZAÇÃO
@@ -1352,6 +1444,7 @@
   </script>
 
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <script>
     lucide.createIcons();
   </script>
