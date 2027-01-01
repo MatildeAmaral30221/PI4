@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -112,22 +113,27 @@
             justify-content: space-between;
         }
 
-        .logo {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            width: 270px;
-            height: 85px;
-            flex: 0 0 270px;
-            overflow: hidden;
-        }
+       
 
-        .logo img {
-            display: block;
-            width: 160%;
-            height: 160%;
-            object-fit: contain;
-        }
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 270px;
+    height: 85px;
+    flex: 0 0 270px;
+    overflow: hidden;
+}
+
+.logo img {
+    display: block;
+    width: 160%;
+    height: 160%;
+    object-fit: contain;
+}
+
+
+
 
         .nav-links {
             display: flex;
@@ -675,7 +681,9 @@
             background: var(--dourado);
             color: var(--preto);
         }
-                /* =====================================
+
+
+        /* =====================================
            8. RODAPÉ
         ===================================== */
 
@@ -693,20 +701,22 @@
             padding-bottom: 40px;
         }
 
-        .footer-logo {
-            width: 165px;
-            height: 75px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-        }
+      
+.footer-logo {
+    width: 165px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
 
-        .footer-logo img {
-            width: 200%;
-            height: 200%;
-            object-fit: contain;
-            display: block;
-        }
+.footer-logo img {
+    width: 200%;
+    height: 200%;
+    object-fit: contain;
+    display: block;
+}
+
 
         .footer-centro h2 {
             font-family: var(--titulo);
@@ -738,9 +748,7 @@
             padding: 13px 17px;
             font-size: 10px;
             font-weight: 700;
-            border: none;
             border-radius: 3px;
-            cursor: pointer;
             transition: .3s;
         }
 
@@ -934,167 +942,150 @@
                 font-size: 25px;
             }
         }
+        /* ==============================
+   POPUP POLÍTICA DE PRIVACIDADE
+============================== */
 
+.modal-privacidade {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.72);
+}
 
-        /* =====================================
-           10. POPUP POLÍTICA DE PRIVACIDADE
-        ===================================== */
+.modal-privacidade.aberto {
+    display: flex;
+}
 
-        .modal-privacidade {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: rgba(0, 0, 0, 0.72);
-        }
+.conteudo-privacidade {
+    width: 100%;
+    max-width: 760px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--branco);
+    color: var(--preto);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
 
-        .modal-privacidade.aberto {
-            display: flex;
-        }
+.cabecalho-privacidade {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 25px 30px;
+    border-bottom: 1px solid var(--linha);
+    flex-shrink: 0;
+}
 
-        .conteudo-privacidade {
-            width: 100%;
-            max-width: 760px;
-            max-height: 85vh;
-            display: flex;
-            flex-direction: column;
-            background: var(--branco);
-            color: var(--preto);
-            border-radius: 6px;
-            overflow: hidden;
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
-        }
+.cabecalho-privacidade span {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--dourado);
+    font-weight: 700;
+}
 
-        .cabecalho-privacidade {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 25px 30px;
-            border-bottom: 1px solid var(--linha);
-            flex-shrink: 0;
-        }
+.cabecalho-privacidade h2 {
+    margin: 8px 0 0;
+    font-family: var(--titulo);
+    font-size: 24px;
+    color: var(--preto);
+}
 
-        .cabecalho-privacidade span {
-            font-size: 9px;
-            letter-spacing: 2px;
-            color: var(--dourado);
-            font-weight: 700;
-        }
+.fechar-privacidade {
+    border: none;
+    background: transparent;
+    font-size: 30px;
+    cursor: pointer;
+    color: var(--preto);
+    line-height: 1;
+    padding: 5px;
+}
 
-        .cabecalho-privacidade h2 {
-            margin: 8px 0 0;
-            font-family: var(--titulo);
-            font-size: 24px;
-            color: var(--preto);
-        }
+.fechar-privacidade:hover {
+    color: var(--dourado);
+}
 
-        .fechar-privacidade {
-            border: none;
-            background: transparent;
-            font-size: 30px;
-            cursor: pointer;
-            color: var(--preto);
-            line-height: 1;
-            padding: 5px;
-        }
+.texto-privacidade {
+    padding: 25px 30px;
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #555;
+}
 
-        .fechar-privacidade:hover {
-            color: var(--dourado);
-        }
+.texto-privacidade h3 {
+    margin: 22px 0 8px;
+    font-family: var(--titulo);
+    font-size: 15px;
+    color: var(--preto);
+}
 
-        .texto-privacidade {
-            padding: 25px 30px;
-            overflow-y: auto;
-            font-size: 13px;
-            line-height: 1.8;
-            color: #555;
-        }
+.texto-privacidade p {
+    margin: 0 0 12px;
+}
 
-        .texto-privacidade h3 {
-            margin: 22px 0 8px;
-            font-family: var(--titulo);
-            font-size: 15px;
-            color: var(--preto);
-        }
+.texto-privacidade a {
+    color: var(--dourado);
+    text-decoration: underline;
+}
 
-        .texto-privacidade p {
-            margin: 0 0 12px;
-        }
+.rodape-privacidade {
+    display: flex;
+    justify-content: flex-end;
+    padding: 18px 30px;
+    border-top: 1px solid var(--linha);
+    flex-shrink: 0;
+}
 
-        .texto-privacidade a {
-            color: var(--dourado);
-            text-decoration: underline;
-        }
+.btn-fechar-privacidade {
+    padding: 11px 25px;
+    border: none;
+    background: var(--dourado);
+    color: var(--preto);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: .3s;
+}
 
-        .rodape-privacidade {
-            display: flex;
-            justify-content: flex-end;
-            padding: 18px 30px;
-            border-top: 1px solid var(--linha);
-            flex-shrink: 0;
-        }
+.btn-fechar-privacidade:hover {
+    background: var(--preto);
+    color: var(--branco);
+}
 
-        .btn-fechar-privacidade {
-            padding: 11px 25px;
-            border: none;
-            background: var(--dourado);
-            color: var(--preto);
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            border-radius: 3px;
-            transition: .3s;
-        }
+body.modal-privacidade-aberto {
+    overflow: hidden;
+}
 
-        .btn-fechar-privacidade:hover {
-            background: var(--preto);
-            color: var(--branco);
-        }
+@media (max-width: 600px) {
+    .modal-privacidade {
+        padding: 10px;
+    }
 
-        body.modal-privacidade-aberto {
-            overflow: hidden;
-        }
+    .conteudo-privacidade {
+        max-height: 90vh;
+    }
 
-        /* POPUPS DE LOGIN, REGISTO E RECUPERAÇÃO */
+    .cabecalho-privacidade,
+    .texto-privacidade {
+        padding: 20px;
+    }
 
-        #login-modal,
-        #register-modal,
-        #recovery-modal {
-            display: none;
-        }
+    .cabecalho-privacidade h2 {
+        font-size: 20px;
+    }
 
-        #login-modal.aberto,
-        #register-modal.aberto,
-        #recovery-modal.aberto {
-            display: flex;
-        }
-
-        @media (max-width: 600px) {
-
-            .modal-privacidade {
-                padding: 10px;
-            }
-
-            .conteudo-privacidade {
-                max-height: 90vh;
-            }
-
-            .cabecalho-privacidade,
-            .texto-privacidade {
-                padding: 20px;
-            }
-
-            .cabecalho-privacidade h2 {
-                font-size: 20px;
-            }
-
-            .rodape-privacidade {
-                padding: 15px 20px;
-            }
-        }
+    .rodape-privacidade {
+        padding: 15px 20px;
+    }
+}
 
     </style>
 
@@ -1103,6 +1094,7 @@
 </head>
 
 <body>
+
     <!-- =====================================
          CABEÇALHO
     ====================================== -->
@@ -1110,10 +1102,10 @@
     <header>
         <div class="container navbar">
 
-            <a href="#inicio" class="logo" aria-label="Laboratório Catarina Domingos">
-                <img src="imagens/logo%20final_transparente.png"
-                     alt="Laboratório Catarina Domingos">
-            </a>
+           <a href="#inicio" class="logo" aria-label="Laboratório Catarina Domingos">
+    <img src="imagens/logo%20final_transparente.png"
+         alt="Laboratório Catarina Domingos">
+</a>
 
             <button class="menu-mobile"
                     id="menuMobile"
@@ -1143,7 +1135,7 @@
 
 
     <!-- =====================================
-         DESTAQUE PRINCIPAL
+         DESTAQUSE PRINCIPAL
     ====================================== -->
 
     <main>
@@ -1431,31 +1423,41 @@
 
                     <li>
                         <span class="etapa-numero">01</span>
-                        <span class="etapa-nome">Receção e planeamento</span>
+                        <span class="etapa-nome">
+                            Receção e planeamento
+                        </span>
                         <span class="etapa-check">✓</span>
                     </li>
 
                     <li>
                         <span class="etapa-numero">02</span>
-                        <span class="etapa-nome">Seleção de materiais</span>
+                        <span class="etapa-nome">
+                            Seleção de materiais
+                        </span>
                         <span class="etapa-check">✓</span>
                     </li>
 
                     <li>
                         <span class="etapa-numero">03</span>
-                        <span class="etapa-nome">Produção em laboratório</span>
+                        <span class="etapa-nome">
+                            Produção em laboratório
+                        </span>
                         <span class="etapa-check">✓</span>
                     </li>
 
                     <li>
                         <span class="etapa-numero">04</span>
-                        <span class="etapa-nome">Controlo de qualidade</span>
+                        <span class="etapa-nome">
+                            Controlo de qualidade
+                        </span>
                         <span class="etapa-check">✓</span>
                     </li>
 
                     <li>
                         <span class="etapa-numero">05</span>
-                        <span class="etapa-nome">Conclusão e entrega</span>
+                        <span class="etapa-nome">
+                            Conclusão e entrega
+                        </span>
                         <span class="etapa-check">✓</span>
                     </li>
 
@@ -1492,6 +1494,7 @@
                         para os seus pacientes.
                     </p>
 
+
                     <div class="contacto-item">
 
                         <div class="contacto-icon">
@@ -1504,6 +1507,7 @@
                         </div>
 
                     </div>
+
 
                     <div class="contacto-item">
 
@@ -1612,10 +1616,10 @@
 
             <div class="footer-grid">
 
-                <div class="footer-logo">
-                    <img src="imagens/logo final_transparentev2.png"
-                         alt="Laboratório Catarina Domingos">
-                </div>
+               <div class="footer-logo">
+    <img src="imagens/logo final_transparentev2.png"
+         alt="Laboratório Catarina Domingos">
+</div>
 
 
                 <div class="footer-centro">
@@ -1635,11 +1639,11 @@
                 </div>
 
 
-                <div class="footer-direita">
+              <div class="footer-direita">
 
-                    <button type="button" class="btn-privacidade" id="abrir-privacidade">
-                        Política de privacidade
-                    </button>
+    <button type="button" class="btn-privacidade" id="abrir-privacidade">
+        Política de privacidade
+    </button>
 
                     <small>
                         © 2026 Laboratório Catarina Domingos.
@@ -1661,360 +1665,12 @@
 
 
     <!-- =====================================
-         POPUP DE POLÍTICA DE PRIVACIDADE
-    ====================================== -->
-
-    <div class="modal-privacidade" id="modal-privacidade" aria-hidden="true">
-
-        <div class="conteudo-privacidade">
-
-            <div class="cabecalho-privacidade">
-
-                <div>
-                    <span>LABORATÓRIO CATARINA DOMINGOS</span>
-                    <h2 id="titulo-privacidade">Política de Privacidade</h2>
-                </div>
-
-                <button type="button"
-                        class="fechar-privacidade"
-                        id="fechar-privacidade"
-                        aria-label="Fechar">
-                    &times;
-                </button>
-
-            </div>
-
-            <div class="texto-privacidade">
-
-                <p>
-                    O Laboratório Catarina Domingos respeita a privacidade dos
-                    seus utilizadores e compromete-se a proteger os dados pessoais
-                    fornecidos através deste website.
-                </p>
-
-                <h3>1. Responsável pelo tratamento dos dados</h3>
-
-                <p>
-                    O responsável pelo tratamento dos dados pessoais é o
-                    Laboratório Catarina Domingos.
-                </p>
-
-                <h3>2. Dados pessoais recolhidos</h3>
-
-                <p>
-                    Poderão ser recolhidos dados como nome, endereço de email,
-                    contacto telefónico e outras informações que o utilizador
-                    disponibilize voluntariamente através dos formulários do website.
-                </p>
-
-                <h3>3. Finalidade da recolha</h3>
-
-                <p>
-                    Os dados são utilizados para responder a pedidos de contacto,
-                    prestar informações sobre os serviços e assegurar a comunicação
-                    com clientes e colaboradores.
-                </p>
-
-                <h3>4. Proteção dos dados</h3>
-
-                <p>
-                    São adotadas medidas técnicas e organizativas adequadas para
-                    proteger os dados pessoais contra acessos não autorizados,
-                    perda, alteração ou divulgação indevida.
-                </p>
-
-                <h3>5. Conservação dos dados</h3>
-
-                <p>
-                    Os dados pessoais são conservados apenas durante o período
-                    necessário para cumprir as finalidades para as quais foram
-                    recolhidos e as obrigações legais aplicáveis.
-                </p>
-
-                <h3>6. Direitos dos titulares dos dados</h3>
-
-                <p>
-                    Nos termos da legislação aplicável, os titulares podem solicitar
-                    o acesso, retificação ou apagamento dos seus dados, bem como
-                    exercer os restantes direitos legalmente previstos.
-                </p>
-
-                <h3>7. Contactos</h3>
-
-                <p>
-                    Para questões relacionadas com a privacidade e proteção de dados,
-                    poderá contactar o laboratório através do endereço
-                    <a href="mailto:geral@cdlaboratorio.pt">geral@cdlaboratorio.pt</a>.
-                </p>
-
-            </div>
-
-            <div class="rodape-privacidade">
-
-                <button type="button"
-                        class="btn-fechar-privacidade"
-                        id="fechar-privacidade-final">
-                    Fechar
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================
-         POPUP DE LOGIN
-    ====================================== -->
-
-    <div class="modal-overlay" id="login-modal">
-
-        <div class="login-container">
-
-            <button type="button" class="close-modal" id="close-login"
-                    aria-label="Fechar">
-                &times;
-            </button>
-
-            <!-- Logótipo -->
-
-            <div class="logo">
-                <img src="imagens/logo final_transparente.png" alt="Logótipo LCD">
-            </div>
-
-            <!-- Título -->
-
-            <div class="login-header">
-                <h1>Área reservada</h1>
-                <p>Aceda à sua conta de forma simples e segura.</p>
-            </div>
-
-            <!-- Tipos de utilizador -->
-
-            <div class="user-types">
-
-                <button type="button" class="user-type active"
-                        data-role="cliente">
-                    Cliente
-                </button>
-
-                <button type="button" class="user-type"
-                        data-role="colaborador">
-                    Colaborador
-                </button>
-
-                <button type="button" class="user-type"
-                        data-role="administrador">
-                    Administrador
-                </button>
-
-            </div>
-
-            <!-- Formulário -->
-
-            <form id="login-form">
-
-                <div class="form-group">
-                    <label for="login-email">Email</label>
-
-                    <input
-                        type="email"
-                        id="login-email"
-                        placeholder="Introduza o seu email"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-
-                    <label for="password">Palavra-passe</label>
-
-                    <div class="password-container">
-
-                        <input
-                            type="password"
-                            id="password"
-                            placeholder="Introduza a sua palavra-passe"
-                            required
-                        >
-
-                        <button type="button" id="toggle-password">
-                            Mostrar
-                        </button>
-
-                    </div>
-
-                </div>
-
-                <div class="login-options">
-
-                    <a href="#" id="forgot-password">
-                        Esqueci-me da palavra-passe
-                    </a>
-
-                    <label class="remember">
-                        <input type="checkbox" id="remember">
-                        Lembrar-me
-                    </label>
-
-                </div>
-
-                <button type="submit" class="login-button">
-                    Iniciar sessão
-                </button>
-
-            </form>
-
-            <div class="register-link">
-                <p>
-                    Ainda não tem conta?
-                    <a href="#" id="create-account">Criar conta</a>
-                </p>
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================
-         POPUP DE CRIAÇÃO DE CONTA
-    ====================================== -->
-
-    <div class="modal-overlay" id="register-modal">
-
-        <div class="login-container register-container">
-
-            <button type="button" class="close-modal" id="close-register"
-                    aria-label="Fechar">
-                &times;
-            </button>
-
-            <div class="login-header">
-                <h1>Criar conta</h1>
-                <p>Registe a sua clínica ou entidade para aceder à área reservada.</p>
-            </div>
-
-            <form id="register-form">
-
-                <div class="form-group">
-                    <label for="register-nome">Nome do responsável</label>
-
-                    <input type="text" id="register-nome"
-                           placeholder="Nome da pessoa responsável" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="register-entidade">Nome da clínica ou entidade</label>
-
-                    <input type="text" id="register-entidade"
-                           placeholder="Nome da clínica ou entidade" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="register-nif">NIF</label>
-
-                    <input type="text" id="register-nif"
-                           placeholder="Os 9 algarismos do NIF"
-                           inputmode="numeric" pattern="[0-9]{9}"
-                           maxlength="9" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="register-telefone">Telefone</label>
-
-                    <input type="tel" id="register-telefone"
-                           placeholder="Número de telefone">
-                </div>
-
-                <div class="form-group">
-                    <label for="register-email">Email</label>
-
-                    <input type="email" id="register-email"
-                           placeholder="Email da clínica ou entidade" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="register-password">Palavra-passe</label>
-
-                    <input type="password" id="register-password"
-                           placeholder="Criar palavra-passe" required>
-                </div>
-
-                <button type="submit" class="login-button">
-                    Criar conta
-                </button>
-
-            </form>
-
-            <p class="register-text">
-                Já tem conta?
-                <a href="#" id="back-to-login">Iniciar sessão</a>
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================
-         POPUP DE RECUPERAÇÃO DE PALAVRA-PASSE
-    ====================================== -->
-
-    <div class="modal-overlay" id="recovery-modal">
-
-        <div class="login-container recovery-container">
-
-            <button type="button" class="close-modal" id="close-recovery"
-                    aria-label="Fechar">
-                &times;
-            </button>
-
-            <div class="login-header">
-                <h1>Recuperar palavra-passe</h1>
-                <p>Introduz o teu email para receberes instruções de recuperação.</p>
-            </div>
-
-            <form id="recovery-form">
-
-                <div class="input-group">
-                    <label for="recovery-email">Email</label>
-
-                    <input
-                        type="email"
-                        id="recovery-email"
-                        placeholder="exemplo@email.com"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="login-button">
-                    Enviar instruções
-                </button>
-
-            </form>
-
-            <p class="register-text">
-                <a href="#" id="back-to-login">
-                    Voltar ao início de sessão
-                </a>
-            </p>
-
-            <p id="recovery-message"></p>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================
          JAVASCRIPT
     ====================================== -->
 
     <script>
 
-        // MENU PARA DISPOSITIVOS MÓVEIS
+        // Menu para dispositivos móveis
 
         const menuMobile = document.getElementById("menuMobile");
         const navLinks = document.getElementById("navLinks");
@@ -2030,7 +1686,7 @@
         });
 
 
-        // FECHAR MENU DEPOIS DE SELECIONAR UMA OPÇÃO
+        // Fechar menu depois de selecionar uma opção
 
         document.querySelectorAll(".nav-links a").forEach(function(link) {
 
@@ -2047,7 +1703,7 @@
         });
 
 
-        // FORMULÁRIO DEMONSTRATIVO
+        // Formulário demonstrativo
 
         document.getElementById("formContacto").addEventListener("submit", function(event) {
 
@@ -2059,62 +1715,196 @@
 
         });
 
-
-        // POPUP DE POLÍTICA DE PRIVACIDADE
-
-        const modalPrivacidade = document.getElementById("modal-privacidade");
-        const abrirPrivacidade = document.getElementById("abrir-privacidade");
-        const fecharPrivacidade = document.getElementById("fechar-privacidade");
-        const fecharPrivacidadeFinal = document.getElementById("fechar-privacidade-final");
-
-        function abrirModalPrivacidade() {
-
-            modalPrivacidade.classList.add("aberto");
-            modalPrivacidade.setAttribute("aria-hidden", "false");
-            document.body.classList.add("modal-privacidade-aberto");
-
-            fecharPrivacidade.focus();
-
-        }
-
-        function fecharModalPrivacidade() {
-
-            modalPrivacidade.classList.remove("aberto");
-            modalPrivacidade.setAttribute("aria-hidden", "true");
-            document.body.classList.remove("modal-privacidade-aberto");
-
-            abrirPrivacidade.focus();
-
-        }
-
-        abrirPrivacidade.addEventListener("click", abrirModalPrivacidade);
-
-        fecharPrivacidade.addEventListener("click", fecharModalPrivacidade);
-
-        fecharPrivacidadeFinal.addEventListener("click", fecharModalPrivacidade);
-
-        modalPrivacidade.addEventListener("click", function(evento) {
-
-            if (evento.target === modalPrivacidade) {
-                fecharModalPrivacidade();
-            }
-
-        });
-
-        document.addEventListener("keydown", function(evento) {
-
-            if (
-                evento.key === "Escape" &&
-                modalPrivacidade.classList.contains("aberto")
-            ) {
-                fecharModalPrivacidade();
-            }
-
-        });
-
     </script>
 
+        <!-- POPUP DE POLÍTICA DE PRIVACIDADE -->
+<div class="modal-privacidade" id="modal-privacidade" aria-hidden="true">
+    <div class="conteudo-privacidade">
+
+        <div class="cabecalho-privacidade">
+            <div>
+                <span>LABORATÓRIO CATARINA DOMINGOS</span>
+                <h2 id="titulo-privacidade">Política de Privacidade</h2>
+            </div>
+
+            <button type="button" class="fechar-privacidade" id="fechar-privacidade" aria-label="Fechar">
+                &times;
+            </button>
+        </div>
+
+        <div class="texto-privacidade">
+            <p>
+                O Laboratório Catarina Domingos respeita a privacidade dos
+                seus utilizadores e compromete-se a proteger os dados pessoais
+                fornecidos através deste website.
+            </p>
+
+            <h3>1. Responsável pelo tratamento dos dados</h3>
+            <p>
+                O responsável pelo tratamento dos dados pessoais é o
+                Laboratório Catarina Domingos.
+            </p>
+
+            <h3>2. Dados pessoais recolhidos</h3>
+            <p>
+                Poderão ser recolhidos dados como nome, endereço de email,
+                contacto telefónico e outras informações que o utilizador
+                disponibilize voluntariamente através dos formulários do website.
+            </p>
+
+            <h3>3. Finalidade da recolha</h3>
+            <p>
+                Os dados são utilizados para responder a pedidos de contacto,
+                prestar informações sobre os serviços e assegurar a comunicação
+                com clientes e colaboradores.
+            </p>
+
+            <h3>4. Proteção dos dados</h3>
+            <p>
+                São adotadas medidas técnicas e organizativas adequadas para
+                proteger os dados pessoais contra acessos não autorizados,
+                perda, alteração ou divulgação indevida.
+            </p>
+
+            <h3>5. Conservação dos dados</h3>
+            <p>
+                Os dados pessoais são conservados apenas durante o período
+                necessário para cumprir as finalidades para as quais foram
+                recolhidos e as obrigações legais aplicáveis.
+            </p>
+
+            <h3>6. Direitos dos titulares dos dados</h3>
+            <p>
+                Nos termos da legislação aplicável, os titulares podem solicitar
+                o acesso, retificação ou apagamento dos seus dados, bem como
+                exercer os restantes direitos legalmente previstos.
+            </p>
+
+            <h3>7. Contactos</h3>
+            <p>
+                Para questões relacionadas com a privacidade e proteção de dados,
+                poderá contactar o laboratório através do endereço
+                <a href="mailto:geral@cdlaboratorio.pt">geral@cdlaboratorio.pt</a>.
+            </p>
+        </div>
+
+        <div class="rodape-privacidade">
+            <button type="button" class="btn-fechar-privacidade" id="fechar-privacidade-final">
+                Fechar
+            </button>
+        </div>
+
+    </div>
+</div>
+
+                <!-- Formulário -->
+                <form id="login-form">
+
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input
+                            type="email"
+                            id="login-email"
+                            placeholder="Introduza o seu email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Palavra-passe</label>
+
+                        <div class="password-container">
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Introduza a sua palavra-passe"
+                                required
+                            >
+
+                            <button type="button" id="toggle-password">
+                                Mostrar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="login-options">
+
+                        <a href="#" id="forgot-password">
+                            Esqueci-me da palavra-passe
+                        </a>
+
+                        <label class="remember">
+                            <input type="checkbox" id="remember">
+                            Lembrar-me
+                        </label>
+
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Iniciar sessão
+                    </button>
+
+                </form>
+
+                <div class="register-link">
+                    <p>
+                        Ainda não tem conta?
+                        <a href="#" id="create-account">Criar conta</a>
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- POPUP DE RECUPERAÇÃO DE PALAVRA-PASSE -->
+        <div class="modal-overlay" id="recovery-modal">
+
+            <div class="login-container recovery-container">
+
+                <button type="button" class="close-modal" id="close-recovery"
+                    aria-label="Fechar">
+                    &times;
+                </button>
+
+                <div class="login-header">
+                    <h1>Recuperar palavra-passe</h1>
+                    <p>Introduz o teu email para receberes instruções de recuperação.</p>
+                </div>
+
+                <form id="recovery-form">
+
+                    <div class="input-group">
+                        <label for="recovery-email">Email</label>
+
+                        <input
+                            type="email"
+                            id="recovery-email"
+                            placeholder="exemplo@email.com"
+                            required
+                        >
+                    </div>
+
+                        <button type="submit" class="login-button">
+                            Enviar instruções
+                        </button>
+
+                    </form>
+
+                    <p class="register-text">
+                        <a href="#" id="back-to-login">
+                            Voltar ao início de sessão
+                        </a>
+                    </p>
+
+                    <p id="recovery-message"></p>
+
+                </div>
+
+            </div>
+            
     <script src="backoffice/login/login.js"></script>
 
-</body>
-</html>
+    </body>
+    </html>
