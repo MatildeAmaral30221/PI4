@@ -9,7 +9,7 @@ const { ESTADO_TRABALHO } = require('../config/estados');
 // "ligacao" permite usar esta função dentro de uma transação.
 async function obterTrabalhoAcessivel(utilizador, idTrabalho, ligacao = pool, bloquear = false) {
   const { rows } = await ligacao.query(
-    `SELECT t.id_trabalho, t.estado_trabalho, t.natureza, e.id_cliente
+    `SELECT t.id_trabalho, t.estado_trabalho, t.natureza, t.id_tipo_trabalho, e.id_cliente
        FROM trabalho t
        JOIN encomenda e ON e.id_encomenda = t.id_encomenda
       WHERE t.id_trabalho = $1

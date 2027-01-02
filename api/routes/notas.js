@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const { verificarToken, exigirPerfil } = require('../middleware/auth');
 const { obterTrabalhoAcessivel } = require('../utils/acessoTrabalho');
+const { idColaboradorDoAdmin } = require('../utils/colaboradorAdmin');
 const { VISIBILIDADE } = require('../config/estados');
 const { ACAO, TIPO_NOTIFICACAO, registarHistorico, notificar, utilizadorDoCliente } = require('../utils/registos');
 
@@ -64,11 +65,16 @@ router.post('/', exigirPerfil('administrador', 'colaborador'), async (req, res) 
       return res.status(404).json({ erro: 'Trabalho não encontrado' });
     }
 
+    // Autor da nota: a base de dados exige um colaborador (id_colaborador).
+    // INTEGRAÇÃO: o administrador também trabalha no laboratório; se a conta dele
+    // ainda não tem registo de colaborador, cria-se um (só da primeira vez).
+    const idAutor = await idColaboradorDoAdmin(req.utilizador, ligacao);
+
     const { rows } = await ligacao.query(
       `INSERT INTO nota (id_trabalho, id_colaborador, conteudo, visibilidade)
        VALUES ($1, $2, $3, $4)
        RETURNING *`,
-      [trabalho.id_trabalho, req.utilizador.id_colaborador || null, conteudo.trim(), visibilidade]
+      [trabalho.id_trabalho, idAutor, conteudo.trim(), visibilidade]
     );
 
     await registarHistorico(ligacao, {

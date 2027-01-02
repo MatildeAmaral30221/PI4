@@ -5,7 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>O meu perfil | Laboratório Catarina Domingos</title>
+<link rel="stylesheet" href="../cliente/cliente.css">
 <link rel="stylesheet" href="../css/estilos.css">
+<link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
+<link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
 </head>
 
 <body>
@@ -15,21 +18,55 @@
         <!-- Menu lateral -->
         <aside class="sidebar">
 
-            <div class="logo">
-                <span>LCD</span>
+            <div class="sidebar-logo">
+                <img src="../../imagens/logo final_transparentev2.png"
+                     alt="Laboratório Catarina Domingos">
             </div>
 
-            <div class="area">Área do colaborador</div>
+            <p class="menu-title">Área do colaborador</p>
 
-            <nav>
-                <a href="dashboard.html">Painel</a>
-                <a href="trabalhos.html">Trabalhos</a>
-                <a href="mensagens.html">Mensagens</a>
-                <a href="notificacoes.html">Notificações</a>
-                <a href="perfil.html" class="ativo">Perfil</a>
+            <nav class="sidebar-menu">
+
+                <a href="dashboard.html" class="menu-item">
+                    <i data-lucide="house"></i>
+                    Dashboard
+                </a>
+
+                <a href="trabalhos.html" class="menu-item">
+                    <i data-lucide="file-text"></i>
+                    Trabalhos
+                </a>
+
+                <a href="mensagens.html" class="menu-item">
+                    <i data-lucide="mail"></i>
+                    Mensagens
+                </a>
+
+                <a href="notificacoes.html" class="menu-item">
+                    <i data-lucide="bell"></i>
+                    Notificações
+                </a>
+
+                <a href="perfil.html" class="menu-item active">
+                    <i data-lucide="user-round"></i>
+                    Perfil
+                </a>
+
             </nav>
 
-            <button class="sair" id="botao-sair">Terminar sessão</button>
+            <div class="sidebar-bottom">
+                <div class="help-card">
+                    <i data-lucide="circle-help"></i>
+                    <h3>Precisa de ajuda?</h3>
+                    <p>Fale com o administrador do laboratório.</p>
+                    <a href="../../index.html#contactos">Contactar</a>
+                </div>
+
+                <button class="logout-button" id="botao-sair">
+                    <i data-lucide="log-out"></i>
+                    Terminar sessão
+                </button>
+            </div>
 
         </aside>
 
@@ -207,5 +244,8 @@
         carregarPerfil();
     </script>
 
+  <!-- Ícones do menu (os mesmos das áreas do administrador e do cliente) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
 </body>
 </html>

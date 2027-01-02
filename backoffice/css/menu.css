@@ -1,0 +1,202 @@
+/* =====================================================================
+   MENU LATERAL ÚNICO — igual nas áreas do administrador, do colaborador
+   e do cliente (integração). Carregado em ÚLTIMO lugar em todas as páginas,
+   para se sobrepor às regras antigas do estilos.css e do cliente.css.
+   Baseado no menu do Portal do Cliente (cliente.css).
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+html body aside.sidebar {
+    --menu-largura: 290px;
+    --menu-preto: #080808;
+    --menu-dourado: #c5a500;
+
+    width: var(--menu-largura);
+    flex-shrink: 0;
+    top: 0;
+    height: 100vh;
+    background: var(--menu-preto);
+    color: #ffffff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    box-sizing: border-box;
+    font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+    z-index: 100;
+}
+
+/* Logótipo */
+html body aside.sidebar .sidebar-logo {
+    height: 85px;
+    min-height: 85px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid #333333;
+    margin: 0 0 20px;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+html body aside.sidebar .sidebar-logo img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Título da área ("Área administrativa", "Área do colaborador", ...) */
+html body aside.sidebar .menu-title {
+    color: var(--menu-dourado);
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 0 0 0 12px;
+    margin: 0 0 12px;
+    border: 0;
+}
+
+/* Opções do menu */
+html body aside.sidebar .sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+html body aside.sidebar .sidebar-menu a.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 15px 16px;
+    margin: 0;
+    color: #d0d0d0;
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration: none;
+    border-radius: 7px;
+    border-left: 4px solid transparent;
+    background: transparent;
+    transition: 0.2s;
+}
+
+html body aside.sidebar .sidebar-menu a.menu-item:hover {
+    background: #171717;
+    color: #ffffff;
+}
+
+html body aside.sidebar .sidebar-menu a.menu-item.active {
+    background: #202020;
+    border-left-color: var(--menu-dourado);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+html body aside.sidebar .sidebar-menu a.menu-item svg,
+html body aside.sidebar .logout-button svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 1.8;
+    flex-shrink: 0;
+}
+
+/* Número de notificações por ler */
+html body aside.sidebar .notification-count {
+    margin-left: auto;
+    background: var(--menu-dourado);
+    color: #000000;
+    font-size: 11px;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 23px;
+}
+
+html body aside.sidebar .notification-count[hidden] {
+    display: none;
+}
+
+/* Ajuda e terminar sessão */
+html body aside.sidebar .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+html body aside.sidebar .help-card {
+    background: #171717;
+    border: 1px solid #393939;
+    border-radius: 9px;
+    padding: 17px;
+    margin-bottom: 12px;
+}
+
+html body aside.sidebar .help-card svg {
+    color: var(--menu-dourado);
+    margin-bottom: 12px;
+}
+
+html body aside.sidebar .help-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+html body aside.sidebar .help-card p {
+    color: #aaaaaa;
+    font-size: 12px;
+    margin: 0 0 15px;
+}
+
+html body aside.sidebar .help-card a {
+    color: var(--menu-dourado);
+    font-size: 16px;
+    text-decoration: none;
+}
+
+html body aside.sidebar .help-card a:hover {
+    text-decoration: underline;
+}
+
+html body aside.sidebar .logout-button {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    background: transparent;
+    border: none;
+    color: #d0d0d0;
+    padding: 15px 16px;
+    width: 100%;
+    font-size: 14px;
+    font-family: inherit;
+    border-radius: 7px;
+    cursor: pointer;
+    text-align: left;
+}
+
+html body aside.sidebar .logout-button:hover {
+    background: #202020;
+    color: #ffffff;
+}
+
+/* Ecrãs médios e pequenos (mesmas medidas do Portal do Cliente, para o
+   conteúdo das páginas do cliente ficar sempre encostado ao menu) */
+@media (max-width: 1200px) {
+    html body aside.sidebar { --menu-largura: 240px; }
+}
+
+@media (max-width: 768px) {
+    html body aside.sidebar { --menu-largura: 75px; padding: 10px; }
+    html body aside.sidebar .sidebar-logo,
+    html body aside.sidebar .menu-title,
+    html body aside.sidebar .help-card,
+    html body aside.sidebar .notification-count { display: none; }
+    html body aside.sidebar .sidebar-menu a.menu-item,
+    html body aside.sidebar .logout-button { font-size: 0; justify-content: center; padding: 15px 8px; gap: 0; }
+}

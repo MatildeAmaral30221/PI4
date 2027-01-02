@@ -70,10 +70,14 @@ svg {
     overflow: hidden;
     border-bottom: 1px solid #333333;
     margin-bottom: 20px;
+    flex-shrink: 0;   /* o menu não "espreme" a caixa do logótipo */
 }
 
 .sidebar-logo img {
-    width: 230px;
+    /* O logótipo cabe sempre inteiro na caixa de 85px (antes ficava cortado) */
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
     height: auto;
     object-fit: contain;
 }

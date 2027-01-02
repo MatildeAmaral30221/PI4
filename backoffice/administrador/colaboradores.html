@@ -7,6 +7,8 @@
 
   <link rel="stylesheet" href="../cliente/cliente.css">
   <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
+  <link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
 
   <style>
     .indicadores-colaboradores {
@@ -346,7 +348,7 @@
                   <th>Colaborador</th>
                   <th>Função</th>
                   <th>Email</th>
-                  <th>Contacto</th>
+                  <th>Perfil</th>
                   <th>Estado</th>
                   <th></th>
                 </tr>
@@ -396,7 +398,9 @@
                     >
                   </label>
 
-                  <label>NIF
+                  <!-- INTEGRAÇÃO: a base de dados não guarda NIF, telefone,
+                       morada nem observações do colaborador; ficam escondidos -->
+                  <label hidden>NIF
                     <input
                       type="text"
                       id="form-nif"
@@ -415,11 +419,22 @@
                     >
                   </label>
 
-                  <label>Contacto telefónico
+                  <label hidden>Contacto telefónico
                     <input
                       type="tel"
                       id="form-telefone"
                       name="telefone"
+                    >
+                  </label>
+
+                  <!-- INTEGRAÇÃO: palavra-passe da conta (só ao criar) -->
+                  <label id="campo-password">Palavra-passe de acesso
+                    <input
+                      type="password"
+                      id="form-password"
+                      name="password"
+                      minlength="8"
+                      autocomplete="new-password"
                     >
                   </label>
 
@@ -444,8 +459,11 @@
                   </label>
 
                   <label>Perfil
+                    <!-- INTEGRAÇÃO: na base de dados o colaborador pode ter ou não
+                         a permissão de rececionista (aceitar trabalhos) -->
                     <select id="form-perfil" name="perfil">
-                      <option value="">Selecionar perfil</option>
+                      <option value="colaborador">Colaborador</option>
+                      <option value="rececionista">Colaborador com permissão de rececionista</option>
                     </select>
                   </label>
 
@@ -460,7 +478,7 @@
 
               </div>
 
-              <div class="formulario-seccao">
+              <div class="formulario-seccao" hidden>
 
                 <h3>Morada</h3>
 
@@ -495,7 +513,7 @@
 
               </div>
 
-              <div class="formulario-seccao">
+              <div class="formulario-seccao" hidden>
 
                 <h3>Observações</h3>
 
@@ -609,7 +627,8 @@
 
     const utilizador = utilizadorAtual();
 
-    if (!obterToken() || !utilizador) {
+    // Só o administrador pode estar nesta página
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
       window.location.href = URL_LOGIN;
     }
 
@@ -694,13 +713,24 @@
     // CARREGAR COLABORADORES
     // ============================================================
 
+    // INTEGRAÇÃO: a API usa "ativo" (true/false) e "permissao_recepcionista";
+    // a página usa "estado" ("ativo"/"inativo") e "perfil"
+    function adaptarColaborador(c) {
+      return {
+        ...c,
+        estado: c.ativo === false ? 'inativo' : 'ativo',
+        perfil: c.permissao_recepcionista ? 'Colaborador (rececionista)' : 'Colaborador'
+      };
+    }
+
     async function carregarColaboradores() {
 
       esconder('erro');
 
       try {
 
-        colaboradores = await pedidoApi('GET', '/colaboradores');
+        // ?todos=true: também os inativos
+        colaboradores = (await pedidoApi('GET', '/colaboradores?todos=true')).map(adaptarColaborador);
 
         desenharColaboradores();
 
@@ -783,7 +813,8 @@
 
             <td>${escaparHtml(colaborador.email || '—')}</td>
 
-            <td>${escaparHtml(colaborador.telefone || '—')}</td>
+            <!-- INTEGRAÇÃO: o telefone não existe na base de dados; mostra-se o perfil -->
+            <td>${escaparHtml(colaborador.perfil || '—')}</td>
 
             <td>
               <span class="estado-colaborador estado-${estado}">
@@ -889,6 +920,11 @@
         preencherFormulario(colaborador);
       }
 
+      // A palavra-passe só se pede ao criar; o email de acesso não se muda aqui
+      document.getElementById('campo-password').hidden = modo === 'editar';
+      document.getElementById('form-password').required = modo !== 'editar';
+      document.getElementById('form-email').disabled = modo === 'editar';
+
       mostrarVista('vista-formulario');
 
     }
@@ -916,7 +952,7 @@
         colaborador.funcao || '';
 
       document.getElementById('form-perfil').value =
-        colaborador.id_perfil || '';
+        colaborador.permissao_recepcionista ? 'rececionista' : 'colaborador';
 
       document.getElementById('form-estado').value =
         colaborador.estado || 'ativo';
@@ -940,34 +976,14 @@
     // CARREGAR PERFIS PARA O FORMULÁRIO
     // ============================================================
 
+    // INTEGRAÇÃO: a lista do "Perfil" é fixa (colaborador ou rececionista);
+    // esta função só escolhe a opção certa ao editar
     async function carregarPerfis() {
-
       const seletor = document.getElementById('form-perfil');
-
-      try {
-
-        const perfis = await pedidoApi('GET', '/perfis');
-
-        seletor.innerHTML = `
-          <option value="">Selecionar perfil</option>
-          ${perfis.map((perfil) => `
-            <option value="${perfil.id_perfil}">
-              ${escaparHtml(perfil.nome || perfil.nome_perfil || 'Perfil')}
-            </option>
-          `).join('')}
-        `;
-
-        if (colaboradorAtual && modoFormulario === 'editar') {
-          seletor.value = colaboradorAtual.id_perfil || '';
-        }
-
-      } catch (erro) {
-
-        console.error('Não foi possível carregar os perfis:', erro);
-
-      }
-
+      seletor.value = colaboradorAtual && modoFormulario === 'editar' &&
+        colaboradorAtual.permissao_recepcionista ? 'rececionista' : 'colaborador';
     }
+
         // ============================================================
     // GUARDAR COLABORADOR
     // ============================================================
@@ -1025,12 +1041,50 @@
 
         }
 
-        console.log('Dados do colaborador preparados:', dadosColaborador);
+        // INTEGRAÇÃO
+        //   Criar:  POST /colaboradores (cria também a conta de acesso)
+        //   Editar: PUT /colaboradores/:id
+        const rececionista = document.getElementById('form-perfil').value === 'rececionista';
+        const botao = evento.target.querySelector('[type="submit"]');
+        botao.disabled = true;
 
-        mostrar(
-          'erro',
-          'A ligação para guardar e editar colaboradores será integrada com a API.'
-        );
+        try {
+          let guardado;
+
+          if (modoFormulario === 'editar' && colaboradorAtual) {
+            const r = await pedidoApi('PUT', `/colaboradores/${colaboradorAtual.id_colaborador}`, {
+              nome: dadosColaborador.nome,
+              funcao: dadosColaborador.funcao,
+              permissao_recepcionista: rececionista,
+              ativo: dadosColaborador.estado === 'ativo'
+            });
+            guardado = r;
+          } else {
+            guardado = await pedidoApi('POST', '/colaboradores', {
+              nome: dadosColaborador.nome,
+              email: dadosColaborador.email,
+              password: document.getElementById('form-password').value,
+              funcao: dadosColaborador.funcao,
+              permissao_recepcionista: rececionista
+            });
+          }
+
+          await carregarColaboradores();
+          await abrirDetalhe(guardado.id_colaborador);
+
+          mostrar('sucesso', modoFormulario === 'editar'
+            ? 'Colaborador atualizado. As permissões mudam quando ele voltar a iniciar sessão.'
+            : 'Colaborador adicionado. Já pode entrar com o email e a palavra-passe indicados.');
+
+        } catch (erro) {
+          const detalhes = erro.detalhes && erro.detalhes.length
+            ? ` ${erro.detalhes.join(' · ')}`
+            : '';
+          mostrar('erro', erro.message + detalhes);
+          window.scrollTo({ top: 0 });
+        } finally {
+          botao.disabled = false;
+        }
 
       });
 
@@ -1046,10 +1100,10 @@
 
       try {
 
-        colaboradorAtual = await pedidoApi(
+        colaboradorAtual = adaptarColaborador(await pedidoApi(
           'GET',
           `/colaboradores/${id}`
-        );
+        ));
 
         desenharDetalhe();
 
@@ -1089,23 +1143,21 @@
 
         ['Nome completo', colaborador.nome],
 
-        ['NIF', colaborador.nif],
 
         ['Email', colaborador.email],
 
-        ['Contacto telefónico', colaborador.telefone],
 
         ['Função', colaborador.funcao],
 
         ['Perfil', colaborador.nome_perfil || colaborador.perfil],
 
-        ['Morada', colaborador.morada],
 
-        ['Código postal', colaborador.codigo_postal],
 
-        ['Localidade', colaborador.localidade],
 
-        ['Observações', colaborador.observacoes]
+
+
+
+
 
       ];
 
@@ -1162,16 +1214,16 @@
 
       if (!confirm(mensagem)) return;
 
-      const dados = {
-        estado: novoEstado
-      };
-
-      console.log('Alteração do estado do colaborador:', dados);
-
-      mostrar(
-        'erro',
-        'A alteração do estado será ligada à API.'
-      );
+      // INTEGRAÇÃO: PUT /colaboradores/:id { ativo } — também ativa/desativa a conta
+      pedidoApi('PUT', `/colaboradores/${colaboradorAtual.id_colaborador}`, {
+        ativo: novoEstado === 'ativo'
+      })
+        .then(async () => {
+          await carregarColaboradores();
+          await abrirDetalhe(colaboradorAtual.id_colaborador);
+          mostrar('sucesso', novoEstado === 'ativo' ? 'Colaborador ativado.' : 'Colaborador desativado.');
+        })
+        .catch((erro) => mostrar('erro', erro.message));
 
     }
 
@@ -1199,14 +1251,10 @@
 
         const trabalhosColaborador = trabalhos.filter((trabalho) => {
 
-          return (trabalho.etapas || []).some((etapa) => {
-
-            return (
-              Number(etapa.id_colaborador_responsavel) ===
-              Number(idColaborador)
-            );
-
-          });
+          // INTEGRAÇÃO: a API indica os colaboradores que já trabalharam em cada trabalho
+          return (trabalho.colaboradores || []).some((id) =>
+            Number(id) === Number(idColaborador)
+          );
 
         });
 

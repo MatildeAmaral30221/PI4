@@ -7,6 +7,8 @@
 
   <link rel="stylesheet" href="../cliente/cliente.css">
   <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
+  <link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
 
   <style>
     .indicadores-pacientes {
@@ -333,8 +335,8 @@
 
           <div class="separadores" id="separadores">
             <button data-estado="" class="ativo">Todos</button>
-            <button data-estado="ativo">Ativos</button>
-            <button data-estado="inativo">Inativos</button>
+            <button data-estado="ativo" hidden>Ativos</button>
+            <button data-estado="inativo" hidden>Inativos</button>
           </div>
 
           <div class="tabela-caixa">
@@ -396,7 +398,9 @@
                     >
                   </label>
 
-                  <label>Data de nascimento
+                  <!-- INTEGRAÇÃO: a base de dados só guarda nome, sexo e idade;
+                       os outros campos ficam escondidos -->
+                  <label hidden>Data de nascimento
                     <input
                       type="date"
                       id="form-data-nascimento"
@@ -411,6 +415,7 @@
                       name="idade"
                       min="0"
                       max="120"
+                      required
                     >
                   </label>
 
@@ -427,14 +432,14 @@
 
               </div>
 
-              <div class="formulario-seccao">
+              <div class="formulario-seccao" hidden>
 
                 <h3>Cliente associado</h3>
 
                 <div class="grelha-formulario">
 
                   <label class="campo-completo">Cliente / Clínica
-                    <select id="form-cliente" name="id_cliente" required>
+                    <select id="form-cliente" name="id_cliente">
                       <option value="">Selecionar cliente</option>
                     </select>
                   </label>
@@ -451,7 +456,7 @@
 
               </div>
 
-              <div class="formulario-seccao">
+              <div class="formulario-seccao" hidden>
 
                 <h3>Informação adicional</h3>
 
@@ -485,7 +490,7 @@
 
               </div>
 
-              <div class="formulario-seccao">
+              <div class="formulario-seccao" hidden>
 
                 <h3>Estado do paciente</h3>
 
@@ -598,7 +603,8 @@
 
     const utilizador = utilizadorAtual();
 
-    if (!obterToken() || !utilizador) {
+    // Só o administrador pode estar nesta página
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
       window.location.href = URL_LOGIN;
     }
 
@@ -721,6 +727,15 @@
     // LISTAGEM DE PACIENTES
     // ============================================================
 
+    // INTEGRAÇÃO: o paciente liga-se à clínica através dos trabalhos
+    function clientesDoPaciente(idPaciente) {
+      const nomes = trabalhos
+        .filter((t) => Number(t.id_paciente) === Number(idPaciente))
+        .map((t) => t.cliente)
+        .filter(Boolean);
+      return [...new Set(nomes)].join(', ');
+    }
+
     function desenharPacientes() {
 
       const termo = document.getElementById('pesquisa')
@@ -735,7 +750,7 @@
 
         const correspondePesquisa = [
           paciente.nome,
-          paciente.cliente,
+          clientesDoPaciente(paciente.id_paciente),
           paciente.medico,
           paciente.id_paciente
         ].some((valor) =>
@@ -781,7 +796,7 @@
 
             <td>${escaparHtml(paciente.sexo || '—')}</td>
 
-            <td>${escaparHtml(paciente.cliente || '—')}</td>
+            <td>${escaparHtml(clientesDoPaciente(paciente.id_paciente) || '—')}</td>
 
             <td>${quantidadeTrabalhos}</td>
 
@@ -875,7 +890,7 @@
 
           ${clientes.map((cliente) => `
             <option value="${cliente.id_cliente}">
-              ${escaparHtml(cliente.nome || 'Cliente')}
+              ${escaparHtml(cliente.nome_entidade || 'Cliente')}
             </option>
           `).join('')}
 
@@ -1009,7 +1024,7 @@
     // ============================================================
 
     document.getElementById('form-paciente')
-      .addEventListener('submit', (evento) => {
+      .addEventListener('submit', async (evento) => {
 
         evento.preventDefault();
 
@@ -1063,20 +1078,49 @@
 
         }
 
-        if (!dadosPaciente.id_cliente) {
+        if (dadosPaciente.idade === null) {
 
-          mostrar('erro', 'É necessário associar o paciente a um cliente.');
+          mostrar('erro', 'É necessário indicar a idade do paciente.');
 
           return;
 
         }
 
-        console.log('Dados do paciente preparados:', dadosPaciente);
+        // INTEGRAÇÃO: a base de dados guarda o nome, o sexo e a idade
+        //   POST /pacientes (criar) · PUT /pacientes/:id (editar)
+        const corpo = {
+          nome: dadosPaciente.nome,
+          sexo: dadosPaciente.sexo,
+          idade: dadosPaciente.idade
+        };
 
-        mostrar(
-          'erro',
-          'A ligação para guardar e editar pacientes será integrada com a API.'
-        );
+        const botao = evento.target.querySelector('[type="submit"]');
+        botao.disabled = true;
+
+        try {
+          let guardado;
+
+          if (modoFormulario === 'editar' && pacienteAtual) {
+            guardado = await pedidoApi('PUT', `/pacientes/${pacienteAtual.id_paciente}`, corpo);
+          } else {
+            guardado = await pedidoApi('POST', '/pacientes', corpo);
+          }
+
+          await carregarPacientes();
+          await abrirDetalhe(guardado.id_paciente);
+
+          mostrar('sucesso', modoFormulario === 'editar'
+            ? 'Paciente atualizado.'
+            : 'Paciente adicionado.');
+
+        } catch (erro) {
+          const detalhes = erro.detalhes && erro.detalhes.length
+            ? ` ${erro.detalhes.join(' · ')}`
+            : '';
+          mostrar('erro', erro.message + detalhes);
+        } finally {
+          botao.disabled = false;
+        }
 
       });
 
@@ -1133,23 +1177,14 @@
 
         ['Nome completo', paciente.nome],
 
-        ['Data de nascimento', formatarData(paciente.data_nascimento)],
-
         ['Idade', paciente.idade !== null && paciente.idade !== undefined
           ? `${paciente.idade} anos`
           : '—'],
 
         ['Sexo', paciente.sexo],
 
-        ['Cliente / Clínica', paciente.cliente],
-
-        ['Médico responsável', paciente.medico],
-
-        ['Contacto telefónico', paciente.telefone],
-
-        ['Email', paciente.email],
-
-        ['Observações', paciente.observacoes]
+        // INTEGRAÇÃO: clínicas dos trabalhos deste paciente
+        ['Cliente / Clínica', clientesDoPaciente(paciente.id_paciente)]
 
       ];
 
@@ -1167,21 +1202,31 @@
           Editar paciente
         </button>
 
-        <button class="btn btn-secundario" id="botao-alterar-estado">
-          ${estado === 'ativo' ? 'Desativar paciente' : 'Ativar paciente'}
+        <button class="btn btn-secundario" id="botao-eliminar-paciente">
+          Eliminar paciente
         </button>
+
 
       `;
 
       document.getElementById('botao-editar-paciente')
         .addEventListener('click', () => {
-
           abrirFormulario('editar', pacienteAtual);
-
         });
 
-      document.getElementById('botao-alterar-estado')
-        .addEventListener('click', alterarEstadoPaciente);
+      // INTEGRAÇÃO: DELETE /pacientes/:id (não é possível se tiver trabalhos)
+      document.getElementById('botao-eliminar-paciente')
+        .addEventListener('click', async () => {
+          if (!confirm('Tens a certeza de que pretendes eliminar este paciente?')) return;
+          try {
+            await pedidoApi('DELETE', `/pacientes/${pacienteAtual.id_paciente}`);
+            voltarALista();
+            mostrar('sucesso', 'Paciente eliminado.');
+          } catch (erro) {
+            mostrar('erro', erro.message);
+          }
+        });
+
 
     }
 

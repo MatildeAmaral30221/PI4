@@ -144,8 +144,11 @@ router.put('/:id', exigirPerfil('administrador'), async (req, res) => {
     });
   }
 
+  const ligacao = await pool.connect();
   try {
-    const { rows } = await pool.query(
+    await ligacao.query('BEGIN');
+
+    const { rows } = await ligacao.query(
       `UPDATE utilizador
           SET perfil = $1
         WHERE id_utilizador = $2
@@ -154,15 +157,42 @@ router.put('/:id', exigirPerfil('administrador'), async (req, res) => {
     );
 
     if (!rows[0]) {
+      await ligacao.query('ROLLBACK');
       return res.status(404).json({ erro: 'Utilizador não encontrado' });
     }
 
+    // INTEGRAÇÃO: cada perfil precisa do seu registo na base de dados
+    //   colaborador → registo na tabela "colaborador" (cria-se se não existir)
+    //   cliente     → registo na tabela "cliente" (tem NIF e nome da entidade,
+    //                 por isso tem de ser criado na página Clientes)
+    if (perfil === 'colaborador') {
+      await ligacao.query(
+        `INSERT INTO colaborador (id_utilizador, permissao_recepcionista, ativo)
+         SELECT $1, false, true
+          WHERE NOT EXISTS (SELECT 1 FROM colaborador WHERE id_utilizador = $1)`,
+        [id]
+      );
+    }
+    if (perfil === 'cliente') {
+      const cliente = await ligacao.query('SELECT 1 FROM cliente WHERE id_utilizador = $1', [id]);
+      if (!cliente.rows.length) {
+        await ligacao.query('ROLLBACK');
+        return res.status(409).json({
+          erro: 'Esta conta não tem dados de cliente (NIF, nome da clínica). Crie o cliente na página Clientes.'
+        });
+      }
+    }
+
+    await ligacao.query('COMMIT');
     res.json({
-      mensagem: 'Perfil atualizado com sucesso',
+      mensagem: 'Perfil atualizado com sucesso. A alteração aplica-se quando a pessoa voltar a iniciar sessão.',
       utilizador: rows[0]
     });
   } catch (erro) {
+    await ligacao.query('ROLLBACK');
     res.status(500).json({ erro: erro.message });
+  } finally {
+    ligacao.release();
   }
 });
 
