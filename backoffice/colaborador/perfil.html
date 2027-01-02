@@ -1,21 +1,34 @@
-
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>O meu perfil | Laboratório Catarina Domingos</title>
-<link rel="stylesheet" href="../cliente/cliente.css">
-<link rel="stylesheet" href="../css/estilos.css">
-<link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
-<link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
+
+    <title>Perfil | LCD</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../cliente/cliente.css">
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/menu.css">
+    <link rel="stylesheet" href="../css/paginas.css">
+    <link rel="stylesheet" href="perfil.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
 </head>
 
 <body>
 
     <div class="portal">
 
-        <!-- Menu lateral -->
+        <!-- MENU LATERAL -->
+
         <aside class="sidebar">
 
             <div class="sidebar-logo">
@@ -55,96 +68,216 @@
             </nav>
 
             <div class="sidebar-bottom">
+
                 <div class="help-card">
+
                     <i data-lucide="circle-help"></i>
+
                     <h3>Precisa de ajuda?</h3>
+
                     <p>Fale com o administrador do laboratório.</p>
-                    <a href="../../index.html#contactos">Contactar</a>
+
+                    <a href="../../index.html#contactos">
+                        Contactar
+                    </a>
+
                 </div>
 
-                <button class="logout-button" id="botao-sair">
+                <button type="button"
+                        class="logout-button"
+                        id="botao-sair">
+
                     <i data-lucide="log-out"></i>
                     Terminar sessão
+
                 </button>
+
             </div>
 
         </aside>
 
-        <!-- Conteúdo principal -->
+
+        <!-- ÁREA PRINCIPAL -->
+
         <div class="conteudo-principal">
 
-            <!-- Cabeçalho -->
+            <!-- CABEÇALHO -->
+
             <header class="topo">
 
                 <div>
+
                     <small>Laboratório Catarina Domingos</small>
+
                     <h1>O meu perfil</h1>
+
                 </div>
 
                 <div class="utilizador">
+
                     <div class="avatar" id="avatar">C</div>
 
                     <div class="nome">
+
                         <b id="nome-utilizador">Colaborador</b>
+
                         <span>Colaborador</span>
+
                     </div>
+
                 </div>
 
             </header>
 
-            <main class="pagina">
 
-                <div class="alerta sucesso escondido" id="sucesso"></div>
+            <!-- CONTEÚDO DO PERFIL -->
 
-                <!-- Cabeçalho do perfil -->
-                <section class="perfil-topo">
-                    <div class="avatar-grande" id="perfil-iniciais">C</div>
-                    <div style="flex:1">
-                        <span class="eyebrow">Perfil do colaborador</span>
-                        <h2 id="perfil-nome">—</h2>
-                        <p id="perfil-funcao">—</p>
-                    </div>
-                    <button class="btn btn-secundario" id="botao-palavra-passe">Alterar palavra-passe</button>
-                </section>
+            <main class="profile-page">
 
-                <!-- Dados -->
-                <section class="perfil-corpo">
-                    <div class="dados">
-                        <div><small>Email</small><b id="perfil-email">—</b></div>
-                        <div><small>Função</small><b id="perfil-funcao-2">—</b></div>
-                        <div><small>Permissões</small><b id="perfil-permissoes">—</b></div>
-                        <div><small>Estado da conta</small><b id="perfil-estado">—</b></div>
-                    </div>
-                    <p style="color:var(--texto-suave);font-size:13px;margin:24px 0 0">
-                        Para alterar o nome, o email ou a função, contacte o administrador.
-                    </p>
-                </section>
+                <div id="profile-message"
+                     class="profile-message"
+                     role="status"
+                     hidden>
+                </div>
 
-                <!-- Alterar palavra-passe -->
-                <section class="painel escondido" id="painel-palavra-passe">
-                    <span class="eyebrow">Segurança</span>
-                    <h2>Alterar palavra-passe</h2>
+                <article class="profile-card">
 
-                    <div class="alerta erro escondido" id="erro-palavra-passe"></div>
+                    <!-- CABEÇALHO PRETO -->
 
-                    <form class="formulario" id="form-palavra-passe">
-                        <label>Palavra-passe atual
-                            <input type="password" name="atual" required autocomplete="current-password">
-                        </label>
-                        <div class="linha">
-                            <label>Nova palavra-passe
-                                <input type="password" name="nova" required minlength="8" autocomplete="new-password">
-                            </label>
-                            <label>Confirmar nova palavra-passe
-                                <input type="password" name="confirmar" required minlength="8" autocomplete="new-password">
-                            </label>
+                    <div class="profile-banner">
+
+                        <div class="profile-identity">
+
+                            <div class="profile-avatar"
+                                 id="profile-avatar">
+                                C
+                            </div>
+
+                            <div class="profile-identity-text">
+
+                                <p class="profile-label">
+                                    Perfil do colaborador
+                                </p>
+
+                                <h2 id="profile-name">
+                                    Colaborador
+                                </h2>
+
+                                <p class="profile-role">
+                                    Colaborador
+                                </p>
+
+                            </div>
+
                         </div>
-                        <div class="acoes">
-                            <button class="btn btn-primario" type="submit">Guardar palavra-passe</button>
-                            <button class="btn btn-secundario" type="button" id="cancelar-palavra-passe">Cancelar</button>
+
+                        <button type="button"
+                                class="change-password-button"
+                                id="open-password"
+                                disabled>
+
+                            Alterar palavra-passe
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- DADOS DO COLABORADOR -->
+
+                    <div class="profile-body">
+
+                        <div class="profile-data-grid">
+
+                            <div class="profile-data-item">
+
+                                <span>Nome completo</span>
+
+                                <strong id="profile-full-name">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="profile-data-item">
+
+                                <span>Email de acesso</span>
+
+                                <strong id="profile-email">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="profile-data-item">
+
+                                <span>Perfil de utilizador</span>
+
+                                <strong id="profile-role">
+                                    Colaborador
+                                </strong>
+
+                            </div>
+
+                            <div class="profile-data-item">
+
+                                <span>Função</span>
+
+                                <strong id="profile-function">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="profile-data-item">
+
+                                <span>Permissões</span>
+
+                                <strong id="profile-permissions">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="profile-data-item">
+
+                                <span>Estado da conta</span>
+
+                                <strong id="profile-status">
+                                    —
+                                </strong>
+
+                            </div>
+
                         </div>
-                    </form>
-                </section>
+
+
+                        <!-- RODAPÉ DO CARTÃO -->
+
+                        <div class="profile-footer">
+
+                            <p>
+                                Consulte os dados associados à sua conta.
+                                Algumas informações apenas podem ser
+                                alteradas pelo administrador.
+                            </p>
+
+                            <button type="button"
+                                    class="edit-profile-button"
+                                    id="open-edit-profile"
+                                    disabled>
+
+                                <i data-lucide="pencil"></i>
+
+                                Editar dados
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
 
             </main>
 
@@ -152,100 +285,400 @@
 
     </div>
 
+
+    <!-- POPUP ALTERAR PALAVRA-PASSE -->
+
+    <div class="profile-modal-overlay"
+         id="password-modal"
+         hidden>
+
+        <div class="profile-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="password-title">
+
+            <button type="button"
+                    class="profile-modal-close"
+                    id="close-password"
+                    aria-label="Fechar">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+            <h2 id="password-title">
+                Alterar palavra-passe
+            </h2>
+
+            <p>
+                Atualize a palavra-passe de acesso à sua conta.
+            </p>
+
+            <form id="password-form">
+
+                <div class="profile-form-field">
+
+                    <label for="current-password">
+                        Palavra-passe atual
+                    </label>
+
+                    <input type="password"
+                           id="current-password"
+                           autocomplete="current-password"
+                           required>
+
+                    <button type="button"
+                            id="forgot-password"
+                            class="forgot-password-link">
+
+                        Esqueceu-se da palavra-passe?
+
+                    </button>
+
+                </div>
+
+                <div class="profile-form-field">
+
+                    <label for="new-password">
+                        Nova palavra-passe
+                    </label>
+
+                    <input type="password"
+                           id="new-password"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required>
+
+                </div>
+
+                <div class="profile-form-field">
+
+                    <label for="confirm-password">
+                        Confirmar nova palavra-passe
+                    </label>
+
+                    <input type="password"
+                           id="confirm-password"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required>
+
+                </div>
+
+                <div id="password-message"
+                     class="profile-message"
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="profile-modal-actions">
+
+                    <button type="button"
+                            class="profile-cancel-button"
+                            id="cancel-password">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="profile-save-button">
+
+                        Guardar palavra-passe
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- POPUP RECUPERAR PALAVRA-PASSE -->
+
+    <div class="profile-modal-overlay"
+         id="recovery-modal"
+         hidden>
+
+        <div class="profile-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="recovery-title">
+
+            <button type="button"
+                    class="profile-modal-close"
+                    id="close-recovery"
+                    aria-label="Fechar">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+            <h2 id="recovery-title">
+                Recuperar palavra-passe
+            </h2>
+
+            <p>
+                Receba instruções de recuperação através
+                do email associado à sua conta.
+            </p>
+
+            <form id="recovery-form">
+
+                <div class="profile-form-field">
+
+                    <label for="recovery-email">
+                        Email de acesso
+                    </label>
+
+                    <input type="email"
+                           id="recovery-email"
+                           required
+                           readonly>
+
+                </div>
+
+                <div id="recovery-message"
+                     class="profile-message"
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="profile-modal-actions">
+
+                    <button type="submit"
+                            class="profile-save-button">
+
+                        Enviar instruções
+
+                    </button>
+
+                </div>
+
+                <button type="button"
+                        id="back-to-password"
+                        class="forgot-password-link">
+
+                    Voltar à alteração da palavra-passe
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- POPUP EDITAR DADOS -->
+
+    <div class="profile-modal-overlay"
+         id="edit-profile-modal"
+         hidden>
+
+        <div class="profile-modal edit-profile-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="edit-profile-title">
+
+            <button type="button"
+                    class="profile-modal-close"
+                    id="close-edit-profile"
+                    aria-label="Fechar">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+            <h2 id="edit-profile-title">
+                Editar dados
+            </h2>
+
+            <p>
+                Consulte e atualize os dados permitidos
+                da sua conta.
+            </p>
+
+            <form id="edit-profile-form">
+
+                <div class="profile-form-grid">
+
+                    <!-- NOME -->
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-name">
+                            Nome completo
+                        </label>
+
+                        <input type="text"
+                               id="edit-name"
+                               maxlength="150"
+                               required
+                               readonly>
+
+                    </div>
+
+
+                    <!-- EMAIL BLOQUEADO -->
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-email"
+                               class="profile-locked-label">
+
+                            Email de acesso
+
+                            <i data-lucide="lock"></i>
+
+                        </label>
+
+                        <input type="email"
+                               id="edit-email"
+                               readonly>
+
+                    </div>
+
+
+                    <!-- PERFIL BLOQUEADO -->
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-role"
+                               class="profile-locked-label">
+
+                            Perfil de utilizador
+
+                            <i data-lucide="lock"></i>
+
+                        </label>
+
+                        <input type="text"
+                               id="edit-role"
+                               value="Colaborador"
+                               readonly>
+
+                    </div>
+
+
+                    <!-- FUNÇÃO BLOQUEADA -->
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-function"
+                               class="profile-locked-label">
+
+                            Função
+
+                            <i data-lucide="lock"></i>
+
+                        </label>
+
+                        <input type="text"
+                               id="edit-function"
+                               readonly>
+
+                    </div>
+
+
+                    <!-- PERMISSÕES BLOQUEADAS -->
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-permissions"
+                               class="profile-locked-label">
+
+                            Permissões
+
+                            <i data-lucide="lock"></i>
+
+                        </label>
+
+                        <input type="text"
+                               id="edit-permissions"
+                               readonly>
+
+                    </div>
+
+
+                    <!-- ESTADO BLOQUEADO -->
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-status"
+                               class="profile-locked-label">
+
+                            Estado da conta
+
+                            <i data-lucide="lock"></i>
+
+                        </label>
+
+                        <input type="text"
+                               id="edit-status"
+                               readonly>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INFORMAÇÃO SOBRE PERMISSÕES -->
+
+                <div class="profile-permissions-info">
+
+                    Os campos bloqueados apenas podem ser
+                    alterados pelo administrador do laboratório.
+
+                </div>
+
+                <div id="edit-profile-message"
+                     class="profile-message"
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="profile-modal-actions">
+
+                    <button type="button"
+                            class="profile-cancel-button"
+                            id="cancel-edit-profile">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="profile-save-button"
+                            id="save-profile"
+                            disabled>
+
+                        Guardar alterações
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
     <script src="../js/api.js"></script>
+
+    <script src="perfil.js"></script>
+
     <script>
-        // Sessão: quem está a usar a página
-        const utilizador = utilizadorAtual();
-
-        if (!obterToken() || !utilizador) {
-            window.location.href = URL_LOGIN;
-        } else {
-            document.getElementById('nome-utilizador').textContent = utilizador.nome;
-            document.getElementById('avatar').textContent = iniciais(utilizador.nome);
-        }
-
-        // Terminar sessão
-        document.getElementById('botao-sair').addEventListener('click', () => {
-            limparSessao();
-            window.location.href = URL_LOGIN;
-        });
-
-        function escrever(id, texto) {
-            document.getElementById(id).textContent = texto || '—';
-        }
-
-        // Dados do perfil
-        // GET /colaboradores/:id -> 200 OK com nome, email, função, permissão de rececionista e estado
-        async function carregarPerfil() {
-            // Dados que já vêm do login (servem enquanto a API responde, ou se o utilizador não for colaborador)
-            escrever('perfil-nome', utilizador.nome);
-            escrever('perfil-email', utilizador.email);
-            document.getElementById('perfil-iniciais').textContent = iniciais(utilizador.nome);
-
-            if (!utilizador.id_colaborador) return;
-
-            try {
-                const c = await pedidoApi('GET', `/colaboradores/${utilizador.id_colaborador}`);
-                escrever('perfil-nome', c.nome);
-                escrever('perfil-email', c.email);
-                escrever('perfil-funcao', c.funcao || 'Colaborador');
-                escrever('perfil-funcao-2', c.funcao);
-                escrever('perfil-permissoes', c.permissao_recepcionista ? 'Rececionista (pode aceitar trabalhos)' : 'Execução de trabalhos');
-                escrever('perfil-estado', c.ativo ? 'Ativa' : 'Inativa');
-            } catch (erro) {
-                escrever('perfil-funcao', erro.message);
-            }
-        }
-
-        // ---------- Alterar palavra-passe ----------
-        const painel = document.getElementById('painel-palavra-passe');
-        const form = document.getElementById('form-palavra-passe');
-        const caixaErro = document.getElementById('erro-palavra-passe');
-
-        document.getElementById('botao-palavra-passe').addEventListener('click', () => {
-            form.reset();
-            caixaErro.classList.add('escondido');
-            painel.classList.remove('escondido');
-            painel.scrollIntoView({ behavior: 'smooth' });
-        });
-
-        document.getElementById('cancelar-palavra-passe').addEventListener('click', () => {
-            painel.classList.add('escondido');
-        });
-
-        // PATCH /utilizadores/me/password
-        //   200 OK          -> palavra-passe alterada
-        //   400 Bad Request -> palavra-passe atual errada ou nova demasiado curta
-        form.addEventListener('submit', async (evento) => {
-            evento.preventDefault();
-            caixaErro.classList.add('escondido');
-
-            if (form.nova.value !== form.confirmar.value) {
-                caixaErro.textContent = 'As duas palavras-passe novas não são iguais.';
-                caixaErro.classList.remove('escondido');
-                return;
-            }
-
-            try {
-                await pedidoApi('PATCH', '/utilizadores/me/password', {
-                    password_atual: form.atual.value,
-                    password_nova: form.nova.value
-                });
-                painel.classList.add('escondido');
-                const sucesso = document.getElementById('sucesso');
-                sucesso.textContent = 'Palavra-passe alterada com sucesso.';
-                sucesso.classList.remove('escondido');
-            } catch (erro) {
-                caixaErro.textContent = erro.message;
-                caixaErro.classList.remove('escondido');
-            }
-        });
-
-        carregarPerfil();
+        lucide.createIcons();
     </script>
 
-  <!-- Ícones do menu (os mesmos das áreas do administrador e do cliente) -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>lucide.createIcons();</script>
 </body>
+
 </html>
