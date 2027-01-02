@@ -1,142 +1,380 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel | Laboratório Catarina Domingos</title>
-<link rel="stylesheet" href="../cliente/cliente.css">
-<link rel="stylesheet" href="../css/estilos.css">
-<link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
-<link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
+
+    <title>Dashboard | Área do Colaborador</title>
+
+    <link rel="stylesheet" href="../cliente/cliente.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/menu.css">
+    <link rel="stylesheet" href="../css/paginas.css">
+
+    <style>
+
+        /* =========================================
+           DASHBOARD DO COLABORADOR
+           ========================================= */
+
+        body.dashboard-colaborador .sidebar {
+            width: 270px;
+            min-width: 270px;
+            height: 100vh;
+            max-height: 100vh;
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Logótipo */
+
+        body.dashboard-colaborador .sidebar-logo {
+            height: 65px;
+            min-height: 65px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        body.dashboard-colaborador .sidebar-logo img {
+            width: 190px;
+            max-width: 100%;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        /* Título do menu */
+
+        body.dashboard-colaborador .menu-title {
+            margin: 6px 0 8px;
+            flex-shrink: 0;
+            font-size: 10px;
+        }
+
+        /* Menu */
+
+        body.dashboard-colaborador .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        body.dashboard-colaborador .menu-item {
+            min-height: 40px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        body.dashboard-colaborador .menu-item i {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+        }
+
+        /* Ajuda */
+
+        body.dashboard-colaborador .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 8px;
+            flex-shrink: 0;
+        }
+
+        body.dashboard-colaborador .help-card {
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        body.dashboard-colaborador .help-card h3 {
+            font-size: 13px;
+        }
+
+        body.dashboard-colaborador .help-card p {
+            font-size: 11px;
+        }
+
+        body.dashboard-colaborador .help-card a {
+            font-size: 13px;
+        }
+
+        /* Terminar sessão */
+
+        body.dashboard-colaborador .logout-button {
+            min-height: 38px;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        /* Remover scroll da barra lateral */
+
+        body.dashboard-colaborador .sidebar {
+            scrollbar-width: none;
+        }
+
+        body.dashboard-colaborador .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+    </style>
 </head>
 
-<body>
+<body class="dashboard-colaborador">
 
-    <div class="portal">
+    <!-- MENU LATERAL -->
 
-        <!-- Menu lateral -->
-        <aside class="sidebar">
+    <aside class="sidebar">
 
-            <div class="sidebar-logo">
-                <img src="../../imagens/logo final_transparentev2.png"
-                     alt="Laboratório Catarina Domingos">
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
+
+        <p class="menu-title">Área do colaborador</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html" class="menu-item active">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="mensagens.html" class="menu-item">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="notificacoes.html" class="menu-item">
+                <i data-lucide="bell"></i>
+                Notificações
+            </a>
+
+            <a href="perfil.html" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <i data-lucide="circle-help"></i>
+                <h3>Precisa de ajuda?</h3>
+                <p>Fale com o administrador do laboratório.</p>
+                <a href="../../index.html#contactos">Contactar</a>
             </div>
 
-            <p class="menu-title">Área do colaborador</p>
+            <button class="logout-button" id="botao-sair">
+                <i data-lucide="log-out"></i>
+                Terminar sessão
+            </button>
 
-            <nav class="sidebar-menu">
+        </div>
 
-                <a href="dashboard.html" class="menu-item active">
-                    <i data-lucide="house"></i>
-                    Dashboard
-                </a>
+    </aside>
 
-                <a href="trabalhos.html" class="menu-item">
-                    <i data-lucide="file-text"></i>
-                    Trabalhos
-                </a>
 
-                <a href="mensagens.html" class="menu-item">
-                    <i data-lucide="mail"></i>
-                    Mensagens
-                </a>
+    <!-- ÁREA PRINCIPAL -->
 
-                <a href="notificacoes.html" class="menu-item">
+    <main class="main-content">
+
+        <!-- CABEÇALHO -->
+
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-label">
+                    Laboratório Catarina Domingos
+                </p>
+            </div>
+
+            <div class="topbar-right">
+
+                <a href="notificacoes.html"
+                   class="notification-button"
+                   aria-label="Notificações">
+
                     <i data-lucide="bell"></i>
-                    Notificações
+
                 </a>
 
-                <a href="perfil.html" class="menu-item">
-                    <i data-lucide="user-round"></i>
-                    Perfil
-                </a>
+                <div class="user-avatar" id="avatar">C</div>
 
-            </nav>
+                <div class="user-info">
 
-            <div class="sidebar-bottom">
-                <div class="help-card">
-                    <i data-lucide="circle-help"></i>
-                    <h3>Precisa de ajuda?</h3>
-                    <p>Fale com o administrador do laboratório.</p>
-                    <a href="../../index.html#contactos">Contactar</a>
+                    <strong id="nome-utilizador">Colaborador</strong>
+
+                    <span>Colaborador</span>
+
                 </div>
 
-                <button class="logout-button" id="botao-sair">
-                    <i data-lucide="log-out"></i>
-                    Terminar sessão
-                </button>
             </div>
 
-        </aside>
+        </header>
 
-        <!-- Conteúdo principal -->
-        <div class="conteudo-principal">
 
-            <!-- Cabeçalho -->
-            <header class="topo">
+        <!-- DASHBOARD -->
+
+        <section class="dashboard">
+
+            <!-- BOAS-VINDAS -->
+
+            <div class="welcome-section">
 
                 <div>
-                    <small>Laboratório Catarina Domingos</small>
-                    <h1>Painel</h1>
+
+                    <p class="welcome-label" id="welcome-name">
+                        Olá, colaborador
+                    </p>
+
+                    <h2>Bem-vindo</h2>
+
+                    <p class="welcome-description">
+                        Acompanhe aqui os seus trabalhos e a atividade do laboratório.
+                    </p>
+
                 </div>
 
-                <div class="utilizador">
-                    <div class="avatar" id="avatar">C</div>
+                <a href="trabalhos.html" class="new-work-button">
 
-                    <div class="nome">
-                        <b id="nome-utilizador">Colaborador</b>
-                        <span>Colaborador</span>
-                    </div>
-                </div>
+                    <i data-lucide="plus"></i>
 
-            </header>
+                    Consultar trabalhos
 
-            <main class="pagina">
+                </a>
 
-                <section class="painel">
-                    <span class="eyebrow">Visão geral</span>
-                    <h2 id="boas-vindas">Bem-vindo ao painel</h2>
-                    <p>Acompanhe aqui os seus trabalhos e a atividade do laboratório.</p>
-                </section>
+            </div>
 
-                <!-- Indicadores -->
-                <section class="dados">
 
-                    <div class="painel">
-                        <span class="eyebrow">Trabalhos</span>
-                        <h2 id="total-ativos">0</h2>
-                        <p>Trabalhos ativos</p>
-                    </div>
+            <!-- CARTÕES DE ESTATÍSTICAS -->
 
-                    <div class="painel">
-                        <span class="eyebrow">Em execução</span>
-                        <h2 id="total-execucao">0</h2>
-                        <p>Trabalhos em produção</p>
+            <div class="stats-grid">
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+
+                        <strong id="total-ativos">0</strong>
+
+                        <div class="stat-icon">
+                            <i data-lucide="box"></i>
+                        </div>
+
                     </div>
 
-                    <div class="painel">
-                        <span class="eyebrow">Pendentes</span>
-                        <h2 id="total-pendentes">0</h2>
-                        <p>Por iniciar ou encaminhados</p>
+                    <p>Trabalhos</p>
+
+                    <small>Trabalhos ativos</small>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+
+                        <strong id="total-execucao">0</strong>
+
+                        <div class="stat-icon">
+                            <i data-lucide="clock"></i>
+                        </div>
+
                     </div>
 
-                    <div class="painel">
-                        <span class="eyebrow">Concluídos</span>
-                        <h2 id="total-concluidos">0</h2>
-                        <p>Trabalhos finalizados</p>
+                    <p>Em execução</p>
+
+                    <small>Trabalhos em produção</small>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+
+                        <strong id="total-pendentes">0</strong>
+
+                        <div class="stat-icon">
+                            <i data-lucide="bell"></i>
+                        </div>
+
                     </div>
 
-                </section>
+                    <p>Pendentes</p>
 
-                <!-- Trabalhos recentes -->
-                <section class="painel">
+                    <small>Por iniciar ou encaminhados</small>
 
-                    <span class="eyebrow">Atividade</span>
-                    <h2>Trabalhos recentes</h2>
+                </article>
 
-                    <div class="tabela-caixa">
-                        <table class="tabela">
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+
+                        <strong id="total-concluidos">0</strong>
+
+                        <div class="stat-icon">
+                            <i data-lucide="circle-check"></i>
+                        </div>
+
+                    </div>
+
+                    <p>Concluídos</p>
+
+                    <small>Trabalhos finalizados</small>
+
+                </article>
+
+            </div>
+
+
+            <!-- TRABALHOS RECENTES -->
+
+            <div class="dashboard-grid">
+
+                <section class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Trabalhos recentes</h3>
+
+                            <p>
+                                Acompanhe os últimos trabalhos do laboratório.
+                            </p>
+                        </div>
+
+                        <a href="trabalhos.html" class="view-all">
+
+                            Ver todos
+
+                            <i data-lucide="arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                    <div class="table-container">
+
+                        <table>
+
                             <thead>
                                 <tr>
                                     <th>Trabalho</th>
@@ -147,81 +385,205 @@
                             </thead>
 
                             <tbody id="trabalhos-recentes">
+
                                 <tr>
-                                    <td colspan="4" class="vazio">
-                                        Ainda não existem trabalhos registados.
+                                    <td colspan="4" class="empty-state">
+                                        A carregar trabalhos...
                                     </td>
                                 </tr>
+
                             </tbody>
+
                         </table>
+
                     </div>
 
                 </section>
 
-            </main>
+            </div>
 
-        </div>
+        </section>
 
-    </div>
+    </main>
+    <!-- API -->
 
     <script src="../js/api.js"></script>
+
     <script>
-        // Sessão: quem está a usar a página
+
+        // ============================================
+        // DADOS DO UTILIZADOR
+        // ============================================
+
         const utilizador = utilizadorAtual();
 
         if (!obterToken() || !utilizador) {
+
             window.location.href = URL_LOGIN;
+
         } else {
-            document.getElementById('nome-utilizador').textContent = utilizador.nome;
-            document.getElementById('avatar').textContent = iniciais(utilizador.nome);
-            document.getElementById('boas-vindas').textContent = `Bem-vindo, ${utilizador.nome.split(' ')[0]}`;
+
+            const nome = utilizador.nome || 'Colaborador';
+
+            document.getElementById('nome-utilizador').textContent = nome;
+
+            document.getElementById('avatar').textContent =
+                iniciais(nome);
+
+            document.getElementById('welcome-name').textContent =
+                `Olá, ${nome.split(' ')[0]}`;
+
         }
 
-        // Terminar sessão
-        document.getElementById('botao-sair').addEventListener('click', () => {
-            limparSessao();
-            window.location.href = URL_LOGIN;
-        });
 
-        // Ir buscar os trabalhos à API e preencher o painel
+        // ============================================
+        // TERMINAR SESSÃO
+        // ============================================
+
+        document.getElementById('botao-sair')
+            .addEventListener('click', () => {
+
+                limparSessao();
+
+                window.location.href = URL_LOGIN;
+
+            });
+
+
+        // ============================================
+        // CARREGAR INDICADORES E TRABALHOS RECENTES
+        // ============================================
+
         async function carregarPainel() {
+
             try {
+
                 const trabalhos = await pedidoApi('GET', '/trabalhos');
 
+
                 // Contar trabalhos por estado
+
                 const contar = (...estados) =>
-                    trabalhos.filter((t) => estados.includes(t.estado_trabalho)).length;
+                    trabalhos.filter((trabalho) =>
+                        estados.includes(trabalho.estado_trabalho)
+                    ).length;
+
+
+                // Atualizar indicadores
 
                 document.getElementById('total-ativos').textContent =
-                    contar('disponivel', 'encaminhado', 'em_execucao', 'standby');
-                document.getElementById('total-execucao').textContent = contar('em_execucao');
-                document.getElementById('total-pendentes').textContent = contar('disponivel', 'encaminhado');
-                document.getElementById('total-concluidos').textContent = contar('finalizado');
+                    contar(
+                        'disponivel',
+                        'encaminhado',
+                        'em_execucao',
+                        'standby'
+                    );
 
-                // Trabalhos ainda por concluir (a API já os devolve ordenados pelo prazo)
-                const recentes = trabalhos.filter((t) => t.estado_trabalho !== 'finalizado').slice(0, 5);
-                if (!recentes.length) return;
+                document.getElementById('total-execucao').textContent =
+                    contar('em_execucao');
+
+                document.getElementById('total-pendentes').textContent =
+                    contar('disponivel', 'encaminhado');
+
+                document.getElementById('total-concluidos').textContent =
+                    contar('finalizado');
+
+
+                // Trabalhos recentes, excluindo os finalizados
+
+                const recentes = trabalhos
+                    .filter((trabalho) =>
+                        trabalho.estado_trabalho !== 'finalizado'
+                    )
+                    .sort((a, b) =>
+                        new Date(b.data_criacao || 0) -
+                        new Date(a.data_criacao || 0)
+                    )
+                    .slice(0, 5);
+
 
                 const tabela = document.getElementById('trabalhos-recentes');
-                tabela.innerHTML = recentes.map((t) => `
-                    <tr class="clicavel" onclick="window.location.href = 'trabalhos.html?id=${t.id_trabalho}'">
-                        <td><b>#${t.id_trabalho}</b></td>
-                        <td>${escaparHtml(t.cliente || '—')}</td>
-                        <td>${etiquetaEstado(t.estado_trabalho)}</td>
-                        <td>${formatarData(t.data_limite)}${t.prazo_proximo ? ' ⚠' : ''}</td>
+
+
+                // Se não existirem trabalhos
+
+                if (!recentes.length) {
+
+                    tabela.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                Ainda não existem trabalhos registados.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+
+                }
+
+
+                // Apresentar trabalhos
+
+                tabela.innerHTML = recentes.map((trabalho) => `
+
+                    <tr class="clicavel"
+                        onclick="window.location.href='trabalhos.html?id=${trabalho.id_trabalho}'">
+
+                        <td>
+                            <strong>#${trabalho.id_trabalho}</strong>
+                        </td>
+
+                        <td>
+                            ${escaparHtml(trabalho.cliente || '—')}
+                        </td>
+
+                        <td>
+                            ${etiquetaEstado(trabalho.estado_trabalho)}
+                        </td>
+
+                        <td>
+                            ${formatarData(trabalho.data_limite)}
+                            ${trabalho.prazo_proximo ? ' ⚠' : ''}
+                        </td>
+
                     </tr>
+
                 `).join('');
+
+
             } catch (erro) {
+
+                console.error('Erro ao carregar o dashboard:', erro);
+
                 document.getElementById('trabalhos-recentes').innerHTML = `
-                    <tr><td colspan="4" class="vazio">${escaparHtml(erro.message)}</td></tr>`;
+
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            ${escaparHtml(erro.message)}
+                        </td>
+                    </tr>
+
+                `;
+
             }
+
         }
 
+
+        // ============================================
+        // INICIALIZAÇÃO
+        // ============================================
+
         carregarPainel();
+
+    </script>
+    <!-- ÍCONES LUCIDE -->
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        lucide.createIcons();
     </script>
 
-  <!-- Ícones do menu (os mesmos das áreas do administrador e do cliente) -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>lucide.createIcons();</script>
 </body>
 </html>

@@ -282,7 +282,7 @@
 
         <div>
           <small>Laboratório Catarina Domingos</small>
-          <h1>Notas</h1>
+          
         </div>
 
         <div class="utilizador">
@@ -624,45 +624,80 @@
 
     // INTEGRAÇÃO: na base de dados a visibilidade é "interna" ou "cliente";
     // a página chama-lhes "interna" e "externa"
-    function adaptarNota(n) {
-      const tipo = n.visibilidade === 'cliente' ? 'externa' : 'interna';
-      const texto = String(n.conteudo || '');
-      return {
-        ...n,
-        tipo,
-        visibilidade: tipo,
-        titulo: texto.length > 60 ? texto.slice(0, 60) + '…' : texto
-      };
-    }
+   // ============================================================
+// ADAPTAR NOTAS RECEBIDAS DA API
+// ============================================================
 
-    async function carregarNotas() {
+function adaptarNota(n, trabalho) {
 
-      esconder('erro');
+  const tipo = n.visibilidade === 'cliente' ? 'externa' : 'interna';
+  const texto = String(n.conteudo || '');
 
-      try {
+  return {
+    ...n,
+    id_trabalho: trabalho.id_trabalho,
+    paciente: trabalho.paciente,
+    cliente: trabalho.cliente,
+    trabalho: `#${trabalho.id_trabalho}`,
+    tipo: tipo,
+    visibilidade: tipo,
+    titulo: texto.length > 60
+      ? texto.slice(0, 60) + '…'
+      : texto
+  };
 
-        notas = (await pedidoApi('GET', '/notas')).map(adaptarNota);
+}
 
-        desenharNotas();
 
-        atualizarIndicadores();
+// ============================================================
+// CARREGAR NOTAS
+// ============================================================
 
-      } catch (erro) {
+async function carregarNotas() {
 
-        document.getElementById('lista-notas').innerHTML = `
-          <tr>
-            <td colspan="6" class="vazio">
-              Não foi possível carregar as notas.
-            </td>
-          </tr>
-        `;
+  esconder('erro');
 
-        mostrar('erro', erro.message);
+  try {
 
-      }
+    trabalhos = await pedidoApi('GET', '/trabalhos');
 
-    }
+    const resultados = await Promise.all(
 
+      trabalhos.map(async (trabalho) => {
+
+        const notasTrabalho = await pedidoApi(
+          'GET',
+          `/trabalhos/${trabalho.id_trabalho}/notas`
+        );
+
+        return notasTrabalho.map((nota) =>
+          adaptarNota(nota, trabalho)
+        );
+
+      })
+
+    );
+
+    notas = resultados.flat();
+
+    desenharNotas();
+    atualizarIndicadores();
+
+  } catch (erro) {
+
+    document.getElementById('lista-notas').innerHTML = `
+      <tr>
+        <td colspan="6" class="vazio">
+          Não foi possível carregar as notas.
+        </td>
+      </tr>
+    `;
+
+    mostrar('erro', erro.message);
+
+  }
+
+}
 
     // ============================================================
     // LISTAGEM DE NOTAS
@@ -1020,113 +1055,50 @@
     // CONSULTAR DETALHES DA NOTA
     // ============================================================
 
-    async function abrirDetalhe(id) {
+    // ============================================================
+// CONSULTAR DETALHES DA NOTA
+// ============================================================
 
-      esconder('erro');
-      esconder('sucesso');
+async function abrirDetalhe(id) {
 
-      try {
+  esconder('erro');
+  esconder('sucesso');
 
-        notaAtual = adaptarNota(await pedidoApi(
-          'GET',
-          `/notas/${id}`
-        ));
+  try {
 
-        desenharDetalhe();
+    const referencia = notas.find((nota) =>
+      Number(nota.id_nota) === Number(id)
+    );
 
-        mostrarVista('vista-detalhe');
-
-      } catch (erro) {
-
-        mostrar('erro', erro.message);
-
-      }
-
+    if (!referencia) {
+      throw new Error('Não foi possível encontrar a nota.');
     }
 
+    const notasTrabalho = await pedidoApi(
+      'GET',
+      `/trabalhos/${referencia.id_trabalho}/notas`
+    );
 
-    // ============================================================
-    // APRESENTAR DETALHES DA NOTA
-    // ============================================================
+    const notaEncontrada = notasTrabalho.find((nota) =>
+      Number(nota.id_nota) === Number(id)
+    );
 
-    function desenharDetalhe() {
-
-      const nota = notaAtual;
-
-      const tipo = nota.tipo || 'interna';
-
-      document.getElementById('detalhe-titulo').textContent =
-        nota.titulo || 'Nota';
-
-      document.getElementById('detalhe-tipo').innerHTML = `
-        <span class="estado-nota nota-${tipo}">
-          ${tipo === 'externa' ? 'Nota externa' : 'Nota interna'}
-        </span>
-      `;
-
-      const campos = [
-
-        ['Trabalho associado',
-          nota.id_trabalho
-            ? `#${nota.id_trabalho} · ${nota.paciente || ''} · ${nota.cliente || ''}`
-            : '—'
-        ],
-
-        ['Autor', nota.autor],
-
-        ['Data de criação', formatarDataHora(nota.data_criacao)],
-
-        ['Última edição', formatarDataHora(nota.data_edicao)],
-
-        ['Visibilidade',
-          nota.visibilidade === 'externa'
-            ? 'Visível ao cliente'
-            : 'Apenas equipa interna'
-        ]
-
-      ];
-
-      document.getElementById('detalhe-dados').innerHTML =
-        campos.map(([nome, valor]) => `
-          <div>
-            <small>${escaparHtml(nome)}</small>
-            <b>${escaparHtml(valor || '—')}</b>
-          </div>
-        `).join('');
-
-      document.getElementById('detalhe-conteudo').textContent =
-        nota.conteudo || 'Sem conteúdo disponível.';
-
-      document.getElementById('detalhe-acoes').innerHTML = `
-
-        <button class="btn btn-primario" id="botao-editar-nota">
-          Editar nota
-        </button>
-
-        <button class="btn btn-secundario" id="botao-eliminar-nota">
-          Eliminar nota
-        </button>
-      `;
-
-      document.getElementById('botao-editar-nota')
-        .addEventListener('click', () => {
-          abrirFormulario('editar', notaAtual);
-        });
-
-      // INTEGRAÇÃO: DELETE /trabalhos/:id/notas/:idNota
-      document.getElementById('botao-eliminar-nota')
-        .addEventListener('click', async () => {
-          if (!confirm('Tens a certeza de que pretendes eliminar esta nota?')) return;
-          try {
-            await pedidoApi('DELETE', `/trabalhos/${notaAtual.id_trabalho}/notas/${notaAtual.id_nota}`);
-            voltarALista();
-            mostrar('sucesso', 'Nota eliminada.');
-          } catch (erro) {
-            mostrar('erro', erro.message);
-          }
-        });
-
+    if (!notaEncontrada) {
+      throw new Error('Nota não encontrada neste trabalho.');
     }
+
+    notaAtual = adaptarNota(notaEncontrada, referencia);
+
+    desenharDetalhe();
+    mostrarVista('vista-detalhe');
+
+  } catch (erro) {
+
+    mostrar('erro', erro.message);
+
+  }
+
+}
 
 
     // ============================================================
