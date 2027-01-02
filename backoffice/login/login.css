@@ -588,3 +588,105 @@ body.modal-open {
     margin-top: 0;
     margin-bottom: 20px;
 }
+
+/* AJUSTE DO LOGÓTIPO NO POPUP DE REGISTO */
+
+#register-modal .logo {
+    width: 100%;
+    height: 85px;
+    min-height: 0;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#register-modal .logo img {
+    width: 230px;
+    max-width: 100%;
+    height: 85px;
+    object-fit: contain;
+}
+
+#register-modal .login-container {
+    max-width: 850px;
+    padding: 25px 40px;
+    max-height: 95vh;
+    overflow-y: auto;
+}
+
+#register-modal .login-header {
+    margin-bottom: 20px;
+}
+
+/* REDUZIR O POPUP DE CRIAÇÃO DE CONTA */
+
+#register-modal .login-container {
+    max-width: 720px;
+    padding: 20px 30px;
+}
+
+#register-modal .logo {
+    height: 65px;
+    margin-bottom: 5px;
+}
+
+#register-modal .logo img {
+    height: 65px;
+    width: 200px;
+    transform: scale(1.7);
+}
+
+#register-modal .login-header {
+    margin-bottom: 15px;
+}
+
+#register-modal .login-header h1 {
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+#register-modal .login-header p {
+    font-size: 13px;
+}
+
+#register-form {
+    gap: 12px 20px;
+}
+
+#register-form .form-group {
+    margin-bottom: 0;
+}
+
+#register-form label {
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+#register-form input {
+    height: 40px;
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+#register-form .login-button {
+    padding: 12px;
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+#register-modal .register-text {
+    margin-top: 12px;
+    text-align: left;
+    font-size: 13px;
+}
+
+#back-to-login-register {
+    color: #c5a500;
+    font-weight: normal;
+    text-decoration: none;
+}
+
+#back-to-login-register:hover {
+    text-decoration: underline;
+}

@@ -1720,7 +1720,127 @@
                 </div>
 
             </div>
-            
+    
+            <!-- POPUP DE CRIAÇÃO DE CONTA -->
+<div class="modal-overlay" id="register-modal">
+
+    <div class="login-container">
+
+        <!-- Botão fechar -->
+        <button type="button" class="close-modal"
+            id="close-register" aria-label="Fechar">
+            &times;
+        </button>
+
+        <!-- Logótipo -->
+        <div class="logo">
+            <img src="imagens/logo final_transparente.png"
+                 alt="Logótipo LCD">
+        </div>
+
+        <!-- Título -->
+        <div class="login-header">
+            <h1>Criar conta</h1>
+            <p>Registe-se para aceder à área reservada do cliente.</p>
+        </div>
+
+        <!-- Formulário de registo -->
+        <form id="register-form">
+
+            <div class="form-group">
+                <label for="register-nome">
+                    Nome do responsável
+                </label>
+
+                <input type="text"
+                    id="register-nome"
+                    placeholder="Introduza o nome completo"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-entidade">
+                    Nome da clínica ou entidade
+                </label>
+
+                <input type="text"
+                    id="register-entidade"
+                    placeholder="Nome da clínica ou entidade"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-nif">NIF</label>
+
+                <input type="text"
+                    id="register-nif"
+                    placeholder="Introduza o NIF"
+                    inputmode="numeric"
+                    maxlength="9"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-telefone">Telefone</label>
+
+                <input type="tel"
+                    id="register-telefone"
+                    placeholder="Introduza o telefone"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-email">Email</label>
+
+                <input type="email"
+                    id="register-email"
+                    placeholder="Introduza o seu email"
+                    autocomplete="email"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-password">
+                    Palavra-passe
+                </label>
+
+                <input type="password"
+                    id="register-password"
+                    placeholder="Mínimo de 8 caracteres"
+                    autocomplete="new-password"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-confirm-password">
+                    Confirmar palavra-passe
+                </label>
+
+                <input type="password"
+                    id="register-confirm-password"
+                    placeholder="Confirme a palavra-passe"
+                    autocomplete="new-password"
+                    required>
+            </div>
+
+            <button type="submit" class="login-button">
+                Criar conta
+            </button>
+
+            <p id="register-message" role="status"></p>
+
+        </form>
+
+        <p class="register-text">
+            <a href="#" id="back-to-login-register">
+                Voltar ao início de sessão
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
     <script src="backoffice/login/login.js"></script>
 
     </body>
