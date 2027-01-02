@@ -148,7 +148,8 @@
         // Sessão: quem está a usar a página
         const utilizador = utilizadorAtual();
 
-        if (!obterToken() || !utilizador) {
+        // Só o colaborador pode abrir esta página (os outros perfis voltam ao login)
+        if (!obterToken() || !utilizador || utilizador.perfil !== 'colaborador') {
             window.location.href = URL_LOGIN;
         } else {
             document.getElementById('nome-utilizador').textContent = utilizador.nome;
