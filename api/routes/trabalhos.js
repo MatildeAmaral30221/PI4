@@ -55,6 +55,9 @@ router.get('/', async (req, res) => {
 
     const { rows } = await pool.query(
       `SELECT t.id_trabalho, t.id_encomenda, t.natureza, t.cor, t.estado_trabalho,
+              e.id_cliente, e.id_paciente,
+              (SELECT COALESCE(array_agg(DISTINCT et.id_colaborador_responsavel), '{}')
+                 FROM etapa et WHERE et.id_trabalho = t.id_trabalho) AS colaboradores,
               t.data_criacao, t.data_aceitacao, t.data_limite, t.data_finalizacao,
               tt.nome AS tipo_trabalho,
               c.nome_entidade AS cliente,
@@ -454,6 +457,159 @@ if (dataAnterior !== data_limite) {
     res.json({ mensagem: 'Data limite atualizada', trabalho: rows[0] });
   } catch (erro) {
     await ligacao.query('ROLLBACK');
+    res.status(500).json({ erro: erro.message });
+  } finally {
+    ligacao.release();
+  }
+});
+
+// PUT /trabalhos/:id — editar um trabalho (só administrador)
+//   Enunciado: o administrador pode "alterar qualquer informação de um trabalho".
+//   Body (todos opcionais, só se altera o que for enviado):
+//   {
+//     "id_cliente": 2, "id_medico": 8,   (o médico tem de estar associado ao cliente)
+//     "paciente": { "nome": "Ana", "sexo": "Feminino", "idade": 45 },
+//     "id_tipo_trabalho": 1, "natureza": "fisico", "material_a_enviar": "...",
+//     "cor": "A2", "data_proxima_consulta": "2027-01-10", "notas_iniciais": "...",
+//     "dentes": ["11", "21"], "materiais": [8],
+//     "data_limite": "2027-01-20"   (só em trabalhos já aceites)
+//   }
+//   200 = alterado · 400 = dados inválidos · 404 = não existe · 409 = trabalho finalizado
+router.put('/:id', exigirPerfil('administrador'), async (req, res) => {
+  const b = req.body;
+
+  const erros = [];
+  if (b.natureza !== undefined && !NATUREZAS.includes(b.natureza)) erros.push('A natureza deve ser "fisico" ou "digital"');
+  if (b.paciente) {
+    if (!b.paciente.nome) erros.push('Indique o nome do paciente');
+    if (!SEXOS.includes(b.paciente.sexo)) erros.push(`O sexo do paciente deve ser: ${SEXOS.join(', ')}`);
+    if (b.paciente.idade == null || b.paciente.idade < 0) erros.push('Indique uma idade válida para o paciente');
+  }
+  if (b.dentes !== undefined && (!Array.isArray(b.dentes) || b.dentes.length === 0)) erros.push('Selecione pelo menos um dente no odontograma');
+  if (b.materiais !== undefined && !Array.isArray(b.materiais)) erros.push('"materiais" deve ser uma lista de ids');
+  if (b.data_limite && !dataLimiteValida(b.data_limite)) erros.push('A data limite tem de ser igual ou posterior a hoje');
+  if (erros.length) return res.status(400).json({ erro: 'Dados inválidos', detalhes: erros });
+
+  const ligacao = await pool.connect();
+  try {
+    await ligacao.query('BEGIN');
+
+    const atual = await ligacao.query(
+      `SELECT t.*, e.id_paciente, e.id_cliente, e.id_medico
+         FROM trabalho t
+         JOIN encomenda e ON e.id_encomenda = t.id_encomenda
+        WHERE t.id_trabalho = $1
+        FOR UPDATE OF t`,
+      [req.params.id]
+    );
+    const t = atual.rows[0];
+    if (!t) throw new ErroValidacao('404');
+    if (t.estado_trabalho === ESTADO_TRABALHO.FINALIZADO) throw new ErroValidacao('409');
+
+    // 0. Cliente e médico (ficam na encomenda)
+    if (b.id_cliente || b.id_medico) {
+      const idCliente = b.id_cliente || t.id_cliente;
+      const idMedico = b.id_medico || t.id_medico;
+      const assoc = await ligacao.query(
+        'SELECT 1 FROM cliente_medico WHERE id_cliente = $1 AND id_medico = $2',
+        [idCliente, idMedico]
+      );
+      if (!assoc.rows.length) throw new ErroValidacao('O médico indicado não está associado a este cliente');
+      await ligacao.query(
+        'UPDATE encomenda SET id_cliente = $1, id_medico = $2 WHERE id_encomenda = $3',
+        [idCliente, idMedico, t.id_encomenda]
+      );
+    }
+
+    // 1. Paciente
+    if (b.paciente && t.id_paciente) {
+      await ligacao.query(
+        'UPDATE paciente SET nome = $1, sexo = $2, idade = $3 WHERE id_paciente = $4',
+        [b.paciente.nome, b.paciente.sexo, b.paciente.idade, t.id_paciente]
+      );
+    }
+
+    // 2. Dados do trabalho (COALESCE: se não vier no pedido, fica o valor atual)
+    const natureza = b.natureza ?? t.natureza;
+    await ligacao.query(
+      `UPDATE trabalho
+          SET id_tipo_trabalho = COALESCE($1, id_tipo_trabalho),
+              natureza = $2,
+              material_a_enviar = $3,
+              cor = $4,
+              data_proxima_consulta = $5,
+              notas_iniciais = $6
+        WHERE id_trabalho = $7`,
+      [
+        b.id_tipo_trabalho || null,
+        natureza,
+        natureza === 'fisico' ? (b.material_a_enviar ?? t.material_a_enviar) : null,
+        b.cor !== undefined ? (b.cor || null) : t.cor,
+        b.data_proxima_consulta !== undefined ? (b.data_proxima_consulta || null) : t.data_proxima_consulta,
+        b.notas_iniciais !== undefined ? (b.notas_iniciais || null) : t.notas_iniciais,
+        t.id_trabalho
+      ]
+    );
+
+    // 3. Dentes: substitui os dentes do odontograma
+    if (b.dentes) {
+      let odo = await ligacao.query('SELECT id_odontograma FROM odontograma WHERE id_trabalho = $1', [t.id_trabalho]);
+      if (!odo.rows[0]) {
+        odo = await ligacao.query('INSERT INTO odontograma (id_trabalho) VALUES ($1) RETURNING id_odontograma', [t.id_trabalho]);
+      }
+      const idOdontograma = odo.rows[0].id_odontograma;
+
+      const dentesUnicos = [...new Set(b.dentes.map(String))];
+      const dentesBd = await ligacao.query(
+        'SELECT id_dente, numero_dente FROM dente WHERE numero_dente = ANY($1::varchar[])',
+        [dentesUnicos]
+      );
+      if (dentesBd.rows.length !== dentesUnicos.length) throw new ErroValidacao('Há dentes inválidos no odontograma');
+
+      await ligacao.query('DELETE FROM odontograma_dente WHERE id_odontograma = $1', [idOdontograma]);
+      for (const d of dentesBd.rows) {
+        await ligacao.query(
+          'INSERT INTO odontograma_dente (id_odontograma, id_dente) VALUES ($1, $2)',
+          [idOdontograma, d.id_dente]
+        );
+      }
+    }
+
+    // 4. Materiais: substitui a lista
+    if (b.materiais) {
+      await ligacao.query('DELETE FROM trabalho_material WHERE id_trabalho = $1', [t.id_trabalho]);
+      for (const idMaterial of [...new Set(b.materiais)]) {
+        await ligacao.query(
+          'INSERT INTO trabalho_material (id_trabalho, id_material) VALUES ($1, $2)',
+          [t.id_trabalho, idMaterial]
+        );
+      }
+    }
+
+    // 5. Data limite (só se o trabalho já foi aceite e a data mudou)
+    const dataAtual = t.data_limite ? new Date(t.data_limite).toISOString().slice(0, 10) : null;
+    if (b.data_limite && t.estado_trabalho !== ESTADO_TRABALHO.PENDENTE && b.data_limite !== dataAtual) {
+      await ligacao.query('UPDATE trabalho SET data_limite = $1 WHERE id_trabalho = $2', [b.data_limite, t.id_trabalho]);
+      await registarHistorico(ligacao, {
+        idTrabalho: t.id_trabalho,
+        idUtilizador: req.utilizador.id_utilizador,
+        acao: ACAO.DATA_LIMITE_ALTERADA,
+        descricao: `De ${dataAtual || 'sem data'} para ${b.data_limite}`
+      });
+    }
+
+    await ligacao.query('COMMIT');
+    res.json({ mensagem: 'Trabalho atualizado', id_trabalho: t.id_trabalho });
+  } catch (erro) {
+    await ligacao.query('ROLLBACK');
+    if (erro instanceof ErroValidacao) {
+      if (erro.message === '404') return res.status(404).json({ erro: 'Trabalho não encontrado' });
+      if (erro.message === '409') return res.status(409).json({ erro: 'Um trabalho finalizado já não pode ser alterado' });
+      return res.status(400).json({ erro: erro.message });
+    }
+    if (erro.code === '23503') {
+      return res.status(400).json({ erro: 'Um dos dados indicados não existe (tipo de trabalho ou material)' });
+    }
     res.status(500).json({ erro: erro.message });
   } finally {
     ligacao.release();

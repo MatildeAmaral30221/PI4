@@ -1,0 +1,215 @@
+/* =====================================================================
+   DESIGN ÚNICO DAS PÁGINAS — administrador, colaborador e cliente
+   (integração). Carregado em ÚLTIMO lugar em todas as páginas.
+
+   O Portal do Cliente (cliente.css) serve de modelo. As páginas do
+   administrador e do colaborador usam classes do estilos.css (.topo,
+   .painel, .btn, .tabela...). Aqui essas classes ficam com o MESMO aspeto
+   que as do cliente (.topbar, .panel, botões, tabelas...).
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* ---------- Cores e letras iguais em todo o lado ---------- */
+:root {
+    --preto: #080808;
+    --dourado: #c5a500;
+    --dourado-claro: #fcf6d8;
+    --fundo: #f4f6f3;
+    --borda: #deded5;
+    --linha: #deded5;
+    --texto: #080808;
+    --texto-suave: #777777;
+    --cinzento: #777777;
+    --raio: 10px;
+    --sombra: none;
+}
+
+html body {
+    font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+}
+
+/* ---------- Barra de cima (.topo = .topbar do cliente) ---------- */
+html body .topo {
+    min-height: 95px;
+    padding: 20px 45px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--linha);
+    box-sizing: border-box;
+}
+
+html body .topo small {
+    color: var(--cinzento);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+html body .topo h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 23px;
+    font-weight: 600;
+    margin: 0;
+}
+
+html body .topo .utilizador { gap: 15px; }
+
+html body .avatar {
+    width: 45px;
+    height: 45px;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--dourado-claro);
+}
+
+html body .topo .nome b { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+html body .topo .nome span { font-size: 11px; color: var(--cinzento); }
+
+/* ---------- Conteúdo da página ---------- */
+html body main.pagina { padding: 35px 45px; }
+
+/* Títulos grandes com a letra dos títulos do cliente */
+html body main.pagina h2,
+html body .boas-vindas h2 {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+html body .painel h2,
+html body .painel h3 {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+}
+
+/* Espaços entre títulos e texto (o cliente.css tira todas as margens) */
+html body main.pagina h2 { margin: 0 0 10px; }
+html body main.pagina h3 { margin: 0 0 12px; }
+html body main.pagina p { line-height: 1.55; }
+html body .painel > p,
+html body .boas-vindas p { margin-bottom: 16px; color: var(--cinzento); font-size: 14px; }
+html body .dados { row-gap: 22px; }
+
+html body .eyebrow {
+    color: #a38a00;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+/* ---------- Cartões (.painel = .panel do cliente) ---------- */
+html body .painel {
+    background: #ffffff;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 25px;
+}
+
+/* ---------- Botões (iguais ao "Novo trabalho" do cliente) ---------- */
+html body .btn {
+    border-radius: 8px;
+    padding: 14px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: 0.2s ease;
+}
+
+html body .btn-primario { background: var(--preto); color: #ffffff; }
+html body .btn-primario:hover { background: var(--dourado); color: var(--preto); }
+
+html body .btn-secundario { background: #ffffff; color: var(--preto); border: 1px solid var(--linha); }
+html body .btn-secundario:hover { border-color: var(--dourado); color: var(--preto); }
+
+/* ---------- Pesquisa ---------- */
+html body .pesquisa {
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: #ffffff;
+}
+html body .pesquisa:focus-within { border-color: var(--dourado); }
+
+/* ---------- Tabelas (iguais à lista de trabalhos do cliente) ---------- */
+html body .tabela-caixa {
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+html body .tabela thead { background: #f8f8f5; }
+
+html body .tabela th {
+    padding: 17px 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #777777;
+    border-bottom: 1px solid #eeeeee;
+    white-space: nowrap;
+}
+
+html body .tabela td {
+    padding: 20px;
+    font-size: 13px;
+    color: #333333;
+    border-top: 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+html body .tabela td:first-child { color: var(--preto); font-weight: 700; }
+html body .tabela tbody tr:last-child td { border-bottom: 0; }
+html body .tabela tr.clicavel:hover td,
+html body .tabela tbody tr:hover td { background: #fcfbf7; }
+
+html body .vazio { font-size: 13px; color: var(--cinzento); }
+
+/* ---------- Etiquetas de estado (mesmas cores do cliente) ---------- */
+html body .estado {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+html body .estado.dourado  { background: #fcf6d8; color: #927900; }   /* pendente */
+html body .estado.verde    { background: #e7f2eb; color: #347548; }   /* disponível / finalizado */
+html body .estado.azul     { background: #e5edf9; color: #345a94; }   /* em execução */
+html body .estado.ambar    { background: #fff0df; color: #b16a20; }   /* standby */
+html body .estado.roxo     { background: #eee8f8; color: #7653a6; }   /* encaminhado */
+html body .estado.vermelho { background: #fbe9e7; color: #c0392b; }
+html body .estado.cinza    { background: #eeeeea; color: #777777; }
+
+/* ---------- Separadores (Todos / Ativos / ...) ---------- */
+html body .separadores button {
+    font-family: inherit;
+}
+
+/* ---------- Formulários ---------- */
+html body .formulario input,
+html body .formulario select,
+html body .formulario textarea {
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+html body .formulario input:focus,
+html body .formulario select:focus,
+html body .formulario textarea:focus {
+    outline: none;
+    border-color: var(--dourado);
+}
+
+/* ---------- Mensagens de sucesso e erro ---------- */
+html body .alerta { border-radius: 8px; font-size: 14px; }
+
+/* ---------- Ecrãs pequenos ---------- */
+@media (max-width: 768px) {
+    html body .topo { padding: 15px 20px; }
+    html body main.pagina { padding: 20px; }
+}

@@ -182,8 +182,18 @@ router.post('/registar', async (req, res) => {
 });
 
 // GET /auth/me — devolve quem está com sessão iniciada
-router.get('/me', verificarToken, (req, res) => {
-  res.json(req.utilizador);
+//   INTEGRAÇÃO: devolve também o nome e o email (não estão no token),
+//   para as páginas mostrarem o nome de quem entrou
+router.get('/me', verificarToken, async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      'SELECT nome, email FROM utilizador WHERE id_utilizador = $1',
+      [req.utilizador.id_utilizador]
+    );
+    res.json({ ...req.utilizador, ...(rows[0] || {}) });
+  } catch (erro) {
+    res.status(500).json({ erro: erro.message });
+  }
 });
 
 module.exports = router;

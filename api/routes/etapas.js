@@ -18,18 +18,27 @@ const {
   utilizadorDoColaborador
 } = require('../utils/registos');
 
+const { idColaboradorDoAdmin } = require('../utils/colaboradorAdmin');
 const router = express.Router({ mergeParams: true });
 
 router.use(verificarToken);
 
 // Só colaboradores podem executar etapas.
-function exigirColaborador(req, res, next) {
+// INTEGRAÇÃO: o administrador também pode (enunciado: "terá as mesmas
+// funcionalidades disponíveis aos colaboradores").
+async function exigirColaborador(req, res, next) {
+  try {
+    if (!req.utilizador.id_colaborador && req.utilizador.perfil === 'administrador') {
+      req.utilizador.id_colaborador = await idColaboradorDoAdmin(req.utilizador);
+    }
+  } catch (erro) {
+    return res.status(500).json({ erro: erro.message });
+  }
   if (!req.utilizador.id_colaborador) {
     return res.status(403).json({
       erro: 'Só colaboradores podem executar etapas'
     });
   }
-
   next();
 }
 
@@ -136,6 +145,26 @@ async function colaboradorDestinoAtual(ligacao, idTrabalho) {
     ? rows[0].id_colaborador_destino
     : null;
 }
+
+// ======================================================
+// INTEGRAÇÃO: GET /trabalhos/:idTrabalho/etapas/proxima
+//   Diz às páginas qual é a próxima operação obrigatória do trabalho
+//   (para a janela "Assumir trabalho" mostrar só essa).
+//   200 = { proxima: {id_tipo_etapa, nome_etapa, ordem} ou null, operacoes: [...] }
+// ======================================================
+router.get('/proxima', async (req, res) => {
+  try {
+    const trabalho = await obterTrabalhoAcessivel(req.utilizador, req.params.idTrabalho);
+    if (!trabalho) return res.status(404).json({ erro: 'Trabalho não encontrado' });
+    const { operacoes, proxima } = await obterProximaOperacao(
+      pool, trabalho.id_trabalho, trabalho.id_tipo_trabalho
+    );
+    res.json({ proxima, operacoes });
+  } catch (erro) {
+    if (erro instanceof ErroRegra) return res.status(erro.codigo).json({ erro: erro.message });
+    res.status(500).json({ erro: erro.message });
+  }
+});
 
 // ======================================================
 // ASSUMIR TRABALHO E INICIAR OPERAÇÃO

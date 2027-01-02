@@ -7,6 +7,8 @@
 
   <link rel="stylesheet" href="../cliente/cliente.css">
   <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
+  <link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
 
   <style>
     .indicadores-materiais {
@@ -322,7 +324,7 @@
               <input
                 type="search"
                 id="pesquisa"
-                placeholder="Pesquisar por material ou categoria..."
+                placeholder="Pesquisar por material ou descrição..."
               >
             </div>
 
@@ -339,12 +341,12 @@
               <strong id="total-materiais">0</strong>
             </div>
 
-            <div class="indicador-material">
+            <div class="indicador-material" hidden>
               <small>Materiais com stock baixo</small>
               <strong id="materiais-stock-baixo">0</strong>
             </div>
 
-            <div class="indicador-material">
+            <div class="indicador-material" hidden>
               <small>Materiais esgotados</small>
               <strong id="materiais-esgotados">0</strong>
             </div>
@@ -353,9 +355,10 @@
 
           <div class="separadores" id="separadores">
             <button data-estado="" class="ativo">Todos</button>
-            <button data-estado="disponivel">Disponíveis</button>
-            <button data-estado="baixo">Stock baixo</button>
-            <button data-estado="esgotado">Esgotados</button>
+            <!-- INTEGRAÇÃO: a base de dados não guarda stock -->
+            <button data-estado="disponivel">Ativos</button>
+            <button data-estado="baixo" hidden>Stock baixo</button>
+            <button data-estado="esgotado" hidden>Esgotados</button>
             <button data-estado="inativo">Inativos</button>
           </div>
 
@@ -366,9 +369,7 @@
               <thead>
                 <tr>
                   <th>Material</th>
-                  <th>Categoria</th>
-                  <th>Quantidade</th>
-                  <th>Stock mínimo</th>
+                  <th>Descrição</th>
                   <th>Estado</th>
                   <th></th>
                 </tr>
@@ -376,7 +377,7 @@
 
               <tbody id="lista-materiais">
                 <tr>
-                  <td colspan="6" class="vazio">
+                  <td colspan="4" class="vazio">
                     A carregar materiais...
                   </td>
                 </tr>
@@ -418,7 +419,7 @@
                     >
                   </label>
 
-                  <label>Referência
+                  <label hidden>Referência
                     <input
                       type="text"
                       id="form-referencia"
@@ -426,7 +427,7 @@
                     >
                   </label>
 
-                  <label>Categoria
+                  <label hidden>Categoria
                     <input
                       type="text"
                       id="form-categoria"
@@ -435,7 +436,7 @@
                     >
                   </label>
 
-                  <label>Fornecedor
+                  <label hidden>Fornecedor
                     <input
                       type="text"
                       id="form-fornecedor"
@@ -449,23 +450,23 @@
 
               <div class="formulario-seccao">
 
-                <h3>Gestão de stock</h3>
+                <h3>Estado</h3>
 
                 <div class="grelha-formulario">
 
-                  <label>Quantidade disponível
+                  <label hidden>Quantidade disponível
                     <input
                       type="number"
                       id="form-quantidade"
                       name="quantidade"
                       min="0"
                       step="any"
-                      required
+                      
                     >
                   </label>
 
-                  <label>Unidade de medida
-                    <select id="form-unidade" name="unidade" required>
+                  <label hidden>Unidade de medida
+                    <select id="form-unidade" name="unidade">
                       <option value="">Selecionar unidade</option>
                       <option value="un">Unidade</option>
                       <option value="g">Gramas (g)</option>
@@ -478,7 +479,7 @@
                     </select>
                   </label>
 
-                  <label>Stock mínimo
+                  <label hidden>Stock mínimo
                     <input
                       type="number"
                       id="form-stock-minimo"
@@ -503,7 +504,7 @@
 
                 <h3>Informação adicional</h3>
 
-                <label>Observações
+                <label>Descrição
                   <textarea
                     id="form-observacoes"
                     name="observacoes"
@@ -578,7 +579,8 @@
 
     const utilizador = utilizadorAtual();
 
-    if (!obterToken() || !utilizador) {
+    // Só o administrador pode estar nesta página
+    if (!obterToken() || !utilizador || utilizador.perfil !== 'administrador') {
       window.location.href = URL_LOGIN;
     }
 
@@ -670,11 +672,20 @@
     // ESTADO DO MATERIAL
     // ============================================================
 
+    // INTEGRAÇÃO: a API devolve "ativo" (true/false) e "descricao";
+    // a página usa "estado" e "observacoes"
+    function adaptarMaterial(m) {
+      return { ...m, estado: m.ativo === false ? 'inativo' : 'ativo', observacoes: m.descricao };
+    }
+
     function obterEstadoMaterial(material) {
 
       if (material.estado === 'inativo') {
         return 'inativo';
       }
+
+      // INTEGRAÇÃO: sem stock na base de dados, um material ativo está disponível
+      return 'disponivel';
 
       const quantidade = Number(material.quantidade || 0);
 
@@ -696,7 +707,7 @@
 
       const etiquetas = {
 
-        disponivel: 'Disponível',
+        disponivel: 'Ativo',
 
         baixo: 'Stock baixo',
 
@@ -725,7 +736,8 @@
 
       try {
 
-        materiais = await pedidoApi('GET', '/materiais');
+        // ?todos=true: também os inativos
+        materiais = (await pedidoApi('GET', '/materiais?todos=true')).map(adaptarMaterial);
 
         desenharMateriais();
 
@@ -735,7 +747,7 @@
 
         document.getElementById('lista-materiais').innerHTML = `
           <tr>
-            <td colspan="6" class="vazio">
+            <td colspan="4" class="vazio">
               Não foi possível carregar os materiais.
             </td>
           </tr>
@@ -766,9 +778,7 @@
 
         const correspondePesquisa = [
           material.nome,
-          material.referencia,
-          material.categoria,
-          material.fornecedor
+          material.descricao
         ].some((valor) =>
           String(valor || '').toLowerCase().includes(termo)
         );
@@ -783,7 +793,7 @@
 
         lista.innerHTML = `
           <tr>
-            <td colspan="6" class="vazio">
+            <td colspan="4" class="vazio">
               Não existem materiais para apresentar.
             </td>
           </tr>
@@ -816,15 +826,7 @@
               <b>${escaparHtml(material.nome || '—')}</b>
             </td>
 
-            <td>${escaparHtml(material.categoria || '—')}</td>
-
-            <td class="${classeStock}">
-              ${quantidade} ${escaparHtml(material.unidade || '')}
-            </td>
-
-            <td>
-              ${minimo} ${escaparHtml(material.unidade || '')}
-            </td>
+            <td>${escaparHtml(material.descricao || '—')}</td>
 
             <td>
               ${etiquetaEstadoMaterial(estado)}
@@ -980,7 +982,7 @@
     // ============================================================
 
     document.getElementById('form-material')
-      .addEventListener('submit', (evento) => {
+      .addEventListener('submit', async (evento) => {
 
         evento.preventDefault();
 
@@ -1025,29 +1027,31 @@
 
         }
 
-        if (dadosMaterial.quantidade < 0 ||
-            dadosMaterial.stock_minimo < 0) {
+        // INTEGRAÇÃO: POST /materiais (criar) · PUT /materiais/:id (editar)
+        //   A base de dados guarda o nome, a descrição e se está ativo
+        const corpo = {
+          nome: dadosMaterial.nome,
+          descricao: dadosMaterial.observacoes || null,
+          ativo: dadosMaterial.estado === 'ativo'
+        };
 
-          mostrar('erro', 'As quantidades não podem ser negativas.');
+        const botao = evento.target.querySelector('[type="submit"]');
+        botao.disabled = true;
 
-          return;
+        try {
+          const guardado = modoFormulario === 'editar' && materialAtual
+            ? await pedidoApi('PUT', `/materiais/${materialAtual.id_material}`, corpo)
+            : await pedidoApi('POST', '/materiais', corpo);
 
+          await carregarMateriais();
+          await abrirDetalhe(guardado.id_material);
+          mostrar('sucesso', modoFormulario === 'editar' ? 'Material atualizado.' : 'Material adicionado.');
+        } catch (erro) {
+          mostrar('erro', erro.message);
+          window.scrollTo({ top: 0 });
+        } finally {
+          botao.disabled = false;
         }
-
-        if (!dadosMaterial.unidade) {
-
-          mostrar('erro', 'É necessário selecionar uma unidade de medida.');
-
-          return;
-
-        }
-
-        console.log('Dados do material preparados:', dadosMaterial);
-
-        mostrar(
-          'erro',
-          'A ligação para guardar e editar materiais será integrada com a API.'
-        );
 
       });
 
@@ -1063,10 +1067,10 @@
 
       try {
 
-        materialAtual = await pedidoApi(
+        materialAtual = adaptarMaterial(await pedidoApi(
           'GET',
           `/materiais/${id}`
-        );
+        ));
 
         desenharDetalhe();
 
@@ -1101,34 +1105,9 @@
 
         ['Nome do material', material.nome],
 
-        ['Referência', material.referencia],
+        ['Estado', estado === 'inativo' ? 'Inativo' : 'Ativo'],
 
-        ['Categoria', material.categoria],
-
-        ['Fornecedor', material.fornecedor],
-
-        [
-          'Quantidade disponível',
-          `${material.quantidade ?? 0} ${material.unidade || ''}`
-        ],
-
-        [
-          'Stock mínimo',
-          `${material.stock_minimo ?? 0} ${material.unidade || ''}`
-        ],
-
-        ['Unidade de medida', material.unidade],
-
-        ['Estado', estado === 'disponivel'
-          ? 'Disponível'
-          : estado === 'baixo'
-            ? 'Stock baixo'
-            : estado === 'esgotado'
-              ? 'Esgotado'
-              : 'Inativo'
-        ],
-
-        ['Observações', material.observacoes]
+        ['Descrição', material.descricao]
 
       ];
 
@@ -1185,16 +1164,16 @@
 
       if (!confirm(mensagem)) return;
 
-      const dados = {
-        estado: novoEstado
-      };
-
-      console.log('Alteração do estado do material:', dados);
-
-      mostrar(
-        'erro',
-        'A alteração do estado será ligada à API.'
-      );
+      // INTEGRAÇÃO: PUT /materiais/:id { ativo }
+      pedidoApi('PUT', `/materiais/${materialAtual.id_material}`, {
+        ativo: novoEstado === 'ativo'
+      })
+        .then(async () => {
+          await carregarMateriais();
+          await abrirDetalhe(materialAtual.id_material);
+          mostrar('sucesso', novoEstado === 'ativo' ? 'Material ativado.' : 'Material desativado.');
+        })
+        .catch((erro) => mostrar('erro', erro.message));
 
     }
 

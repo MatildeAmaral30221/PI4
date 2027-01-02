@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notificações | Portal do Cliente | LCD</title>
+
+    <link rel="stylesheet" href="cliente.css">
+    <link rel="stylesheet" href="novo-trabalho.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
+    <link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Integração: pequenos estilos desta página */
+        .pagina-cliente { padding: 35px 45px; display: grid; gap: 25px; }
+        .lista-cliente { padding: 10px 25px; }
+        .lista-cliente .activity-item { align-items: flex-start; }
+        .lista-cliente .activity-item.por-ler { background: var(--dourado-claro); margin: 0 -25px; padding: 20px 25px; }
+        .lista-cliente .activity-text p { font-size: 13px; color: var(--cinzento); margin-top: 4px; }
+        .lista-cliente .activity-text .texto { font-size: 14px; line-height: 1.5; }
+        .mensagem-pagina { padding: 14px 18px; border-radius: 8px; font-size: 14px; }
+        .mensagem-pagina.sucesso { background: #e6f4ec; color: #2f8f5b; }
+        .mensagem-pagina.erro { background: #fbe9e7; color: #c0392b; }
+        .dados-perfil { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 25px; }
+        .dados-perfil small { display: block; font-size: 12px; color: var(--cinzento); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+        .dados-perfil b { font-size: 15px; }
+        .form-perfil { padding: 25px; display: grid; gap: 18px; max-width: 520px; }
+        @media (max-width: 760px) { .pagina-cliente { padding: 20px; } .dados-perfil { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
+
+        <p class="menu-title">Portal do cliente</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html" class="menu-item">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="novo-trabalho.html" class="menu-item">
+                <i data-lucide="plus"></i>
+                Novo trabalho
+            </a>
+
+            <a href="mensagens.html" class="menu-item">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="notificacoes.html" class="menu-item active">
+                <i data-lucide="bell"></i>
+                Notificações
+                <span class="notification-count" hidden>0</span>
+            </a>
+
+            <a href="perfil.html" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <i data-lucide="circle-help"></i>
+                <h3>Precisa de ajuda?</h3>
+                <p>A nossa equipa responde.</p>
+                <a href="../../index.html#contactos">Contactar</a>
+            </div>
+
+            <button class="logout-button" id="logout">
+                <i data-lucide="log-out"></i>
+                Terminar sessão
+            </button>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-label">Portal do cliente</p>
+                <h1>Notificações</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <button class="notification-button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="user-avatar" id="user-avatar">C</div>
+
+                <div class="user-info">
+                    <strong id="client-name">Cliente</strong>
+                    <span>Cliente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="pagina-cliente">
+
+            <div class="mensagem-pagina" id="mensagem-pagina" hidden></div>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Notificações</h3>
+                        <p>Avisos do laboratório sobre os seus trabalhos (novas notas, aceitação, conclusão…).</p>
+                    </div>
+                    <button class="view-all" id="marcar-todas" type="button" style="background:none;border:0;cursor:pointer">
+                        Marcar todas como lidas
+                        <i data-lucide="check-check"></i>
+                    </button>
+                </div>
+                <div class="lista-cliente" id="lista-notificacoes">
+                    <p class="empty-state">A carregar notificações...</p>
+                </div>
+            </section>
+
+        </section>
+
+    </main>
+
+    <script src="area-cliente.js"></script>
+
+    <script>
+        // ====================================================
+        // Sessão: só clientes podem estar nesta página
+        // ====================================================
+        const { pedido, terminarSessao, escapar, dataHora } = AreaCliente;
+
+        document.getElementById('logout').addEventListener('click', terminarSessao);
+
+        function mostrarMensagem(texto, tipo = 'sucesso') {
+            const caixa = document.getElementById('mensagem-pagina');
+            caixa.textContent = texto;
+            caixa.className = `mensagem-pagina ${tipo}`;
+            caixa.hidden = false;
+        }
+
+        async function iniciarSessao() {
+            if (!localStorage.getItem('token')) return terminarSessao();
+            const eu = await pedido('GET', '/auth/me');
+            if (eu.perfil !== 'cliente') return terminarSessao();
+
+            const nome = eu.nome || 'Cliente';
+            document.getElementById('client-name').textContent = nome;
+            document.getElementById('user-avatar').textContent =
+                nome.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+            return eu;
+        }
+
+        // ====================================================
+        // NOTIFICAÇÕES
+        //   GET   /notificacoes             → lista
+        //   PATCH /notificacoes/:id/lida    → marcar uma como lida
+        //   PATCH /notificacoes/lidas       → marcar todas
+        // ====================================================
+        async function carregarNotificacoes() {
+            const lista = document.getElementById('lista-notificacoes');
+            try {
+                const notificacoes = await pedido('GET', '/notificacoes');
+                if (!notificacoes.length) {
+                    lista.innerHTML = '<p class="empty-state">Ainda não tem notificações.</p>';
+                    return;
+                }
+                lista.innerHTML = notificacoes.map((n) => `
+                    <a class="activity-item ${n.lida ? '' : 'por-ler'}" href="#" data-id="${n.id_notificacao}" data-trabalho="${n.id_trabalho || ''}">
+                        <div class="activity-icon"><i data-lucide="${n.lida ? 'bell' : 'bell-dot'}"></i></div>
+                        <div class="activity-text">
+                            <strong>${escapar(n.mensagem)}</strong>
+                            <p>${dataHora(n.data_criacao)}${n.id_trabalho ? ` · Trabalho n.º ${n.id_trabalho}` : ''}</p>
+                        </div>
+                    </a>`).join('');
+                lucide.createIcons();
+
+                // Ao clicar: marca como lida e abre o trabalho
+                lista.querySelectorAll('[data-id]').forEach((item) => {
+                    item.addEventListener('click', async (evento) => {
+                        evento.preventDefault();
+                        try { await pedido('PATCH', `/notificacoes/${item.dataset.id}/lida`); } catch (e) { console.error(e); }
+                        window.location.href = item.dataset.trabalho
+                            ? `detalhes-trabalho.html?id=${item.dataset.trabalho}`
+                            : 'notificacoes.html';
+                    });
+                });
+            } catch (erro) {
+                lista.innerHTML = `<p class="empty-state">${escapar(erro.message)}</p>`;
+            }
+        }
+
+        document.getElementById('marcar-todas').addEventListener('click', async () => {
+            try {
+                await pedido('PATCH', '/notificacoes/lidas');
+                await carregarNotificacoes();
+                AreaCliente.atualizarContador();
+                mostrarMensagem('Todas as notificações foram marcadas como lidas.');
+            } catch (erro) {
+                mostrarMensagem(erro.message, 'erro');
+            }
+        });
+
+        iniciarSessao().then((eu) => eu && carregarNotificacoes()).catch((e) => mostrarMensagem(e.message, 'erro'));
+
+        lucide.createIcons();
+    </script>
+
+</body>
+</html>

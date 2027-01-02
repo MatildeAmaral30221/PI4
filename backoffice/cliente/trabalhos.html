@@ -15,6 +15,8 @@
 
     <link rel="stylesheet" href="cliente.css">
     <link rel="stylesheet" href="trabalhos.css">
+    <link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
+    <link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
 
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -270,7 +272,7 @@
 
                                 <th>Estado</th>
 
-                                <th>Data limite</th>
+                                <th id="ordenar-prazo" style="cursor:pointer" title="Clique para ordenar por data limite">Data limite ↑</th>
 
                                 <th>Ações</th>
 
@@ -315,6 +317,10 @@
 
 
     <!-- JAVASCRIPT -->
+
+    <!-- Integração: menu, notificações e atividade da área do cliente -->
+
+    <script src="area-cliente.js"></script>
 
     <script src="trabalhos.js"></script>
 

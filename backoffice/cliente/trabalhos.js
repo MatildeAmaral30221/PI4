@@ -534,9 +534,35 @@ function filtrarTrabalhos() {
 
     });
 
-    apresentarTrabalhos(resultados);
+    // Integração: ordenar por data limite (clicar em "Data limite")
+    apresentarTrabalhos(ordenarPorPrazo(resultados));
 
 }
+
+
+// =====================================
+// ORDENAR POR DATA LIMITE (integração)
+// Enunciado: "A listagem deverá permitir ordenar os trabalhos por data limite."
+// =====================================
+
+let ordemPrazo = 'asc';
+
+function ordenarPorPrazo(lista) {
+    return [...lista].sort((a, b) => {
+        if (!a.data_limite && !b.data_limite) return 0;
+        if (!a.data_limite) return 1;
+        if (!b.data_limite) return -1;
+        const diferenca = new Date(a.data_limite) - new Date(b.data_limite);
+        return ordemPrazo === 'asc' ? diferenca : -diferenca;
+    });
+}
+
+document.getElementById('ordenar-prazo').addEventListener('click', () => {
+    ordemPrazo = ordemPrazo === 'asc' ? 'desc' : 'asc';
+    document.getElementById('ordenar-prazo').textContent =
+        ordemPrazo === 'asc' ? 'Data limite ↑' : 'Data limite ↓';
+    filtrarTrabalhos();
+});
 
 
 // =====================================

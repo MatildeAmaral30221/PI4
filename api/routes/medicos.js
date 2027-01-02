@@ -20,6 +20,7 @@ async function medicoPertenceAoCliente(idMedico, idCliente) {
 //   Administrador e colaborador: todos os médicos
 //   Cliente: só os médicos associados a si
 //   ?pesquisa=texto filtra pelo nome
+//   ?id_cliente=2 (laboratório) mostra só os médicos desse cliente
 router.get('/', async (req, res) => {
   try {
     const { perfil, id_cliente } = req.utilizador;
@@ -36,6 +37,16 @@ router.get('/', async (req, res) => {
                 AND ($2::text IS NULL OR m.nome ILIKE $2)
               ORDER BY m.nome`;
       valores = [id_cliente, pesquisa];
+    } else if (req.query.id_cliente) {
+      // INTEGRAÇÃO: ?id_cliente=2 → só os médicos associados a esse cliente
+      //   (usado no formulário "Criar novo trabalho" do administrador)
+      sql = `SELECT m.*
+               FROM medico m
+               JOIN cliente_medico cm ON cm.id_medico = m.id_medico
+              WHERE cm.id_cliente = $1
+                AND ($2::text IS NULL OR m.nome ILIKE $2)
+              ORDER BY m.nome`;
+      valores = [req.query.id_cliente, pesquisa];
     } else {
       sql = `SELECT m.*
                FROM medico m
