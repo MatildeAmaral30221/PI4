@@ -2,12 +2,19 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'tema.dart';
+import 'detalhetrabalho.dart';
 
 class PaginaNotificacoes extends StatefulWidget {
-  const PaginaNotificacoes({super.key});
+  const PaginaNotificacoes({
+    super.key,
+    required this.colaborador,
+  });
+
+  final bool colaborador;
 
   @override
-  State<PaginaNotificacoes> createState() => _PaginaNotificacoesState();
+  State<PaginaNotificacoes> createState() =>
+      _PaginaNotificacoesState();
 }
 
 class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
@@ -28,20 +35,24 @@ class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
     });
 
     try {
-      // O cliente só recebe os trabalhos associados à sua conta.
       final respostaTrabalhos = await pedidoApi(
         'GET',
         '/trabalhos',
       );
 
-      final trabalhos = (respostaTrabalhos as List)
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
+      List<dynamic> trabalhos = [];
+
+      if (respostaTrabalhos is List) {
+        trabalhos = respostaTrabalhos;
+      } else if (respostaTrabalhos is Map &&
+          respostaTrabalhos['trabalhos'] is List) {
+        trabalhos = respostaTrabalhos['trabalhos'];
+      }
 
       final List<Map<String, dynamic>> resultado = [];
 
-      // Consultar as notas visíveis ao cliente de cada trabalho.
-      for (final trabalho in trabalhos) {
+      for (final item in trabalhos) {
+        final trabalho = Map<String, dynamic>.from(item);
         final idTrabalho = trabalho['id_trabalho'];
 
         if (idTrabalho == null) continue;
@@ -51,12 +62,18 @@ class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
           '/trabalhos/$idTrabalho/notas',
         );
 
-        final notas = (respostaNotas as List)
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
+        List<dynamic> notas = [];
 
-        for (final nota in notas) {
-          // A API já filtra as notas internas para os clientes.
+        if (respostaNotas is List) {
+          notas = respostaNotas;
+        } else if (respostaNotas is Map &&
+            respostaNotas['notas'] is List) {
+          notas = respostaNotas['notas'];
+        }
+
+        for (final itemNota in notas) {
+          final nota = Map<String, dynamic>.from(itemNota);
+
           resultado.add({
             ...nota,
             'id_trabalho': idTrabalho,
@@ -65,7 +82,6 @@ class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
         }
       }
 
-      // As notas mais recentes aparecem primeiro.
       resultado.sort((a, b) {
         final dataA = DateTime.tryParse(
               a['data_criacao']?.toString() ?? '',
@@ -113,7 +129,27 @@ class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
     return '$dia/$mes/$ano às $hora:$minuto';
   }
 
-  Widget _cartaoNotificacao(Map<String, dynamic> notificacao) {
+  void _abrirTrabalho(Map<String, dynamic> notificacao) {
+    final id = int.tryParse(
+      notificacao['id_trabalho']?.toString() ?? '',
+    );
+
+    if (id == null) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetalheTrabalho(
+          idTrabalho: id,
+          colaborador: widget.colaborador,
+        ),
+      ),
+    );
+  }
+
+  Widget _cartaoNotificacao(
+    Map<String, dynamic> notificacao,
+  ) {
     final idTrabalho = notificacao['id_trabalho'];
     final tipo = notificacao['tipo_trabalho'] ?? 'Trabalho';
     final conteudo = notificacao['conteudo'] ?? '';
@@ -159,7 +195,9 @@ class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Nova nota do laboratório',
+                      widget.colaborador
+                          ? 'Nova nota num trabalho'
+                          : 'Nova nota do laboratório',
                       style: const TextStyle(
                         color: Cores.texto,
                         fontSize: 15,
@@ -212,18 +250,32 @@ class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
                   ),
                 ),
               ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          Row(
+            children: [
               const Icon(
                 Icons.access_time,
                 size: 15,
                 color: Cores.secundaria,
               ),
               const SizedBox(width: 5),
-              Text(
-                _formatarData(data),
-                style: const TextStyle(
-                  color: Cores.secundaria,
-                  fontSize: 11,
+              Expanded(
+                child: Text(
+                  _formatarData(data),
+                  style: const TextStyle(
+                    color: Cores.secundaria,
+                    fontSize: 11,
+                  ),
                 ),
+              ),
+              TextButton.icon(
+                onPressed: () => _abrirTrabalho(notificacao),
+                icon: const Icon(Icons.visibility_outlined, size: 17),
+                label: const Text('Consultar trabalho'),
               ),
             ],
           ),
@@ -293,15 +345,15 @@ class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
                   child: _notificacoes.isEmpty
                       ? ListView(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          children: const [
-                            SizedBox(height: 110),
-                            Icon(
+                          children: [
+                            const SizedBox(height: 110),
+                            const Icon(
                               Icons.notifications_none,
                               size: 65,
                               color: Cores.secundaria,
                             ),
-                            SizedBox(height: 16),
-                            Text(
+                            const SizedBox(height: 16),
+                            const Text(
                               'Não tens notificações.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
@@ -310,12 +362,16 @@ class _PaginaNotificacoesState extends State<PaginaNotificacoes> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            SizedBox(height: 8),
+                            const SizedBox(height: 8),
                             Text(
-                              'Quando o laboratório adicionar notas '
-                              'aos teus trabalhos, elas aparecerão aqui.',
+                              widget.colaborador
+                                  ? 'Quando forem adicionadas notas aos '
+                                      'trabalhos que podes consultar, '
+                                      'aparecerão aqui.'
+                                  : 'Quando o laboratório adicionar notas '
+                                      'aos teus trabalhos, elas aparecerão aqui.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Cores.secundaria,
                                 fontSize: 13,
                               ),

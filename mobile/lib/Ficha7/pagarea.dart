@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'api.dart';
@@ -8,8 +9,6 @@ import 'pagenotificacoes.dart';
 
 // Ecrã principal depois do login, com o menu em baixo
 // (Início, Trabalhos, Alertas, Perfil).
-// O conteúdo de cada separador vai ser feito pelos colegas do grupo:
-// por agora cada um mostra só uma mensagem provisória.
 class PaginaArea extends StatefulWidget {
   const PaginaArea({super.key, required this.colaborador});
 
@@ -37,19 +36,26 @@ class _PaginaAreaState extends State<PaginaArea> {
   @override
   Widget build(BuildContext context) {
     final nome = Sessao.utilizador?['nome'] ?? '';
-    final area = widget.colaborador ? 'Área do colaborador' : 'Área do cliente';
+    final area =
+        widget.colaborador ? 'Área do colaborador' : 'Área do cliente';
 
     final List<Widget> separadores = <Widget>[
-      _Provisoria(titulo: 'Olá, $nome', subtitulo: area),
-      // Provisório: teste das fotografias e do encaminhamento (partes da Rute)
-      PaginaTrabalhos(colaborador: widget.colaborador),
-      widget.colaborador
-    ? const _Provisoria(
-        titulo: 'Alertas',
-        subtitulo: 'Página de notificações do cliente.',
-      )
-    : const PaginaNotificacoes(),
-      // Perfil: por agora só o nome e o botão de terminar sessão
+      _Provisoria(
+        titulo: 'Olá, $nome',
+        subtitulo: area,
+      ),
+
+      // Trabalhos: conteúdo diferente consoante o perfil.
+      PaginaTrabalhos(
+        colaborador: widget.colaborador,
+      ),
+
+      // Notificações: disponível para cliente e colaborador.
+      PaginaNotificacoes(
+        colaborador: widget.colaborador,
+      ),
+
+      // Perfil: por agora só o nome e o botão de terminar sessão.
       _Provisoria(
         titulo: 'Perfil',
         subtitulo: '$nome · $area',
@@ -61,25 +67,42 @@ class _PaginaAreaState extends State<PaginaArea> {
     ];
 
     return Scaffold(
-      body: SafeArea(child: separadores.elementAt(_selectedIndex)),
+      body: SafeArea(
+        child: separadores.elementAt(_selectedIndex),
+      ),
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Início'),
-          BottomNavigationBarItem(icon: Icon(Icons.description), label: 'Trabalhos'),
-          BottomNavigationBarItem(icon: Icon(Icons.notifications), label: 'Alertas'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Início',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.description),
+            label: 'Trabalhos',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.notifications),
+            label: 'Alertas',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Perfil',
+          ),
         ],
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
-        // As cores (preto e dourado) vêm do tema, em tema.dart
       ),
     );
   }
 }
 
-// Conteúdo provisório de um separador (logótipo, título, texto e um botão opcional)
+// Conteúdo provisório de um separador.
 class _Provisoria extends StatelessWidget {
-  const _Provisoria({required this.titulo, required this.subtitulo, this.botao});
+  const _Provisoria({
+    required this.titulo,
+    required this.subtitulo,
+    this.botao,
+  });
 
   final String titulo;
   final String subtitulo;
@@ -99,13 +122,19 @@ class _Provisoria extends StatelessWidget {
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 22, color: Cores.texto),
+              style: const TextStyle(
+                fontSize: 22,
+                color: Cores.texto,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               subtitulo,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: Cores.secundaria),
+              style: const TextStyle(
+                fontSize: 14,
+                color: Cores.secundaria,
+              ),
             ),
             if (botao != null) ...[
               const SizedBox(height: 32),
