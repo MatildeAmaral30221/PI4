@@ -1,42 +1,29 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Perfil | Portal do Cliente | LCD</title>
+    <title>Perfil | LCD</title>
 
-    <link rel="stylesheet" href="cliente.css">
-    <link rel="stylesheet" href="novo-trabalho.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/menu.css"> <!-- menu lateral igual em todas as áreas -->
-    <link rel="stylesheet" href="../css/paginas.css"> <!-- design igual em todas as áreas -->
+
+    <link rel="stylesheet" href="cliente.css">
+    <link rel="stylesheet" href="perfil.css">
 
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <style>
-        /* Integração: pequenos estilos desta página */
-        .pagina-cliente { padding: 35px 45px; display: grid; gap: 25px; }
-        .lista-cliente { padding: 10px 25px; }
-        .lista-cliente .activity-item { align-items: flex-start; }
-        .lista-cliente .activity-item.por-ler { background: var(--dourado-claro); margin: 0 -25px; padding: 20px 25px; }
-        .lista-cliente .activity-text p { font-size: 13px; color: var(--cinzento); margin-top: 4px; }
-        .lista-cliente .activity-text .texto { font-size: 14px; line-height: 1.5; }
-        .mensagem-pagina { padding: 14px 18px; border-radius: 8px; font-size: 14px; }
-        .mensagem-pagina.sucesso { background: #e6f4ec; color: #2f8f5b; }
-        .mensagem-pagina.erro { background: #fbe9e7; color: #c0392b; }
-        .dados-perfil { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 25px; }
-        .dados-perfil small { display: block; font-size: 12px; color: var(--cinzento); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-        .dados-perfil b { font-size: 15px; }
-        .form-perfil { padding: 25px; display: grid; gap: 18px; max-width: 520px; }
-        @media (max-width: 760px) { .pagina-cliente { padding: 20px; } .dados-perfil { grid-template-columns: 1fr; } }
-    </style>
 </head>
 
 <body>
 
     <!-- MENU LATERAL -->
+
     <aside class="sidebar">
 
         <div class="sidebar-logo">
@@ -71,7 +58,10 @@
             <a href="notificacoes.html" class="menu-item">
                 <i data-lucide="bell"></i>
                 Notificações
-                <span class="notification-count" hidden>0</span>
+
+                <span class="notification-count"
+                      id="notification-count"
+                      hidden>0</span>
             </a>
 
             <a href="perfil.html" class="menu-item active">
@@ -84,15 +74,25 @@
         <div class="sidebar-bottom">
 
             <div class="help-card">
+
                 <i data-lucide="circle-help"></i>
+
                 <h3>Precisa de ajuda?</h3>
+
                 <p>A nossa equipa responde.</p>
-                <a href="../../index.html#contactos">Contactar</a>
+
+                <a href="../../index.html#contactos">
+                    Contactar
+                </a>
+
             </div>
 
-            <button class="logout-button" id="logout">
+            <button type="button" class="logout-button" id="logout">
+
                 <i data-lucide="log-out"></i>
+
                 Terminar sessão
+
             </button>
 
         </div>
@@ -100,156 +100,505 @@
     </aside>
 
 
-
     <!-- ÁREA PRINCIPAL -->
+
     <main class="main-content">
+
+        <!-- CABEÇALHO -->
 
         <header class="topbar">
 
             <div>
+
                 <p class="topbar-label">Portal do cliente</p>
-                <h1>Perfil</h1>
+
+                <h1>O meu perfil</h1>
+
             </div>
 
             <div class="topbar-right">
 
-                <button class="notification-button" aria-label="Notificações">
+                <button type="button"
+                        class="notification-button"
+                        aria-label="Notificações"
+                        onclick="window.location.href='notificacoes.html'">
+
                     <i data-lucide="bell"></i>
+
+                    <span class="header-notification-count"
+                          id="header-notification-count"
+                          hidden>0</span>
+
                 </button>
 
                 <div class="user-avatar" id="user-avatar">C</div>
 
                 <div class="user-info">
+
                     <strong id="client-name">Cliente</strong>
+
                     <span>Cliente</span>
+
                 </div>
 
             </div>
 
         </header>
 
-        <section class="pagina-cliente">
 
-            <div class="mensagem-pagina" id="mensagem-pagina" hidden></div>
+        <!-- CONTEÚDO DO PERFIL -->
 
-            <section class="panel" style="min-height:0">
-                <div class="panel-header">
-                    <div>
-                        <h3>Dados da entidade</h3>
-                        <p>Para alterar estes dados, contacte o laboratório.</p>
-                    </div>
-                </div>
-                <div class="dados-perfil" id="dados-perfil">
-                    <p class="empty-state">A carregar...</p>
-                </div>
-            </section>
+        <section class="profile-page">
 
-            <section class="panel" style="min-height:0">
-                <div class="panel-header">
-                    <div>
-                        <h3>Alterar palavra-passe</h3>
-                        <p>A nova palavra-passe tem de ter pelo menos 8 caracteres.</p>
+            <div id="profile-message"
+                 class="profile-message"
+                 role="status"
+                 hidden>
+            </div>
+
+            <article class="profile-card">
+
+                <!-- CABEÇALHO PRETO -->
+
+                <div class="profile-banner">
+
+                    <div class="profile-identity">
+
+                        <div class="profile-avatar" id="profile-avatar">
+                            C
+                        </div>
+
+                        <div class="profile-identity-text">
+
+                            <p class="profile-label">
+                                Perfil do cliente
+                            </p>
+
+                            <h2 id="profile-name">Cliente</h2>
+
+                            <p class="profile-role">
+                                Cliente
+                            </p>
+
+                        </div>
+
                     </div>
-                </div>
-                <form class="form-perfil" id="form-password">
-                    <div class="form-field">
-                        <label for="password-atual">Palavra-passe atual</label>
-                        <input type="password" id="password-atual" required autocomplete="current-password">
-                    </div>
-                    <div class="form-field">
-                        <label for="password-nova">Nova palavra-passe</label>
-                        <input type="password" id="password-nova" required minlength="8" autocomplete="new-password">
-                    </div>
-                    <div class="form-field">
-                        <label for="password-confirmar">Confirmar nova palavra-passe</label>
-                        <input type="password" id="password-confirmar" required minlength="8" autocomplete="new-password">
-                    </div>
-                    <button class="new-work-button" type="submit">
-                        <i data-lucide="key-round"></i>
-                        Guardar palavra-passe
+
+                    <button type="button"
+                            class="change-password-button"
+                            id="open-password"
+                            disabled>
+
+                        Alterar palavra-passe
+
                     </button>
-                </form>
-            </section>
+
+                </div>
+
+
+                <!-- DADOS DO CLIENTE -->
+
+                <div class="profile-body">
+
+                    <div class="profile-data-grid">
+
+                        <div class="profile-data-item">
+
+                            <span>Nome do responsável</span>
+
+                            <strong id="profile-responsible">—</strong>
+
+                        </div>
+
+                        <div class="profile-data-item">
+
+                            <span>Clínica / Entidade</span>
+
+                            <strong id="profile-entity">—</strong>
+
+                        </div>
+
+                        <div class="profile-data-item">
+
+                            <span>NIF</span>
+
+                            <strong id="profile-nif">—</strong>
+
+                        </div>
+
+                        <div class="profile-data-item">
+
+                            <span>Telefone</span>
+
+                            <strong id="profile-phone">—</strong>
+
+                        </div>
+
+                        <div class="profile-data-item">
+
+                            <span>Email de contacto</span>
+
+                            <strong id="profile-email">—</strong>
+
+                        </div>
+
+                        <div class="profile-data-item">
+
+                            <span>Email de acesso</span>
+
+                            <strong id="profile-login-email">—</strong>
+
+                        </div>
+
+                        <div class="profile-data-item">
+
+                            <span>Estado da conta</span>
+
+                            <strong id="profile-status">—</strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="profile-footer">
+
+                        <p>
+                            Consulte e mantenha atualizados os dados da sua conta.
+                        </p>
+
+                        <button type="button"
+                                class="edit-profile-button"
+                                id="open-edit-profile"
+                                disabled>
+
+                            <i data-lucide="pencil"></i>
+
+                            Editar dados
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
 
         </section>
 
     </main>
 
-    <script src="area-cliente.js"></script>
+
+    <!-- POPUP ALTERAR PALAVRA-PASSE -->
+
+    <div class="profile-modal-overlay"
+         id="password-modal"
+         hidden>
+
+        <div class="profile-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="password-title">
+
+            <button type="button"
+                    class="profile-modal-close"
+                    id="close-password"
+                    aria-label="Fechar">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+            <h2 id="password-title">Alterar palavra-passe</h2>
+
+            <p>
+                Atualize a palavra-passe de acesso à sua conta.
+            </p>
+
+            <form id="password-form">
+
+                <div class="profile-form-field">
+
+                    <label for="current-password">
+                        Palavra-passe atual
+                    </label>
+
+                    <input type="password"
+                        id="current-password"
+                        autocomplete="current-password"
+                        required>
+
+                    <button type="button"
+                            id="forgot-password"
+                            class="forgot-password-link">
+
+                        Esqueceu-se da palavra-passe?
+
+                    </button>
+
+                </div>
+
+                <div class="profile-form-field">
+
+                    <label for="new-password">
+                        Nova palavra-passe
+                    </label>
+
+                    <input type="password"
+                           id="new-password"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required>
+
+                </div>
+
+                <div class="profile-form-field">
+
+                    <label for="confirm-password">
+                        Confirmar nova palavra-passe
+                    </label>
+
+                    <input type="password"
+                           id="confirm-password"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required>
+
+                </div>
+
+                <div id="password-message"
+                     class="profile-message"
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="profile-modal-actions">
+
+                    <button type="button"
+                            class="profile-cancel-button"
+                            id="cancel-password">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="profile-save-button">
+
+                        Guardar palavra-passe
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- POPUP RECUPERAR PALAVRA-PASSE -->
+
+    <div class="profile-modal-overlay"
+        id="recovery-modal"
+        hidden>
+
+        <div class="profile-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="recovery-title">
+
+            <button type="button"
+                    class="profile-modal-close"
+                    id="close-recovery"
+                    aria-label="Fechar">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+            <h2 id="recovery-title">Recuperar palavra-passe</h2>
+
+            <p>
+                Introduza o email associado à sua conta
+                para obter instruções de recuperação.
+            </p>
+
+            <form id="recovery-form">
+
+                <div class="profile-form-field">
+
+                    <label for="recovery-email">
+                        Email de acesso
+                    </label>
+
+                    <input type="email"
+                        id="recovery-email"
+                        required>
+
+                </div>
+
+                <div id="recovery-message"
+                    class="profile-message"
+                    role="status"
+                    hidden>
+                </div>
+
+                <div class="profile-modal-actions">
+
+                    <button type="submit"
+                            class="profile-save-button">
+
+                        Enviar instruções
+
+                    </button>
+
+                </div>
+
+                <button type="button"
+                        id="back-to-password"
+                        class="forgot-password-link">
+
+                    Voltar à alteração da palavra-passe
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- POPUP EDITAR DADOS -->
+
+    <div class="profile-modal-overlay"
+         id="edit-profile-modal"
+         hidden>
+
+        <div class="profile-modal edit-profile-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="edit-profile-title">
+
+            <button type="button"
+                    class="profile-modal-close"
+                    id="close-edit-profile"
+                    aria-label="Fechar">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+            <h2 id="edit-profile-title">Editar dados</h2>
+
+            <p>
+                Atualize os dados associados à sua conta.
+            </p>
+
+            <form id="edit-profile-form">
+
+                <div class="profile-form-grid">
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-responsible">
+                            Nome do responsável
+                        </label>
+
+                        <input type="text"
+                               id="edit-responsible"
+                               required>
+
+                    </div>
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-entity">
+                            Clínica / Entidade
+                        </label>
+
+                        <input type="text"
+                               id="edit-entity"
+                               required>
+
+                    </div>
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-nif">NIF</label>
+
+                        <input type="text"
+                            id="edit-nif"
+                            inputmode="numeric"
+                            maxlength="9"
+                            pattern="[0-9]{9}"
+                            readonly>
+
+                    </div>
+
+                    <div class="profile-form-field">
+
+                        <label for="edit-phone">Telefone</label>
+
+                        <input type="tel"
+                               id="edit-phone">
+
+                    </div>
+
+                    <div class="profile-form-field full-width">
+
+                        <label for="edit-email">
+                            Email de contacto
+                        </label>
+
+                        <input type="email"
+                               id="edit-email">
+
+                    </div>
+
+                </div>
+
+                <div id="edit-profile-message"
+                     class="profile-message"
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="profile-modal-actions">
+
+                    <button type="button"
+                            class="profile-cancel-button"
+                            id="cancel-edit-profile">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="profile-save-button">
+
+                        Guardar alterações
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="perfil.js"></script>
+    <script src="notificacoes-global.js"></script>
 
     <script>
-        // ====================================================
-        // Sessão: só clientes podem estar nesta página
-        // ====================================================
-        const { pedido, terminarSessao, escapar, dataHora } = AreaCliente;
-
-        document.getElementById('logout').addEventListener('click', terminarSessao);
-
-        function mostrarMensagem(texto, tipo = 'sucesso') {
-            const caixa = document.getElementById('mensagem-pagina');
-            caixa.textContent = texto;
-            caixa.className = `mensagem-pagina ${tipo}`;
-            caixa.hidden = false;
-        }
-
-        async function iniciarSessao() {
-            if (!localStorage.getItem('token')) return terminarSessao();
-            const eu = await pedido('GET', '/auth/me');
-            if (eu.perfil !== 'cliente') return terminarSessao();
-
-            const nome = eu.nome || 'Cliente';
-            document.getElementById('client-name').textContent = nome;
-            document.getElementById('user-avatar').textContent =
-                nome.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
-            return eu;
-        }
-
-        // ====================================================
-        // PERFIL
-        //   GET   /clientes/me                → dados da entidade
-        //   PATCH /utilizadores/me/password   → mudar a palavra-passe
-        // ====================================================
-        async function carregarPerfil() {
-            const caixa = document.getElementById('dados-perfil');
-            try {
-                const c = await pedido('GET', '/clientes/me');
-                const campos = [
-                    ['Nome da entidade', c.nome_entidade],
-                    ['NIF', c.nif],
-                    ['Telefone', c.telefone],
-                    ['Email de contacto', c.email],
-                    ['Email de acesso', c.email_login]
-                ];
-                caixa.innerHTML = campos.map(([nome, valor]) => `
-                    <div><small>${nome}</small><b>${escapar(valor || '—')}</b></div>`).join('');
-            } catch (erro) {
-                caixa.innerHTML = `<p class="empty-state">${escapar(erro.message)}</p>`;
-            }
-        }
-
-        document.getElementById('form-password').addEventListener('submit', async (evento) => {
-            evento.preventDefault();
-            const atual = document.getElementById('password-atual').value;
-            const nova = document.getElementById('password-nova').value;
-            if (nova !== document.getElementById('password-confirmar').value) {
-                return mostrarMensagem('A confirmação não é igual à nova palavra-passe.', 'erro');
-            }
-            try {
-                await pedido('PATCH', '/utilizadores/me/password', {
-                    password_atual: atual,
-                    password_nova: nova
-                });
-                evento.target.reset();
-                mostrarMensagem('Palavra-passe alterada com sucesso.');
-            } catch (erro) {
-                mostrarMensagem(erro.message, 'erro');
-            }
-        });
-
-        iniciarSessao().then((eu) => eu && carregarPerfil()).catch((e) => mostrarMensagem(e.message, 'erro'));
-
         lucide.createIcons();
     </script>
 
 </body>
+
 </html>

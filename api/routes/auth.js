@@ -4,7 +4,9 @@ const jwt = require('jsonwebtoken');
 const pool = require('../db');
 const { verificarToken } = require('../middleware/auth');
 const { validarConta, criarUtilizador } = require('../utils/utilizadores');
-
+const crypto = require('node:crypto');
+const { rateLimit } = require('express-rate-limit');
+const { enviarEmail } = require('../utils/email');
 const router = express.Router();
 
 // POST /auth/login
@@ -194,6 +196,347 @@ router.get('/me', verificarToken, async (req, res) => {
   } catch (erro) {
     res.status(500).json({ erro: erro.message });
   }
+});
+
+// ==========================================
+// PROTEÇÃO DOS PEDIDOS DE RECUPERAÇÃO
+// ==========================================
+
+const limiteRecuperacao = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        erro: 'Demasiadas tentativas. Tente novamente mais tarde.'
+    }
+});
+
+const limiteRedefinicao = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        erro: 'Demasiadas tentativas. Tente novamente mais tarde.'
+    }
+});
+
+
+// ==========================================
+// RECUPERAR PALAVRA-PASSE
+// ==========================================
+
+router.post('/recuperar-password', limiteRecuperacao, async (req, res) => {
+
+    const { email } = req.body || {};
+
+    const mensagem = {
+        mensagem: 'Se existir uma conta associada a este email, receberá instruções de recuperação.'
+    };
+
+    if (
+        typeof email !== 'string' ||
+        email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
+        return res.status(400).json({
+            erro: 'Introduza um email válido.'
+        });
+    }
+
+    let ligacao;
+
+    try {
+
+        const baseUrl = process.env.APP_BASE_URL;
+
+        if (!baseUrl) {
+            throw new Error('APP_BASE_URL não configurado.');
+        }
+
+        ligacao = await pool.connect();
+
+        await ligacao.query('BEGIN');
+
+        const { rows } = await ligacao.query(
+            `SELECT id_utilizador, email
+             FROM utilizador
+             WHERE LOWER(email) = LOWER($1)
+             AND ativo = true
+             FOR UPDATE`,
+            [email.trim()]
+        );
+
+        const utilizador = rows[0];
+
+        if (!utilizador) {
+            await ligacao.query('COMMIT');
+            return res.json(mensagem);
+        }
+
+        // Limitar pedidos por conta
+        const pedidos = await ligacao.query(
+            `SELECT COUNT(*) AS total
+             FROM recuperacao_password
+             WHERE id_utilizador = $1
+             AND data_criacao > NOW() - INTERVAL '15 minutes'`,
+            [utilizador.id_utilizador]
+        );
+
+        if (Number(pedidos.rows[0].total) >= 3) {
+            await ligacao.query('COMMIT');
+            return res.json(mensagem);
+        }
+
+        // Gerar um código seguro
+        const token = crypto.randomBytes(32).toString('hex');
+
+        const tokenHash = crypto
+            .createHash('sha256')
+            .update(token)
+            .digest('hex');
+
+        // Invalidar pedidos anteriores
+        await ligacao.query(
+            `UPDATE recuperacao_password
+             SET utilizado = true
+             WHERE id_utilizador = $1
+             AND utilizado = false`,
+            [utilizador.id_utilizador]
+        );
+
+        // Guardar apenas o hash do código
+        await ligacao.query(
+            `INSERT INTO recuperacao_password
+             (id_utilizador, token_hash, data_expiracao)
+             VALUES ($1, $2, NOW() + INTERVAL '30 minutes')`,
+            [utilizador.id_utilizador, tokenHash]
+        );
+
+        await ligacao.query('COMMIT');
+
+        ligacao.release();
+        ligacao = null;
+
+        const link = new URL(
+            'redefinir-password.html',
+            baseUrl
+        );
+
+        link.hash = `token=${token}`;
+
+        // Enviar o email de recuperação
+        await enviarEmail({
+            destinatario: utilizador.email,
+
+            assunto: 'Recuperação da palavra-passe | LCD',
+
+            conteudo: `
+                <div lang="pt-PT" style="
+                    font-family: Arial, sans-serif;
+                    max-width: 600px;
+                    margin: auto;
+                    padding: 30px;
+                    color: #252525;
+                ">
+
+                    <div style="
+                        background: #080808;
+                        color: white;
+                        padding: 25px;
+                        text-align: center;
+                        border-radius: 8px;
+                    ">
+                        <h2>Laboratório Catarina Domingos</h2>
+                    </div>
+
+                    <h2>Recuperação da palavra-passe</h2>
+
+                    <p>Recebemos um pedido para redefinir
+                    a palavra-passe da sua conta.</p>
+
+                    <p>Para definir uma nova palavra-passe,
+                    carregue no botão abaixo.</p>
+
+                    <div style="
+                        text-align: center;
+                        margin: 35px 0;
+                    ">
+                        <a href="${link.href}" style="
+                            background: #c5a500;
+                            color: #080808;
+                            padding: 15px 25px;
+                            text-decoration: none;
+                            border-radius: 6px;
+                            font-weight: bold;
+                        ">
+                            Redefinir palavra-passe
+                        </a>
+                    </div>
+
+                    <p>Este link é válido durante 30 minutos
+                    e só pode ser utilizado uma vez.</p>
+
+                    <p>Se não efetuou este pedido,
+                    ignore este email.</p>
+
+                    <hr>
+
+                    <p style="color: #777; font-size: 13px;">
+                        Laboratório Catarina Domingos
+                    </p>
+
+                </div>
+            `
+        });
+
+        return res.json(mensagem);
+
+    } catch (erro) {
+
+        if (ligacao) {
+            await ligacao.query('ROLLBACK').catch(() => {});
+        }
+
+        console.error('Erro na recuperação da palavra-passe.');
+
+        return res.json(mensagem);
+
+    } finally {
+
+        if (ligacao) {
+            ligacao.release();
+        }
+    }
+});
+
+
+// ==========================================
+// REDEFINIR PALAVRA-PASSE
+// ==========================================
+
+router.post('/redefinir-password', limiteRedefinicao, async (req, res) => {
+
+    const { token, password } = req.body || {};
+
+    if (
+        typeof token !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(token)
+    ) {
+        return res.status(400).json({
+            erro: 'Link inválido ou expirado.'
+        });
+    }
+
+    if (
+        typeof password !== 'string' ||
+        password.length < 8 ||
+        Buffer.byteLength(password, 'utf8') > 72
+    ) {
+        return res.status(400).json({
+            erro: 'A palavra-passe deve ter pelo menos 8 caracteres e não ultrapassar 72 bytes.'
+        });
+    }
+
+    let ligacao;
+
+    try {
+
+        const tokenHash = crypto
+            .createHash('sha256')
+            .update(token)
+            .digest('hex');
+
+        ligacao = await pool.connect();
+
+        await ligacao.query('BEGIN');
+
+        const resultado = await ligacao.query(
+            `SELECT u.id_utilizador
+             FROM utilizador u
+             INNER JOIN recuperacao_password r
+             ON r.id_utilizador = u.id_utilizador
+             WHERE r.token_hash = $1
+             AND r.utilizado = false
+             AND r.data_expiracao > NOW()
+             AND u.ativo = true
+             FOR UPDATE OF u`,
+            [tokenHash]
+        );
+
+        const pedido = resultado.rows[0];
+
+        if (!pedido) {
+
+            await ligacao.query('ROLLBACK');
+
+            return res.status(400).json({
+                erro: 'Link inválido ou expirado.'
+            });
+        }
+
+        // Consumir o código apenas uma vez
+        const consumo = await ligacao.query(
+            `UPDATE recuperacao_password
+             SET utilizado = true
+             WHERE token_hash = $1
+             AND utilizado = false
+             AND data_expiracao > NOW()
+             RETURNING id_recuperacao`,
+            [tokenHash]
+        );
+
+        if (consumo.rowCount !== 1) {
+
+            await ligacao.query('ROLLBACK');
+
+            return res.status(400).json({
+                erro: 'Link inválido ou expirado.'
+            });
+        }
+
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        await ligacao.query(
+            `UPDATE utilizador
+             SET password_hash = $1
+             WHERE id_utilizador = $2`,
+            [passwordHash, pedido.id_utilizador]
+        );
+
+        // Invalidar todos os outros pedidos
+        await ligacao.query(
+            `UPDATE recuperacao_password
+             SET utilizado = true
+             WHERE id_utilizador = $1`,
+            [pedido.id_utilizador]
+        );
+
+        await ligacao.query('COMMIT');
+
+        return res.json({
+            mensagem: 'Palavra-passe redefinida com sucesso!'
+        });
+
+    } catch (erro) {
+
+        if (ligacao) {
+            await ligacao.query('ROLLBACK').catch(() => {});
+        }
+
+        console.error('Erro ao redefinir palavra-passe.');
+
+        return res.status(500).json({
+            erro: 'Não foi possível redefinir a palavra-passe.'
+        });
+
+    } finally {
+
+        if (ligacao) {
+            ligacao.release();
+        }
+    }
 });
 
 module.exports = router;

@@ -10,7 +10,8 @@ router.use(verificarToken);
 // Cada cliente tem uma conta de utilizador com perfil "cliente" para entrar na plataforma.
 
 const CAMPOS = `c.id_cliente, c.id_utilizador, c.nome_entidade, c.nif, c.telefone, c.email,
-                c.cliente_predefinido, c.ativo, u.email AS email_login`;
+                c.cliente_predefinido, c.ativo, u.email AS email_login,
+                u.nome AS nome_responsavel`;
 
 function nifValido(nif) {
   return /^\d{9}$/.test(String(nif || ''));
@@ -108,6 +109,152 @@ router.post('/', exigirPerfil('administrador'), async (req, res) => {
   } finally {
     ligacao.release();
   }
+});
+
+// PUT /clientes/me — editar os próprios dados
+router.put('/me', exigirPerfil('cliente'), async (req, res) => {
+
+  const { nome, nome_entidade, telefone, email } = req.body;
+
+  // Validar o nome do responsável
+  if (
+    typeof nome !== 'string' ||
+    !nome.trim() ||
+    !/^[\p{L}\p{M}\s.'’\-]+$/u.test(nome.trim())
+  ) {
+    return res.status(400).json({
+      erro: 'Introduza um nome de responsável válido.'
+    });
+  }
+
+  // Validar o nome da entidade
+  if (
+    typeof nome_entidade !== 'string' ||
+    !nome_entidade.trim() ||
+    !/^[\p{L}\p{M}\s.'’\-]+$/u.test(nome_entidade.trim())
+  ) {
+    return res.status(400).json({
+      erro: 'Introduza um nome de entidade válido.'
+    });
+  }
+
+  // Validar o telefone
+  if (
+    typeof telefone !== 'string' ||
+    (telefone.trim() && !/^\+?[0-9\s()-]{9,20}$/.test(telefone.trim()))
+  ) {
+    return res.status(400).json({
+      erro: 'Introduza um número de telefone válido.'
+    });
+  }
+
+  // Validar o email de contacto
+  if (
+    typeof email !== 'string' ||
+    (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+  ) {
+    return res.status(400).json({
+      erro: 'Introduza um email de contacto válido.'
+    });
+  }
+
+  if (
+    nome.trim().length > 150 ||
+    nome_entidade.trim().length > 150 ||
+    email.trim().length > 254
+  ) {
+    return res.status(400).json({
+      erro: 'Um dos campos excede o tamanho permitido.'
+    });
+  }
+
+  let ligacao;
+
+  try {
+
+    ligacao = await pool.connect();
+
+    await ligacao.query('BEGIN');
+
+    // Atualizar apenas a conta do utilizador autenticado
+    const utilizador = await ligacao.query(
+      `UPDATE utilizador
+          SET nome = $1
+        WHERE id_utilizador = $2
+          AND perfil = 'cliente'
+          AND ativo = true
+        RETURNING id_utilizador`,
+      [
+        nome.trim(),
+        req.utilizador.id_utilizador
+      ]
+    );
+
+    if (!utilizador.rows[0]) {
+
+      await ligacao.query('ROLLBACK');
+
+      return res.status(403).json({
+        erro: 'Conta indisponível.'
+      });
+
+    }
+
+    // Atualizar apenas a entidade do próprio cliente
+    const cliente = await ligacao.query(
+      `UPDATE cliente
+          SET nome_entidade = $1,
+              telefone = $2,
+              email = $3
+        WHERE id_cliente = $4
+          AND id_utilizador = $5
+          AND ativo = true
+        RETURNING id_cliente`,
+      [
+        nome_entidade.trim(),
+        telefone.trim() || null,
+        email.trim().toLowerCase() || null,
+        req.utilizador.id_cliente,
+        req.utilizador.id_utilizador
+      ]
+    );
+
+    if (!cliente.rows[0]) {
+
+      await ligacao.query('ROLLBACK');
+
+      return res.status(404).json({
+        erro: 'Cliente não encontrado ou inativo.'
+      });
+
+    }
+
+    await ligacao.query('COMMIT');
+
+    res.json({
+      mensagem: 'Dados atualizados com sucesso!'
+    });
+
+  } catch (erro) {
+
+    if (ligacao) {
+      await ligacao.query('ROLLBACK');
+    }
+
+    console.error('Erro ao atualizar perfil:', erro);
+
+    res.status(500).json({
+      erro: 'Não foi possível atualizar os dados.'
+    });
+
+  } finally {
+
+    if (ligacao) {
+      ligacao.release();
+    }
+
+  }
+
 });
 
 // PUT /clientes/:id — editar dados da entidade (só administrador)

@@ -324,16 +324,78 @@ if (backToLogin) {
 
 if (recoveryForm) {
 
-    recoveryForm.addEventListener('submit', (event) => {
+    recoveryForm.addEventListener('submit', async (event) => {
 
         event.preventDefault();
 
-        const email = document.getElementById('recovery-email').value.trim();
+        const email = document
+            .getElementById('recovery-email')
+            .value.trim();
 
-        // A API não envia emails: a palavra-passe é redefinida pelo administrador
-        recoveryMessage.textContent =
-            'Para recuperar o acesso da conta ' + email +
-            ', contacte o laboratório. O administrador irá definir uma nova palavra-passe.';
+        const botao = recoveryForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        recoveryMessage.textContent = '';
+
+        if (!email) {
+
+            recoveryMessage.style.color = '#c0392b';
+            recoveryMessage.textContent = 'Introduza o seu email.';
+
+            return;
+
+        }
+
+        botao.disabled = true;
+        botao.textContent = 'A enviar...';
+
+        try {
+
+            const resposta = await fetch(
+                'http://localhost:3000/auth/recuperar-password',
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({ email })
+                }
+            );
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+
+                throw new Error(
+                    dados.erro ||
+                    'Não foi possível enviar o pedido.'
+                );
+
+            }
+
+            recoveryMessage.style.color = '#287d3c';
+
+            recoveryMessage.textContent =
+                'Se o email estiver associado a uma conta, receberá um link para redefinir a sua palavra-passe. Verifique também a pasta de spam.';
+
+        } catch (erro) {
+
+            recoveryMessage.style.color = '#c0392b';
+
+            recoveryMessage.textContent =
+                erro.message === 'Failed to fetch'
+                    ? 'Não foi possível contactar o servidor.'
+                    : erro.message;
+
+        } finally {
+
+            botao.disabled = false;
+            botao.textContent = 'Enviar instruções';
+
+        }
 
     });
 
