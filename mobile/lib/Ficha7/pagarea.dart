@@ -4,6 +4,7 @@ import 'api.dart';
 import 'tema.dart';
 import 'widgets.dart';
 import 'pagtrabalhos.dart';
+import 'pagenotificacoes.dart';
 
 // Ecrã principal depois do login, com o menu em baixo
 // (Início, Trabalhos, Alertas, Perfil).
@@ -42,7 +43,12 @@ class _PaginaAreaState extends State<PaginaArea> {
       _Provisoria(titulo: 'Olá, $nome', subtitulo: area),
       // Provisório: teste das fotografias e do encaminhamento (partes da Rute)
       PaginaTrabalhos(colaborador: widget.colaborador),
-      const _Provisoria(titulo: 'Alertas', subtitulo: 'Página em construção.'),
+      widget.colaborador
+    ? const _Provisoria(
+        titulo: 'Alertas',
+        subtitulo: 'Página de notificações do cliente.',
+      )
+    : const PaginaNotificacoes(),
       // Perfil: por agora só o nome e o botão de terminar sessão
       _Provisoria(
         titulo: 'Perfil',

@@ -5,7 +5,10 @@ import 'tema.dart';
 import 'detalhetrabalho.dart';
 
 class PaginaTrabalhos extends StatefulWidget {
-  const PaginaTrabalhos({super.key, required this.colaborador});
+  const PaginaTrabalhos({
+    super.key,
+    required this.colaborador,
+  });
 
   final bool colaborador;
 
@@ -15,6 +18,8 @@ class PaginaTrabalhos extends StatefulWidget {
 
 class _PaginaTrabalhosState extends State<PaginaTrabalhos> {
   List<dynamic> _trabalhos = [];
+  List<dynamic> _disponiveis = [];
+
   bool _aCarregar = true;
   String? _erro;
 
@@ -33,17 +38,35 @@ class _PaginaTrabalhosState extends State<PaginaTrabalhos> {
     try {
       final resposta = await pedidoApi('GET', '/trabalhos');
 
+      List<dynamic> trabalhos = [];
+
+      if (resposta is List) {
+        trabalhos = resposta;
+      } else if (resposta is Map && resposta['trabalhos'] is List) {
+        trabalhos = resposta['trabalhos'];
+      }
+
+      List<dynamic> disponiveis = [];
+
+      if (widget.colaborador) {
+        final respostaDisponiveis = await pedidoApi(
+          'GET',
+          '/trabalhos?estado=disponivel',
+        );
+
+        if (respostaDisponiveis is List) {
+          disponiveis = respostaDisponiveis;
+        } else if (respostaDisponiveis is Map &&
+            respostaDisponiveis['trabalhos'] is List) {
+          disponiveis = respostaDisponiveis['trabalhos'];
+        }
+      }
+
       if (!mounted) return;
 
       setState(() {
-        if (resposta is List) {
-          _trabalhos = resposta;
-        } else if (resposta is Map && resposta['trabalhos'] is List) {
-          _trabalhos = resposta['trabalhos'];
-        } else {
-          _trabalhos = [];
-        }
-
+        _trabalhos = trabalhos;
+        _disponiveis = disponiveis;
         _aCarregar = false;
       });
     } catch (e) {
@@ -94,22 +117,18 @@ class _PaginaTrabalhosState extends State<PaginaTrabalhos> {
     }
   }
 
-  // Utiliza o campo de estado devolvido pela API.
   String _obterEstado(Map<String, dynamic> trabalho) {
     return (trabalho['estado_trabalho'] ?? 'Por definir').toString();
   }
 
-  // Identifica o trabalho através do seu ID.
   String _obterId(Map<String, dynamic> trabalho) {
     return (trabalho['id_trabalho'] ?? trabalho['id'] ?? '?').toString();
   }
 
-  // Utiliza o tipo de trabalho devolvido pela API.
   String _obterTitulo(Map<String, dynamic> trabalho) {
     return (trabalho['tipo_trabalho'] ?? 'Trabalho').toString();
   }
 
-  // Abre a página de detalhes do trabalho.
   void _abrirDetalhe(Map<String, dynamic> trabalho) {
     final id = int.tryParse(_obterId(trabalho));
 
@@ -130,7 +149,7 @@ class _PaginaTrabalhosState extends State<PaginaTrabalhos> {
           colaborador: widget.colaborador,
         ),
       ),
-    );
+    ).then((_) => _carregarTrabalhos());
   }
 
   Widget _cartaoTrabalho(Map<String, dynamic> trabalho) {
@@ -207,6 +226,58 @@ class _PaginaTrabalhosState extends State<PaginaTrabalhos> {
     );
   }
 
+  Widget _secao(
+    String titulo,
+    IconData icone,
+    List<dynamic> trabalhos,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icone, color: Cores.primaria),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                titulo,
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                  color: Cores.texto,
+                ),
+              ),
+            ),
+            Text(
+              '${trabalhos.length}',
+              style: const TextStyle(
+                color: Cores.secundaria,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        if (trabalhos.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 20),
+            child: Text(
+              'Não existem trabalhos nesta secção.',
+              style: TextStyle(color: Cores.secundaria),
+            ),
+          )
+        else
+          ...trabalhos.map((item) {
+            final trabalho = Map<String, dynamic>.from(item);
+            return _cartaoTrabalho(trabalho);
+          }),
+
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
@@ -215,9 +286,9 @@ class _PaginaTrabalhosState extends State<PaginaTrabalhos> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
+          Text(
             'Trabalhos',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w600,
               color: Cores.texto,
@@ -265,26 +336,30 @@ class _PaginaTrabalhosState extends State<PaginaTrabalhos> {
                 ],
               ),
             )
-          else if (_trabalhos.isEmpty)
+          else if (widget.colaborador) ...[
+            _secao(
+              'Trabalhos disponíveis',
+              Icons.work_outline,
+              _disponiveis,
+            ),
+            const Divider(),
+            const SizedBox(height: 16),
+            _secao(
+              'Os meus trabalhos',
+              Icons.assignment_outlined,
+              _trabalhos.where((item) {
+                final trabalho = Map<String, dynamic>.from(item);
+                return _obterEstado(trabalho).toLowerCase() !=
+                    'disponivel';
+              }).toList(),
+            ),
+          ] else if (_trabalhos.isEmpty)
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(30),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.work_outline,
-                      size: 48,
-                      color: Cores.secundaria,
-                    ),
-                    SizedBox(height: 12),
-                    Text(
-                      'Não existem trabalhos para apresentar.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Cores.secundaria,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'Não existem trabalhos para apresentar.',
+                  textAlign: TextAlign.center,
                 ),
               ),
             )
