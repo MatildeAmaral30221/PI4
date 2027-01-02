@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mensagens | LCD</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="cliente.css">
+    <link rel="stylesheet" href="mensagens.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
+
+        <p class="menu-title">Portal do cliente</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html" class="menu-item">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="novo-trabalho.html" class="menu-item">
+                <i data-lucide="plus"></i>
+                Novo trabalho
+            </a>
+
+            <a href="mensagens.html" class="menu-item active">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="notificacoes.html" class="menu-item">
+                <i data-lucide="bell"></i>
+                Notificações
+                <span class="notification-count" id="notification-count" hidden>0</span>
+            </a>
+
+            <a href="perfil.html" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <i data-lucide="circle-help"></i>
+                <h3>Precisa de ajuda?</h3>
+                <p>A nossa equipa responde.</p>
+                <a href="../../index.html#contactos">Contactar</a>
+            </div>
+
+            <button type="button" class="logout-button" id="logout">
+                <i data-lucide="log-out"></i>
+                Terminar sessão
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ÁREA PRINCIPAL -->
+
+    <main class="main-content">
+
+        <!-- CABEÇALHO -->
+
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-label">Portal do cliente</p>
+                <h1>Mensagens</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <button type="button"
+                        class="notification-button"
+                        aria-label="Notificações"
+                        onclick="window.location.href='notificacoes.html'">
+
+                    <i data-lucide="bell"></i>
+
+                    <span class="header-notification-count"
+                        id="header-notification-count"
+                        hidden>0</span>
+
+                </button>
+
+                <div class="user-avatar" id="user-avatar">C</div>
+
+                <div class="user-info">
+                    <strong id="client-name">Cliente</strong>
+                    <span>Cliente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PÁGINA DE MENSAGENS -->
+
+        <section class="messages-page">
+
+            <div class="messages-heading">
+                <h2>Fale connosco</h2>
+
+                <p>
+                    Envie-nos uma mensagem. A nossa equipa
+                    terá todo o gosto em ajudar.
+                </p>
+            </div>
+
+
+            <!-- FORMULÁRIO -->
+
+            <section class="message-panel">
+
+                <div class="message-panel-header">
+
+                    <div class="message-icon">
+                        <i data-lucide="send"></i>
+                    </div>
+
+                    <div>
+                        <h3>Enviar mensagem</h3>
+                        <p>Preencha os campos abaixo para contactar o laboratório.</p>
+                    </div>
+
+                </div>
+
+                <form id="message-form">
+
+                    <div class="message-form-grid">
+
+                        <div class="message-field">
+                            <label for="message-name">Nome</label>
+
+                            <input type="text"
+                                id="message-name"
+                                name="nome"
+                                placeholder="O seu nome"
+                                maxlength="150"
+                                required>
+                        </div>
+
+                        <div class="message-field">
+                            <label for="message-email">Email</label>
+
+                            <input type="email"
+                                id="message-email"
+                                name="email"
+                                placeholder="O seu email"
+                                maxlength="254"
+                                required>
+                        </div>
+
+                        <div class="message-field full-width">
+                            <label for="message-subject">Assunto</label>
+
+                            <input type="text"
+                                   id="message-subject"
+                                   name="assunto"
+                                   placeholder="Assunto da mensagem"
+                                   maxlength="150"
+                                   required>
+                        </div>
+
+                        <div class="message-field full-width">
+                            <label for="message-content">Mensagem</label>
+
+                            <textarea id="message-content"
+                                      name="mensagem"
+                                      rows="6"
+                                      maxlength="3000"
+                                      placeholder="Escreva aqui a sua mensagem..."
+                                      required></textarea>
+
+                            <span class="character-count">
+                                <span id="character-count">0</span>/3000 caracteres
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div id="message-feedback"
+                         class="message-feedback"
+                         role="status"
+                         hidden>
+                    </div>
+
+                    <div class="message-form-footer">
+
+                        <p>
+                            <i data-lucide="info"></i>
+                            A nossa equipa responderá assim que possível.
+                        </p>
+
+                        <button type="submit"
+                                class="send-message-button"
+                                id="send-message-button">
+
+                            <i data-lucide="send"></i>
+                            Enviar mensagem
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- HISTÓRICO -->
+
+            <section class="message-panel history-panel">
+
+                <div class="history-header">
+
+                    <div>
+                        <h3>Mensagens enviadas</h3>
+                        <p>Consulte o histórico das suas mensagens.</p>
+                    </div>
+
+                    <span id="messages-total">0 mensagens</span>
+
+                </div>
+
+                <div id="messages-feedback"
+                     class="message-feedback"
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="messages-list" id="messages-list">
+
+                    <div class="messages-loading">
+                        A carregar mensagens...
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+
+    <script src="mensagens.js"></script>
+    <script src="notificacoes-global.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+</html>

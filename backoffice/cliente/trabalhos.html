@@ -50,15 +50,15 @@
                 Novo trabalho
             </a>
 
-            <a href="#" class="menu-item">
+            <a href="mensagens.html" class="menu-item">
                 <i data-lucide="mail"></i>
                 Mensagens
             </a>
 
-            <a href="#" class="menu-item">
+            <a href="notificacoes.html" class="menu-item">
                 <i data-lucide="bell"></i>
                 Notificações
-                <span class="notification-count" hidden>0</span>
+                <span class="notification-count" id="notification-count" hidden>0</span>
             </a>
 
             <a href="#" class="menu-item">
@@ -118,9 +118,14 @@
 
                 <button type="button"
                         class="notification-button"
-                        aria-label="Notificações">
+                        aria-label="Notificações"
+                        onclick="window.location.href='notificacoes.html'">
 
                     <i data-lucide="bell"></i>
+
+                    <span class="header-notification-count"
+                        id="header-notification-count"
+                        hidden>0</span>
 
                 </button>
 
@@ -317,6 +322,7 @@
     <!-- JAVASCRIPT -->
 
     <script src="trabalhos.js"></script>
+    <script src="notificacoes-global.js"></script>
 
     <script>
         lucide.createIcons();

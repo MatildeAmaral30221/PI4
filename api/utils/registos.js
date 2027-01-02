@@ -22,6 +22,7 @@ const TIPO_NOTIFICACAO = {
   TRABALHO_STANDBY: 'trabalho_standby',
   TRABALHO_ENCAMINHADO: 'trabalho_encaminhado',
   DATA_LIMITE_ALTERADA: 'data_limite_alterada',
+  MENSAGEM_RESPONDIDA: 'mensagem_respondida',
   OUTRO: 'outro'
 };
 
@@ -33,12 +34,27 @@ async function registarHistorico(ligacao, { idTrabalho, idUtilizador, acao, desc
   );
 }
 
-async function notificar(ligacao, { idUtilizador, idTrabalho, tipo, mensagem }) {
-  if (!idUtilizador) return; // sem destinatário (ex.: cliente sem conta), não há notificação
+async function notificar(ligacao, {
+  idUtilizador,
+  idTrabalho,
+  idMensagem,
+  tipo,
+  mensagem
+}) {
+
+  if (!idUtilizador) return;
+
   await ligacao.query(
-    `INSERT INTO notificacao (id_utilizador, id_trabalho, tipo, mensagem)
-     VALUES ($1, $2, $3, $4)`,
-    [idUtilizador, idTrabalho || null, tipo, mensagem]
+    `INSERT INTO notificacao
+      (id_utilizador, id_trabalho, id_mensagem, tipo, mensagem)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [
+      idUtilizador,
+      idTrabalho || null,
+      idMensagem || null,
+      tipo,
+      mensagem
+    ]
   );
 }
 

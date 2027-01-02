@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notificações | LCD</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="cliente.css">
+    <link rel="stylesheet" href="notificacoes.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body>
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <img src="../../imagens/logo final_transparentev2.png"
+                 alt="Laboratório Catarina Domingos">
+        </div>
+
+        <p class="menu-title">Portal do cliente</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html" class="menu-item">
+                <i data-lucide="house"></i>
+                Dashboard
+            </a>
+
+            <a href="trabalhos.html" class="menu-item">
+                <i data-lucide="file-text"></i>
+                Trabalhos
+            </a>
+
+            <a href="novo-trabalho.html" class="menu-item">
+                <i data-lucide="plus"></i>
+                Novo trabalho
+            </a>
+
+            <a href="mensagens.html" class="menu-item">
+                <i data-lucide="mail"></i>
+                Mensagens
+            </a>
+
+            <a href="notificacoes.html" class="menu-item active">
+                <i data-lucide="bell"></i>
+                Notificações
+                <span class="notification-count" id="notification-count" hidden>0</span>
+            </a>
+
+            <a href="perfil.html" class="menu-item">
+                <i data-lucide="user-round"></i>
+                Perfil
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+
+                <i data-lucide="circle-help"></i>
+
+                <h3>Precisa de ajuda?</h3>
+
+                <p>A nossa equipa responde.</p>
+
+                <a href="../../index.html#contactos">
+                    Contactar
+                </a>
+
+            </div>
+
+            <button type="button" class="logout-button" id="logout">
+
+                <i data-lucide="log-out"></i>
+
+                Terminar sessão
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ÁREA PRINCIPAL -->
+
+    <main class="main-content">
+
+        <!-- CABEÇALHO -->
+
+        <header class="topbar">
+
+            <div>
+
+                <p class="topbar-label">Portal do cliente</p>
+
+                <h1>Notificações</h1>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <button type="button"
+                        class="notification-button"
+                        aria-label="Notificações">
+
+                    <i data-lucide="bell"></i>
+
+                    <span class="header-notification-count"
+                        id="header-notification-count"
+                        hidden>0</span>
+
+                </button>
+
+                <div class="user-avatar" id="user-avatar">
+                    C
+                </div>
+
+                <div class="user-info">
+
+                    <strong id="client-name">Cliente</strong>
+
+                    <span>Cliente</span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTEÚDO -->
+
+        <section class="notifications-page">
+
+            <!-- INTRODUÇÃO -->
+
+            <div class="notifications-heading">
+
+                <div>
+
+                    <h2>As minhas notificações</h2>
+
+                    <p>
+                        Acompanhe as novidades e atualizações
+                        dos seus trabalhos.
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        id="mark-all-read"
+                        class="mark-all-button">
+
+                    <i data-lucide="check-check"></i>
+
+                    Marcar todas como lidas
+
+                </button>
+
+            </div>
+
+
+            <!-- ESTATÍSTICAS -->
+
+            <div class="notification-summary">
+
+                <article class="summary-card">
+
+                    <div class="summary-icon">
+                        <i data-lucide="bell"></i>
+                    </div>
+
+                    <div>
+
+                        <strong id="total-notifications">0</strong>
+
+                        <p>Total de notificações</p>
+
+                    </div>
+
+                </article>
+
+
+                <article class="summary-card">
+
+                    <div class="summary-icon unread-icon">
+                        <i data-lucide="bell-ring"></i>
+                    </div>
+
+                    <div>
+
+                        <strong id="unread-notifications">0</strong>
+
+                        <p>Por ler</p>
+
+                    </div>
+
+                </article>
+
+
+                <article class="summary-card">
+
+                    <div class="summary-icon read-icon">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+
+                    <div>
+
+                        <strong id="read-notifications">0</strong>
+
+                        <p>Lidas</p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- LISTAGEM -->
+
+            <div class="notifications-card">
+
+                <div class="notifications-toolbar">
+
+                    <div>
+
+                        <h3>Atividade recente</h3>
+
+                        <p>Consulte todas as atualizações do laboratório.</p>
+
+                    </div>
+
+                    <select id="notification-filter"
+                            aria-label="Filtrar notificações">
+
+                        <option value="todas">Todas</option>
+
+                        <option value="por_ler">Por ler</option>
+
+                        <option value="lidas">Lidas</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- MENSAGEM DE ESTADO -->
+
+                <div id="notifications-message"
+                     class="notifications-message"
+                     role="status"
+                     hidden>
+
+                </div>
+
+
+                <!-- LISTA -->
+
+                <div class="notifications-list"
+                     id="notifications-list">
+
+                    <div class="notifications-loading">
+
+                        <i data-lucide="loader-circle"></i>
+
+                        A carregar notificações...
+
+                    </div>
+
+                </div>
+
+
+                <!-- RODAPÉ -->
+
+                <div class="notifications-footer">
+
+                    <span id="notifications-count">
+                        A carregar notificações...
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="notificacoes.js"></script>
+    <script src="notificacoes-global.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>

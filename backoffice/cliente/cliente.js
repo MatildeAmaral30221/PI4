@@ -61,8 +61,22 @@ async function verificarSessao() {
             return;
         }
 
-        apresentarCliente(utilizador);
+        const respostaCliente = await fetch(`${API_URL}/clientes/me`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!respostaCliente.ok) {
+            throw new Error('Não foi possível carregar os dados do cliente.');
+        }
+
+        const cliente = await respostaCliente.json();
+
+        apresentarCliente(cliente);
+
         await carregarTrabalhos();
+        await carregarAtividade();
 
     } catch (erro) {
 
@@ -81,14 +95,11 @@ async function verificarSessao() {
 // 4. APRESENTAR DADOS DO CLIENTE
 // =====================================
 
-function apresentarCliente(utilizador) {
+function apresentarCliente(cliente) {
 
-    const nome = utilizador.nome || 'Cliente';
+    const nome = cliente.nome_entidade || 'Cliente';
 
     document.getElementById('client-name').textContent = nome;
-
-    document.getElementById('welcome-name').textContent =
-        `Olá, ${nome}`;
 
     const iniciais = nome
         .trim()
@@ -287,8 +298,159 @@ function apresentarTrabalhosRecentes(trabalhos) {
 }
 
 // =====================================
-// 11. INICIALIZAR DASHBOARD
+// 11. CARREGAR ATIVIDADE RECENTE
 // =====================================
 
+async function carregarAtividade() {
+
+    const lista = document.getElementById('activity-list');
+
+    try {
+
+        const resposta = await fetch(
+            `${API_URL}/notificacoes?limite=5`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!resposta.ok) {
+            throw new Error('Não foi possível carregar a atividade.');
+        }
+
+        const notificacoes = await resposta.json();
+
+        lista.replaceChildren();
+
+        if (!notificacoes.length) {
+
+            const vazio = document.createElement('p');
+
+            vazio.className = 'empty-state';
+            vazio.textContent = 'Ainda não existem atualizações.';
+
+            lista.appendChild(vazio);
+
+            return;
+        }
+
+        const tipos = {
+
+            mensagem_respondida: {
+                titulo: 'Mensagem respondida',
+                icone: 'message-circle'
+            },
+
+            trabalho_aceite: {
+                titulo: 'Trabalho aceite',
+                icone: 'check-circle'
+            },
+
+            trabalho_finalizado: {
+                titulo: 'Trabalho concluído',
+                icone: 'package-check'
+            },
+
+            trabalho_standby: {
+                titulo: 'Trabalho em espera',
+                icone: 'pause-circle'
+            },
+
+            trabalho_encaminhado: {
+                titulo: 'Trabalho encaminhado',
+                icone: 'arrow-right-circle'
+            },
+
+            data_limite_alterada: {
+                titulo: 'Data limite alterada',
+                icone: 'calendar-clock'
+            },
+
+            nota_cliente: {
+                titulo: 'Nova nota do laboratório',
+                icone: 'file-text'
+            }
+
+        };
+
+        notificacoes.forEach(notificacao => {
+
+            const tipo = tipos[notificacao.tipo] || {
+                titulo: 'Nova atualização',
+                icone: 'bell'
+            };
+
+            const item = document.createElement('a');
+
+            item.className = 'dashboard-activity-item';
+
+            item.href = 'notificacoes.html';
+
+            const caixaIcone = document.createElement('div');
+
+            caixaIcone.className = 'dashboard-activity-icon';
+
+            const icone = document.createElement('i');
+
+            icone.setAttribute('data-lucide', tipo.icone);
+
+            caixaIcone.appendChild(icone);
+
+            const conteudo = document.createElement('div');
+
+            conteudo.className = 'dashboard-activity-content';
+
+            const titulo = document.createElement('strong');
+
+            titulo.textContent = tipo.titulo;
+
+            const mensagem = document.createElement('p');
+
+            mensagem.textContent = notificacao.mensagem;
+
+            const data = document.createElement('small');
+
+            data.textContent = new Date(
+                notificacao.data_criacao
+            ).toLocaleString('pt-PT', {
+                day: '2-digit',
+                month: 'long',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            conteudo.append(titulo, mensagem, data);
+
+            item.append(caixaIcone, conteudo);
+
+            lista.appendChild(item);
+
+        });
+
+        if (window.lucide) lucide.createIcons();
+
+    } catch (erro) {
+
+        console.error('Erro ao carregar atividade:', erro);
+
+        lista.replaceChildren();
+
+        const elemento = document.createElement('p');
+
+        elemento.className = 'empty-state';
+
+        elemento.textContent =
+            'Não foi possível carregar as atualizações.';
+
+        lista.appendChild(elemento);
+    }
+}
+
+
+// =====================================
+// 12. INICIALIZAR DASHBOARD
+// =====================================
 
 verificarSessao();
